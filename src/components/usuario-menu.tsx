@@ -9,6 +9,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Spinner } from "@/components/ui/spinner";
 import { sessaoQuery } from "@/lib/api";
 
+/** Versão do BI (`version` do package.json, injetada no build por `env.VERSAO_SGBI` em `next.config.ts`). */
+const VERSAO = process.env.VERSAO_SGBI;
+
 /**
  * Usuário logado e "Sair" (D45), na barra lateral. Ao sair, a página recarrega
  * em /login, o que também limpa o cache do React Query.
@@ -63,6 +66,8 @@ export function UsuarioMenu({ expandido = false, lado = "right" }: { expandido?:
           {saindo ? <Spinner className="size-4" /> : <Icon path={mdiLogout} size={0.7} aria-hidden />}
           Sair
         </button>
+        <div className="my-1 h-px bg-border" />
+        <p className="px-2.5 py-1 text-xs text-muted-foreground">Versão {VERSAO}</p>
       </PopoverContent>
     </Popover>
   );
