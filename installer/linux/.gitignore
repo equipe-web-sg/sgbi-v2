@@ -1,6 +1,7 @@
 # Saída do PyInstaller e cache do Python
 build/
 dist/
+dist-*/
 __pycache__/
 *.pyc
 

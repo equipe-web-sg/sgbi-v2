@@ -23,7 +23,7 @@ PORTA_API_PADRAO = "8069"
 
 # Tags que aparecem no menu (só conveniência: qualquer tag válida do Docker, como `teste`
 # ou `1.0.0`, também pode ser digitada na hora, sem recompilar).
-VERSOES_CONHECIDAS = ["homologation"]
+VERSOES_CONHECIDAS = ["4.0.0", "homologation"]
 
 # Arquivos que o headquarter precisa encontrar na pasta SER.
 ARQUIVOS_SG_OBRIGATORIOS = ["hpe_headquarterview.l", "hapirestsg.l"]
