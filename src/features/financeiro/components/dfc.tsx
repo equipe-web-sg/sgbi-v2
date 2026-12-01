@@ -318,11 +318,11 @@ export function Dfc() {
         </div>
       </div>
       {dados && mes ? (
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-end">
           <Field label="Período">
             <Select
               aria-label="Mês"
-              className="w-36"
+              className="w-full sm:w-36"
               value={mes}
               options={[...meses].reverse().map((mesOpcao) => ({ value: mesOpcao, label: formatMesAno(mesOpcao) }))}
               onValueChange={setMes}
@@ -331,7 +331,7 @@ export function Dfc() {
           <Field label="Comparar com">
             <Select
               aria-label="Comparar com"
-              className="w-52"
+              className="w-full sm:w-52"
               value={comparacao}
               options={COMPARACOES}
               onValueChange={setComparacao}

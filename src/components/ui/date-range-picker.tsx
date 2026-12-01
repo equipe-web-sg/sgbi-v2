@@ -3,6 +3,7 @@
 import Icon from "@mdi/react";
 import { mdiCalendarMonthOutline, mdiChevronDown, mdiChevronLeft, mdiChevronRight } from "@mdi/js";
 import { useState } from "react";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { DayPicker, type DateRange } from "react-day-picker";
 import { ptBR } from "react-day-picker/locale";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
@@ -49,6 +50,7 @@ export function DateRangePicker<Id extends string>({
   rotulo,
   legendaSelecao = "Selecionado",
   somenteAtalhoNoBotao = false,
+  className = "",
 }: {
   value: IntervaloIso;
   /** `atalho` = id do atalho usado, ou null quando as datas foram escolhidas à mão. */
@@ -64,7 +66,11 @@ export function DateRangePicker<Id extends string>({
   legendaSelecao?: string;
   /** Com atalho aplicado, o botão mostra só o nome dele (as datas ficam no rótulo do filtro). */
   somenteAtalhoNoBotao?: boolean;
+  /** Classes do botão (ex.: `w-full sm:w-auto` para ocupar a linha no celular). */
+  className?: string;
 }) {
+  // No celular o calendário mostra um mês só (dois empilhados passam da altura da tela e escondem o "Aplicar").
+  const umMes = useMediaQuery("(max-width: 639px)");
   const [aberto, setAberto] = useState(false);
   const [rascunho, setRascunho] = useState<DateRange | undefined>();
   // Mês exibido (controlado, para os atalhos poderem navegar até a data).
@@ -134,7 +140,7 @@ export function DateRangePicker<Id extends string>({
       <PopoverTrigger
         aria-label={`${rotulo}: ${br(value.inicio)} a ${br(value.fim)}`}
         title={`${br(value.inicio)} – ${br(value.fim)}`}
-        className="group flex h-9 items-center gap-2 rounded-lg border bg-card px-3 text-sm shadow-xs outline-none transition-colors hover:border-primary/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/30 data-[state=open]:border-primary"
+        className={`group flex h-9 items-center gap-2 rounded-lg border bg-card px-3 text-sm shadow-xs outline-none transition-colors hover:border-primary/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/30 data-[state=open]:border-primary ${className}`}
       >
         <Icon path={mdiCalendarMonthOutline} size={0.75} className="shrink-0 text-muted-foreground" />
         {somenteAtalhoNoBotao && rotuloAplicado ? (
@@ -150,7 +156,7 @@ export function DateRangePicker<Id extends string>({
         <Icon
           path={mdiChevronDown}
           size={0.8}
-          className="shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
+          className="ml-auto shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
         />
       </PopoverTrigger>
 
@@ -176,7 +182,7 @@ export function DateRangePicker<Id extends string>({
           <DayPicker
             mode="range"
             locale={ptBR}
-            numberOfMonths={2}
+            numberOfMonths={umMes ? 1 : 2}
             selected={rascunho}
             // A seleção é controlada aqui (âncora + segundo clique), não pela regra padrão.
             onSelect={(_, dia) => clicarDia(dia)}
@@ -246,7 +252,7 @@ export function DateRangePicker<Id extends string>({
             </div>
           )}
 
-          <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3">
             <span className="text-xs text-muted-foreground tabular-nums">
               {ancora ? (
                 `${br(dateParaIso(ancora))} · escolha o outro dia (antes ou depois)`

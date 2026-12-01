@@ -70,7 +70,7 @@ export function FiltrosBar({
   }));
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-end">
       {/* Com atalho, o botão mostra o nome e as datas ficam no rótulo (cabe numa linha em 1366px). */}
       <Field
         label={`Período · ${periodoEhAtalho ? intervaloTexto(filtros.periodo) : contarDias(filtros.periodo)}`}
@@ -80,6 +80,7 @@ export function FiltrosBar({
           value={filtros.periodo}
           atalhos={atalhosDoPeriodo}
           somenteAtalhoNoBotao
+          className="w-full sm:w-auto"
           dataMinima={dataMinima}
           dataMaxima={dataMaxima}
           onApply={(periodo) => onChange({ ...filtros, periodo })}
@@ -99,6 +100,7 @@ export function FiltrosBar({
           referencia={{ intervalo: filtros.periodo, legenda: "Período" }}
           legendaSelecao="Comparação"
           somenteAtalhoNoBotao
+          className="w-full sm:w-auto"
           // A comparação pode ser anterior ao início da analise (ex.: PDV do ano anterior).
           dataMaxima={dataMaxima}
           onApply={(periodo, atalho) =>
@@ -116,12 +118,14 @@ export function FiltrosBar({
           filiais={filiais}
           value={filtros.filiais}
           onChange={(value) => onChange({ ...filtros, filiais: value })}
+          className="w-full sm:w-48"
         />
       </Field>
 
       <Field label="Origem da venda">
         <Segmented
           label="Origem da venda"
+          className="w-full sm:w-auto"
           value={filtros.origem}
           options={ORIGENS}
           onChange={(origem) => onChange({ ...filtros, origem })}

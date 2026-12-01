@@ -33,8 +33,11 @@ import type { LayoutTela } from "./use-layout";
 export const GAP = 10;
 /** Altura mínima de uma unidade de linha (px): em telas baixas a página rola. */
 const UNIDADE_MINIMA = 34;
-/** Unidade fixa abaixo de `xl` (cards empilhados). */
-const UNIDADE_EMPILHADA = 40;
+/**
+ * Unidade fixa abaixo de `xl` (cards empilhados). Maior que a do desktop: no celular o cabeçalho do card
+ * (título, abas, busca) quebra em várias linhas e a tela rola, então cada card ganha um espaço só dele.
+ */
+const UNIDADE_EMPILHADA = 56;
 /** Padding inferior da página. */
 const MARGEM_INFERIOR = 12;
 /** Linhas vazias a mais no fim da grade durante a edição (espaço para soltar cards embaixo de tudo). */
@@ -460,6 +463,9 @@ export function GradePersonalizavel({
       });
     });
   };
+
+  // Ainda sem medir a tela (primeiro quadro): não desenha, para os cards já nascerem no modo certo.
+  if (!grade.medida) return null;
 
   if (!larga) {
     return (

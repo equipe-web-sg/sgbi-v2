@@ -132,11 +132,11 @@ export function Financeiro() {
         </div>
       </div>
       {filiaisQuery.data && filtros.mes ? (
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-end">
           <Field label="Mês de referência">
             <Select
               aria-label="Mês de referência"
-              className="w-40"
+              className="w-full sm:w-40"
               value={filtros.mes}
               options={[...new Set([...meses, filtros.mes])].map((mesOpcao) => ({ value: mesOpcao, label: formatMesAno(mesOpcao) }))}
               onValueChange={(mesEscolhido) => setEstado((filtrosEstado) => ({ ...filtrosEstado, mes: mesEscolhido }))}
@@ -147,6 +147,7 @@ export function Financeiro() {
               filiais={filiaisQuery.data.filiais}
               value={filtros.filiais}
               onChange={(value) => setEstado((filtrosEstado) => ({ ...filtrosEstado, filiais: value }))}
+              className="w-full sm:w-48"
             />
           </Field>
           <BarraEdicao

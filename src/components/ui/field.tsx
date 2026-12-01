@@ -5,20 +5,22 @@ export function Field({
   label,
   children,
   htmlFor,
+  className = "",
 }: {
   label: string;
   children: ReactNode;
   htmlFor?: string;
+  className?: string;
 }) {
-  const className = "text-xs font-medium text-muted-foreground";
+  const classeRotulo = "text-xs font-medium text-muted-foreground";
   return (
-    <div className="flex flex-col gap-1">
+    <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
       {htmlFor ? (
-        <label htmlFor={htmlFor} className={className}>
+        <label htmlFor={htmlFor} className={classeRotulo}>
           {label}
         </label>
       ) : (
-        <span className={className}>{label}</span>
+        <span className={classeRotulo}>{label}</span>
       )}
       {children}
     </div>

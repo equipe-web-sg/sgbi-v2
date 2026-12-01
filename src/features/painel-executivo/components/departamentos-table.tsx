@@ -144,7 +144,7 @@ export function DepartamentosTable({ filtros }: { filtros: Filtros }) {
   const controles = (
     <>
       <Segmented label="Nível" value={nivel} options={NIVEIS} onChange={setNivel} />
-      <label className="relative [[data-estreito]_&]:hidden">
+      <label className="relative w-full sm:w-auto [[data-estreito]_&]:hidden">
         <span className="sr-only">Buscar {rotuloNivel.toLowerCase()}</span>
         <Icon
           path={mdiMagnify}
@@ -156,7 +156,7 @@ export function DepartamentosTable({ filtros }: { filtros: Filtros }) {
           value={busca}
           onChange={(evento) => setBusca(evento.target.value)}
           placeholder={`Buscar ${rotuloNivel.toLowerCase()}…`}
-          className="h-9 w-52 rounded-lg border bg-card pl-8 pr-3 text-sm shadow-xs outline-none focus-visible:border-primary"
+          className="h-9 w-full sm:w-52 rounded-lg border bg-card pl-8 pr-3 text-sm shadow-xs outline-none focus-visible:border-primary"
         />
       </label>
     </>

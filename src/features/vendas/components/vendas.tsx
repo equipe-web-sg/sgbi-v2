@@ -146,7 +146,7 @@ export function Vendas() {
             {filiaisQuery.data?.dataMaxima ? `Dados até ${formatData(filiaisQuery.data.dataMaxima)}` : "Carregando…"}
           </p>
         </div>
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
           {filiaisQuery.data ? (
             <FiltrosBar
               filtros={filtros}

@@ -43,11 +43,11 @@ export function FiltrosMetasBar({
   const meses = [...new Set([...comVenda, ...mesesComMeta, filtros.mes])].sort().reverse();
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-end">
       <Field label="Mês de referência">
         <Select
           aria-label="Mês de referência"
-          className="w-48"
+          className="w-full sm:w-48"
           value={filtros.mes}
           options={meses.map((mes) => ({
             value: mes,
@@ -58,13 +58,18 @@ export function FiltrosMetasBar({
       </Field>
 
       <Field label="Filial">
-        <FiliaisSelect filiais={filiais} value={filtros.filiais} onChange={(value) => onChange({ ...filtros, filiais: value })} />
+        <FiliaisSelect
+          filiais={filiais}
+          value={filtros.filiais}
+          onChange={(value) => onChange({ ...filtros, filiais: value })}
+          className="w-full sm:w-48"
+        />
       </Field>
 
       <Field label="Departamento">
         <Select
           aria-label="Departamento"
-          className="w-48"
+          className="w-full sm:w-48"
           value={filtros.departamento == null ? TODOS : String(filtros.departamento)}
           options={[
             { value: TODOS, label: "Todos" },
@@ -75,7 +80,7 @@ export function FiltrosMetasBar({
       </Field>
 
       <Field label="Origem da venda">
-        <Segmented label="Origem da venda" value={filtros.origem} options={ORIGENS} onChange={(origem) => onChange({ ...filtros, origem })} />
+        <Segmented label="Origem da venda" className="w-full sm:w-auto" value={filtros.origem} options={ORIGENS} onChange={(origem) => onChange({ ...filtros, origem })} />
       </Field>
     </div>
   );

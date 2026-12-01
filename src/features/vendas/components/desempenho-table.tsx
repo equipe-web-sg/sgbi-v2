@@ -209,7 +209,7 @@ export function DesempenhoTable({ filtros, totalCupons }: { filtros: Filtros; to
           setAbertos(new Set());
         }}
       />
-      <label className="relative">
+      <label className="relative w-full sm:w-auto">
         <span className="sr-only">Buscar {rotuloNivel.toLowerCase()}</span>
         <Icon
           path={mdiMagnify}
@@ -221,7 +221,7 @@ export function DesempenhoTable({ filtros, totalCupons }: { filtros: Filtros; to
           value={busca}
           onChange={(evento) => setBusca(evento.target.value)}
           placeholder={`Buscar ${rotuloNivel.toLowerCase()}…`}
-          className="h-9 w-48 rounded-lg border bg-card pl-8 pr-3 text-sm shadow-xs outline-none focus-visible:border-primary"
+          className="h-9 w-full sm:w-48 rounded-lg border bg-card pl-8 pr-3 text-sm shadow-xs outline-none focus-visible:border-primary"
         />
       </label>
       <button

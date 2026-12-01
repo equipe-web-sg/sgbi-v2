@@ -8,14 +8,17 @@ export function Segmented<T extends string>({
   options,
   onChange,
   label,
+  className = "",
 }: {
   value: T;
   options: Option<T>[];
   onChange: (value: T) => void;
   label: string;
+  /** Classes do grupo (ex.: `w-full sm:w-auto` para ocupar a linha no celular). */
+  className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex h-9 rounded-lg bg-secondary p-1">
+    <div role="radiogroup" aria-label={label} className={`inline-flex h-9 max-w-full overflow-x-auto rounded-lg bg-secondary p-1 ${className}`}>
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -25,7 +28,7 @@ export function Segmented<T extends string>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(option.value)}
-            className={`rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+            className={`flex-1 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
               active
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
