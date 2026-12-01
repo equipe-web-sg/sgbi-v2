@@ -236,7 +236,7 @@ export function Metas() {
             {referencia ? `Referência ${formatData(referencia)}` : "Carregando…"}
           </p>
         </div>
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
           {filiaisQuery.data && opcoes.data && filtros.mes ? (
             <FiltrosMetasBar
               filtros={filtros}

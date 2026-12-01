@@ -26,7 +26,7 @@ function CardLista({
   return (
     <Card className="@container min-w-0">
       <CardHeader className="flex-nowrap!">
-        <CardTitle className="min-w-0 truncate text-sm" title={titulo}>
+        <CardTitle className="min-w-0 text-sm sm:truncate" title={titulo}>
           {titulo}
         </CardTitle>
         {acao}

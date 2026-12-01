@@ -75,7 +75,7 @@ export function useLayout(tela: string, padrao: Layout, limites: Limites) {
   const [editandoEstado, setEditando] = useState(false);
   // Abaixo de `xl` os cards ficam empilhados e não há edição.
   const larga = useTelaLarga();
-  const editando = editandoEstado && larga;
+  const editando = editandoEstado && larga === true;
 
   const atualizar = useCallback((transformar: (layoutAtual: Layout) => Layout) => gravar(tela, transformar(layout)), [tela, layout]);
 
@@ -98,7 +98,8 @@ export function useLayout(tela: string, padrao: Layout, limites: Limites) {
       padrao,
       limites,
       editando,
-      larga,
+      larga: larga ?? true,
+      medida: larga !== null,
       setEditando,
       redimensionar: (id: string, desejado: { coluna: number; linha: number; largura: number; altura: number }, borda: Borda) =>
         atualizar((layoutAtual) => redimensionar(layoutAtual, id, desejado, borda, limites)),

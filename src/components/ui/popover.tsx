@@ -20,7 +20,7 @@ export function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         collisionPadding={8}
-        className={`z-50 rounded-xl border bg-popover text-popover-foreground shadow-lg outline-none ${className}`}
+        className={`z-50 max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) overflow-y-auto rounded-xl border bg-popover text-popover-foreground shadow-lg outline-none ${className}`}
         {...props}
       />
     </Radix.Portal>

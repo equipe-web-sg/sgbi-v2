@@ -126,7 +126,7 @@ export function ProdutosLista({
   return (
     <Card className="@container min-w-0">
       <CardHeader className="flex-nowrap!">
-        <CardTitle className="min-w-0 truncate text-sm" title={descricao}>
+        <CardTitle className="min-w-0 text-sm sm:truncate" title={descricao}>
           {titulo}
         </CardTitle>
         <VerTodos titulo={titulo} descricao={descricao} filtros={controles} desabilitado={!todos.length} className="max-w-3xl">
