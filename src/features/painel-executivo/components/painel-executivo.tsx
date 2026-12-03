@@ -9,7 +9,7 @@ import { useAvisos } from "@/components/avisos";
 import { AvisoDeHoje } from "@/components/hoje/indicador-hoje";
 import { ProvedorHoje } from "@/components/hoje/contexto";
 import { periodoDaUltimaCarga } from "@/lib/calendario";
-import { useCalendario } from "@/components/hoje/use-hoje";
+import { useCalendario, useDadosDeHoje } from "@/components/hoje/use-hoje";
 import { BarraEdicao } from "@/components/layout/barra-edicao";
 import { BlocoKpis } from "@/components/layout/bloco-kpis";
 import { GradePersonalizavel } from "@/components/layout/grade-personalizavel";
@@ -46,7 +46,6 @@ type FiltrosEstado = Omit<Filtros, "filiais" | "periodo"> & {
 
 export function PainelExecutivo() {
   const filiaisQuery = useQuery(painelQueries.filiais());
-  const calendario = useCalendario(filiaisQuery.data);
   const [estado, setEstado] = useState<FiltrosEstado>(() => ({
     periodo: null,
     comparacao: { tipo: "periodo-anterior" },
@@ -63,6 +62,15 @@ export function PainelExecutivo() {
     }),
     [estado, filiaisQuery.data],
   );
+
+  // Leitura de hoje no VX: só quando o período tem hoje e o banco ainda não tem o dia.
+  const dadosDeHoje = useDadosDeHoje({
+    periodo: filtros.periodo,
+    dataMaxima: filiaisQuery.data?.dataMaxima ?? null,
+    filiais: filtros.filiais,
+    origem: filtros.origem,
+  });
+  const calendario = useCalendario(filiaisQuery.data, dadosDeHoje.leitura.situacao);
 
   // Uma consulta por fonte: cada card aparece assim que as suas fontes chegam. Fonte que a plataforma
   // não envia ao banco não é consultada (os cards que a usam ficam desabilitados, D46).
@@ -153,6 +161,7 @@ export function PainelExecutivo() {
     <ProvedorHoje
       periodo={filtros.periodo}
       dataMaxima={filiaisQuery.data?.dataMaxima ?? null}
+      leitura={dadosDeHoje.leitura}
       declaracoes={HOJE}
     >
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">

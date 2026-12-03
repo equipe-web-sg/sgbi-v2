@@ -81,7 +81,7 @@ describe("estadoDoIndicador", () => {
     expect(estadoDoIndicador("parcial", contexto(OK))).toBe("inclui");
     expect(estadoDoIndicador("inclui", contexto({ situacao: "carregando" }))).toBe("carregando");
     expect(estadoDoIndicador("inclui", contexto({ situacao: "falhou", tentativaEm: "10:45" }))).toBe("indisponivel");
-    expect(estadoDoIndicador("inclui", contexto({ situacao: "inativa" }))).toBe("nao-ativo");
+    expect(estadoDoIndicador("inclui", contexto({ situacao: "inativa" }))).toBeNull();
   });
 
   it("card que fica só com o banco é sempre 'não inclui', qualquer que seja a leitura", () => {
@@ -133,10 +133,6 @@ describe("balaoDeHoje", () => {
   it("sem dataMaxima, não inventa data", () => {
     const balao = balaoDeHoje("nao-inclui", contexto(OK, { dataMaxima: null }));
     expect(balao.linhas[1]).toBe("Os valores vão até a última carga do banco.");
-  });
-
-  it("não ativo avisa que a leitura do VX ainda não existe", () => {
-    expect(balaoDeHoje("nao-ativo", contexto({ situacao: "inativa" })).titulo).toBe("Ainda não inclui os dados de hoje");
   });
 });
 

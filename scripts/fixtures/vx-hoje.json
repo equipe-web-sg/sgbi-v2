@@ -1,0 +1,2937 @@
+{
+ "comentario": "Dados INVENTADOS para desenvolvimento (gerar-vx-hoje.mjs). `dia` = dia depois da última carga. `falha: true` simula a API fora do ar; `atrasoMs` simula a API lenta.",
+ "dia": "2026-09-15",
+ "falha": false,
+ "atrasoMs": 0,
+ "filiais": [
+  {
+   "id": 1,
+   "descricao": "FILIAL 1",
+   "totalValorVendas": 9101.6,
+   "totalQuantidade": 240,
+   "totalQuantidadeItens": 1560,
+   "totalCusto": 6803.58
+  },
+  {
+   "id": 2,
+   "descricao": "FILIAL 2",
+   "totalValorVendas": 4969.1,
+   "totalQuantidade": 131,
+   "totalQuantidadeItens": 852,
+   "totalCusto": 3695.46
+  },
+  {
+   "id": 7,
+   "descricao": "FILIAL 7",
+   "totalValorVendas": 4499.9,
+   "totalQuantidade": 118,
+   "totalQuantidadeItens": 767,
+   "totalCusto": 3355.74
+  }
+ ],
+ "rentabilidade": {
+  "1": [
+   {
+    "id": 2715,
+    "descricao": "PD PAO MARQUESPAN KG FRANCES",
+    "totalValorVendas": 308.62,
+    "totalQuantidade": 25.718,
+    "totalValorCusto": 168.45,
+    "totalValorLucro": 140.17
+   },
+   {
+    "id": 162,
+    "descricao": "CB COSTELA KG",
+    "totalValorVendas": 175.63,
+    "totalQuantidade": 14.636,
+    "totalValorCusto": 130.31,
+    "totalValorLucro": 45.33
+   },
+   {
+    "id": 142,
+    "descricao": "CB BISTECA S/FILET KG",
+    "totalValorVendas": 211.27,
+    "totalQuantidade": 17.606,
+    "totalValorCusto": 170.03,
+    "totalValorLucro": 41.24
+   },
+   {
+    "id": 567,
+    "descricao": "HF TOMATE SALADETE KG",
+    "totalValorVendas": 171.42,
+    "totalQuantidade": 14.285,
+    "totalValorCusto": 114.83,
+    "totalValorLucro": 56.59
+   },
+   {
+    "id": 499,
+    "descricao": "QUEIJO MUSSARELA DA CASA KG",
+    "totalValorVendas": 164.99,
+    "totalQuantidade": 13.749,
+    "totalValorCusto": 110.78,
+    "totalValorLucro": 54.2
+   },
+   {
+    "id": 6139,
+    "descricao": "CB BISTECAO KG",
+    "totalValorVendas": 260.85,
+    "totalQuantidade": 21.737,
+    "totalValorCusto": 210.76,
+    "totalValorLucro": 50.09
+   },
+   {
+    "id": 1660,
+    "descricao": "HF MACA NACIONAL KG",
+    "totalValorVendas": 261.13,
+    "totalQuantidade": 21.76,
+    "totalValorCusto": 173.86,
+    "totalValorLucro": 87.26
+   },
+   {
+    "id": 10118,
+    "descricao": "LEITE LV LIDER 1L INTEGRAL",
+    "totalValorVendas": 153.49,
+    "totalQuantidade": 12.791,
+    "totalValorCusto": 132.92,
+    "totalValorLucro": 20.58
+   },
+   {
+    "id": 399,
+    "descricao": "HF ALHO IMPORTADO KG",
+    "totalValorVendas": 226.49,
+    "totalQuantidade": 18.874,
+    "totalValorCusto": 169.24,
+    "totalValorLucro": 57.25
+   },
+   {
+    "id": 734,
+    "descricao": "CB BISTECA SETE KG",
+    "totalValorVendas": 209.83,
+    "totalQuantidade": 17.486,
+    "totalValorCusto": 168.28,
+    "totalValorLucro": 41.55
+   },
+   {
+    "id": 314,
+    "descricao": "HF BANANA NANICA KG",
+    "totalValorVendas": 119.82,
+    "totalQuantidade": 9.985,
+    "totalValorCusto": 75.79,
+    "totalValorLucro": 44.03
+   },
+   {
+    "id": 165,
+    "descricao": "CB COXAO MOLE KG",
+    "totalValorVendas": 114.75,
+    "totalQuantidade": 9.562,
+    "totalValorCusto": 85.21,
+    "totalValorLucro": 29.54
+   },
+   {
+    "id": 6828,
+    "descricao": "CB ACEM S/OSSO KG",
+    "totalValorVendas": 90.42,
+    "totalQuantidade": 7.535,
+    "totalValorCusto": 75.84,
+    "totalValorLucro": 14.57
+   },
+   {
+    "id": 163,
+    "descricao": "CB POSTA VERMELHA KG",
+    "totalValorVendas": 141.33,
+    "totalQuantidade": 11.777,
+    "totalValorCusto": 115.48,
+    "totalValorLucro": 25.85
+   },
+   {
+    "id": 370,
+    "descricao": "HF BATATA GRAUDA KG",
+    "totalValorVendas": 202.39,
+    "totalQuantidade": 16.865,
+    "totalValorCusto": 156.76,
+    "totalValorLucro": 45.63
+   },
+   {
+    "id": 335,
+    "descricao": "HF LIMAO TAITI KG",
+    "totalValorVendas": 147.22,
+    "totalQuantidade": 12.268,
+    "totalValorCusto": 121.69,
+    "totalValorLucro": 25.53
+   },
+   {
+    "id": 67,
+    "descricao": "CS PERNIL C/PELE KG",
+    "totalValorVendas": 184.9,
+    "totalQuantidade": 15.409,
+    "totalValorCusto": 122.12,
+    "totalValorLucro": 62.78
+   },
+   {
+    "id": 125,
+    "descricao": "CF FILE PEITO KG",
+    "totalValorVendas": 115.42,
+    "totalQuantidade": 9.618,
+    "totalValorCusto": 74.65,
+    "totalValorLucro": 40.77
+   },
+   {
+    "id": 610,
+    "descricao": "LING FRIMESA KG TOSCANA",
+    "totalValorVendas": 113.06,
+    "totalQuantidade": 9.422,
+    "totalValorCusto": 86.02,
+    "totalValorLucro": 27.04
+   },
+   {
+    "id": 159,
+    "descricao": "CB MUSCULO KG TRASEIRO",
+    "totalValorVendas": 88.4,
+    "totalQuantidade": 7.367,
+    "totalValorCusto": 70.36,
+    "totalValorLucro": 18.04
+   },
+   {
+    "id": 353,
+    "descricao": "HF MEXIRICA KG",
+    "totalValorVendas": 154.92,
+    "totalQuantidade": 12.91,
+    "totalValorCusto": 131.92,
+    "totalValorLucro": 23
+   },
+   {
+    "id": 192,
+    "descricao": "CS BISTECA LOMBO KG",
+    "totalValorVendas": 163.38,
+    "totalQuantidade": 13.615,
+    "totalValorCusto": 81.51,
+    "totalValorLucro": 81.86
+   },
+   {
+    "id": 2338,
+    "descricao": "CB PONTA PEITO C/OSSO KG",
+    "totalValorVendas": 95.14,
+    "totalQuantidade": 7.928,
+    "totalValorCusto": 70.31,
+    "totalValorLucro": 24.83
+   },
+   {
+    "id": 11517,
+    "descricao": "CAFE PO JANDAIA 500G",
+    "totalValorVendas": 129.78,
+    "totalQuantidade": 10.815,
+    "totalValorCusto": 98.43,
+    "totalValorLucro": 31.35
+   },
+   {
+    "id": 79171,
+    "descricao": "LEITE LV ITALAC 1L C/T INTEGRAL",
+    "totalValorVendas": 76.48,
+    "totalQuantidade": 6.374,
+    "totalValorCusto": 68.34,
+    "totalValorLucro": 8.14
+   },
+   {
+    "id": 362,
+    "descricao": "HF CEBOLA NACIONAL KG",
+    "totalValorVendas": 96.95,
+    "totalQuantidade": 8.079,
+    "totalValorCusto": 77.72,
+    "totalValorLucro": 19.23
+   },
+   {
+    "id": 2325,
+    "descricao": "CS COSTELA KG",
+    "totalValorVendas": 146.76,
+    "totalQuantidade": 12.23,
+    "totalValorCusto": 75.15,
+    "totalValorLucro": 71.61
+   },
+   {
+    "id": 169,
+    "descricao": "CB PATINHO KG",
+    "totalValorVendas": 149.66,
+    "totalQuantidade": 12.472,
+    "totalValorCusto": 111.8,
+    "totalValorLucro": 37.86
+   },
+   {
+    "id": 752,
+    "descricao": "HF LARANJA PERA RIO KG",
+    "totalValorVendas": 131.79,
+    "totalQuantidade": 10.982,
+    "totalValorCusto": 81.26,
+    "totalValorLucro": 50.53
+   },
+   {
+    "id": 6365,
+    "descricao": "CB VACUO COSTELA KG",
+    "totalValorVendas": 123.57,
+    "totalQuantidade": 10.297,
+    "totalValorCusto": 98.7,
+    "totalValorLucro": 24.87
+   },
+   {
+    "id": 10084,
+    "descricao": "ACUCAR CR ALTO ALEGRE 5KG",
+    "totalValorVendas": 91.53,
+    "totalQuantidade": 7.627,
+    "totalValorCusto": 64.14,
+    "totalValorLucro": 27.39
+   },
+   {
+    "id": 2198,
+    "descricao": "HF MORANGO BDJ 200G",
+    "totalValorVendas": 63.82,
+    "totalQuantidade": 5.318,
+    "totalValorCusto": 48.65,
+    "totalValorLucro": 15.17
+   },
+   {
+    "id": 85579,
+    "descricao": "REFRIG COCA COLA 2LT PET ORIGINAL",
+    "totalValorVendas": 133.59,
+    "totalQuantidade": 11.133,
+    "totalValorCusto": 106.14,
+    "totalValorLucro": 27.45
+   },
+   {
+    "id": 10157,
+    "descricao": "OLEO SOJA COCAMAR 900ML PET",
+    "totalValorVendas": 117.33,
+    "totalQuantidade": 9.778,
+    "totalValorCusto": 105.95,
+    "totalValorLucro": 11.39
+   },
+   {
+    "id": 78683,
+    "descricao": "CERV PETRA 350ML PURO MALTE LT",
+    "totalValorVendas": 80.34,
+    "totalQuantidade": 6.695,
+    "totalValorCusto": 69.85,
+    "totalValorLucro": 10.48
+   },
+   {
+    "id": 85349,
+    "descricao": "HF OVOS BRANCO BANDEJA C/20",
+    "totalValorVendas": 61.36,
+    "totalQuantidade": 5.113,
+    "totalValorCusto": 48.42,
+    "totalValorLucro": 12.93
+   },
+   {
+    "id": 140,
+    "descricao": "CB ALCATRA KG",
+    "totalValorVendas": 77.37,
+    "totalQuantidade": 6.448,
+    "totalValorCusto": 56.44,
+    "totalValorLucro": 20.93
+   },
+   {
+    "id": 122,
+    "descricao": "CF COXA SOBRECOXA KG",
+    "totalValorVendas": 98.62,
+    "totalQuantidade": 8.219,
+    "totalValorCusto": 71.38,
+    "totalValorLucro": 27.24
+   },
+   {
+    "id": 2210,
+    "descricao": "HF ABACAXI UN",
+    "totalValorVendas": 98.78,
+    "totalQuantidade": 8.231,
+    "totalValorCusto": 85.37,
+    "totalValorLucro": 13.41
+   },
+   {
+    "id": 46391,
+    "descricao": "REFRIG COCA COLA 2LT PET ZERO",
+    "totalValorVendas": 82.41,
+    "totalQuantidade": 6.867,
+    "totalValorCusto": 67.8,
+    "totalValorLucro": 14.61
+   },
+   {
+    "id": 716,
+    "descricao": "HF BROCOLIS UN",
+    "totalValorVendas": 80.2,
+    "totalQuantidade": 6.683,
+    "totalValorCusto": 64.26,
+    "totalValorLucro": 15.94
+   },
+   {
+    "id": 342,
+    "descricao": "HF MAMAO FORMOSA GRANEL KG",
+    "totalValorVendas": 66.73,
+    "totalQuantidade": 5.561,
+    "totalValorCusto": 47.44,
+    "totalValorLucro": 19.29
+   },
+   {
+    "id": 1192,
+    "descricao": "CB FILE MIGNON KG",
+    "totalValorVendas": 94.7,
+    "totalQuantidade": 7.892,
+    "totalValorCusto": 91.86,
+    "totalValorLucro": 2.83
+   },
+   {
+    "id": 33986,
+    "descricao": "ARROZ GRAO CLASSE A 5KG EXTRA",
+    "totalValorVendas": 44.16,
+    "totalQuantidade": 3.68,
+    "totalValorCusto": 37.11,
+    "totalValorLucro": 7.05
+   },
+   {
+    "id": 635,
+    "descricao": "PRESUNTO DA CASA KG COZIDO",
+    "totalValorVendas": 43.1,
+    "totalQuantidade": 3.592,
+    "totalValorCusto": 26.16,
+    "totalValorLucro": 16.94
+   },
+   {
+    "id": 1663,
+    "descricao": "LING SEARA KG SUINA CHURRASCO",
+    "totalValorVendas": 54.06,
+    "totalQuantidade": 4.505,
+    "totalValorCusto": 46.13,
+    "totalValorLucro": 7.93
+   },
+   {
+    "id": 473,
+    "descricao": "CF COXINHA ASA KG",
+    "totalValorVendas": 52.66,
+    "totalQuantidade": 4.389,
+    "totalValorCusto": 33.25,
+    "totalValorLucro": 19.41
+   },
+   {
+    "id": 1325,
+    "descricao": "MORTAD DA CASA KG DEFUMADA",
+    "totalValorVendas": 75.69,
+    "totalQuantidade": 6.307,
+    "totalValorCusto": 41.19,
+    "totalValorLucro": 34.49
+   },
+   {
+    "id": 85126,
+    "descricao": "HF OVOS BRANCOS C/10",
+    "totalValorVendas": 54.97,
+    "totalQuantidade": 4.581,
+    "totalValorCusto": 42.53,
+    "totalValorLucro": 12.45
+   },
+   {
+    "id": 8094,
+    "descricao": "HF MORICOTE KG",
+    "totalValorVendas": 55.42,
+    "totalQuantidade": 4.619,
+    "totalValorCusto": 45.33,
+    "totalValorLucro": 10.09
+   },
+   {
+    "id": 905,
+    "descricao": "PD PIZZA DA CASA KG",
+    "totalValorVendas": 53.47,
+    "totalQuantidade": 4.456,
+    "totalValorCusto": 31.39,
+    "totalValorLucro": 22.08
+   },
+   {
+    "id": 5876,
+    "descricao": "HF UVA DOCE 500G BAND",
+    "totalValorVendas": 51.07,
+    "totalQuantidade": 4.255,
+    "totalValorCusto": 39.68,
+    "totalValorLucro": 11.38
+   },
+   {
+    "id": 363,
+    "descricao": "HF CENOURA KG",
+    "totalValorVendas": 51.55,
+    "totalQuantidade": 4.296,
+    "totalValorCusto": 39.16,
+    "totalValorLucro": 12.39
+   },
+   {
+    "id": 90553,
+    "descricao": "FC BOMBOM TRENTO 168G MOMENTOS CX",
+    "totalValorVendas": 37.94,
+    "totalQuantidade": 3.162,
+    "totalValorCusto": 22.5,
+    "totalValorLucro": 15.44
+   },
+   {
+    "id": 10003,
+    "descricao": "CERV SKOL 350ML PILSEN",
+    "totalValorVendas": 37.33,
+    "totalQuantidade": 3.111,
+    "totalValorCusto": 30.96,
+    "totalValorLucro": 6.36
+   },
+   {
+    "id": 168,
+    "descricao": "CB PICANHA KG",
+    "totalValorVendas": 39.38,
+    "totalQuantidade": 3.281,
+    "totalValorCusto": 36.3,
+    "totalValorLucro": 3.07
+   },
+   {
+    "id": 52158,
+    "descricao": "OLEO SOJA LEVE 900ML PET",
+    "totalValorVendas": 46.71,
+    "totalQuantidade": 3.893,
+    "totalValorCusto": 40.5,
+    "totalValorLucro": 6.21
+   },
+   {
+    "id": 59624,
+    "descricao": "FEIJAO CARIOCA KIREI 1KG EXTRA",
+    "totalValorVendas": 37.12,
+    "totalQuantidade": 3.093,
+    "totalValorCusto": 28.08,
+    "totalValorLucro": 9.04
+   },
+   {
+    "id": 197,
+    "descricao": "CS PALETA C/PELE KG",
+    "totalValorVendas": 34.47,
+    "totalQuantidade": 2.873,
+    "totalValorCusto": 22.45,
+    "totalValorLucro": 12.03
+   },
+   {
+    "id": 41332,
+    "descricao": "LEITE COND TP FRIMESA 395G",
+    "totalValorVendas": 73.62,
+    "totalQuantidade": 6.135,
+    "totalValorCusto": 61.65,
+    "totalValorLucro": 11.97
+   },
+   {
+    "id": 345,
+    "descricao": "HF MANGA TOMY KG",
+    "totalValorVendas": 49.86,
+    "totalQuantidade": 4.155,
+    "totalValorCusto": 43.05,
+    "totalValorLucro": 6.81
+   },
+   {
+    "id": 10034,
+    "descricao": "ARROZ FRIAS 5KG TP1 VERMELHO",
+    "totalValorVendas": 47.26,
+    "totalQuantidade": 3.938,
+    "totalValorCusto": 39.49,
+    "totalValorLucro": 7.77
+   },
+   {
+    "id": 901,
+    "descricao": "PD PAO DA CASA KG FRIOS",
+    "totalValorVendas": 57.86,
+    "totalQuantidade": 4.822,
+    "totalValorCusto": 27.82,
+    "totalValorLucro": 30.04
+   },
+   {
+    "id": 753,
+    "descricao": "HF MAMAO PAPAYA UN",
+    "totalValorVendas": 56.19,
+    "totalQuantidade": 4.682,
+    "totalValorCusto": 37.76,
+    "totalValorLucro": 18.42
+   },
+   {
+    "id": 75735,
+    "descricao": "BOMBOM LACTA 250,6G",
+    "totalValorVendas": 49.64,
+    "totalQuantidade": 4.137,
+    "totalValorCusto": 39.94,
+    "totalValorLucro": 9.7
+   },
+   {
+    "id": 17907,
+    "descricao": "CAFE PO JANDAIA 500G ALTO VACUO",
+    "totalValorVendas": 47.25,
+    "totalQuantidade": 3.938,
+    "totalValorCusto": 36.24,
+    "totalValorLucro": 11.01
+   },
+   {
+    "id": 94215,
+    "descricao": "QUEIJO MUSSARELA COYOTE 150G FATIAD",
+    "totalValorVendas": 57.1,
+    "totalQuantidade": 4.759,
+    "totalValorCusto": 41.9,
+    "totalValorLucro": 15.2
+   },
+   {
+    "id": 10033,
+    "descricao": "ARROZ FRIAS 5KG EXTRA VERDE",
+    "totalValorVendas": 32.83,
+    "totalQuantidade": 2.735,
+    "totalValorCusto": 27.24,
+    "totalValorLucro": 5.58
+   },
+   {
+    "id": 13191,
+    "descricao": "MARG QUALY 500G TRAD C/SAL",
+    "totalValorVendas": 56.62,
+    "totalQuantidade": 4.718,
+    "totalValorCusto": 47.64,
+    "totalValorLucro": 8.98
+   },
+   {
+    "id": 91914,
+    "descricao": "CAFE PO BELA ESPERANCA 500G TRAD",
+    "totalValorVendas": 58.7,
+    "totalQuantidade": 4.892,
+    "totalValorCusto": 47.47,
+    "totalValorLucro": 11.23
+   },
+   {
+    "id": 1190,
+    "descricao": "MORTAD DA CASA KG BOLONHA OURO",
+    "totalValorVendas": 26.86,
+    "totalQuantidade": 2.238,
+    "totalValorCusto": 15.35,
+    "totalValorLucro": 11.51
+   },
+   {
+    "id": 83063,
+    "descricao": "EXT TOM ELEFANTE 300G POTE",
+    "totalValorVendas": 51.44,
+    "totalQuantidade": 4.286,
+    "totalValorCusto": 41.75,
+    "totalValorLucro": 9.69
+   },
+   {
+    "id": 91770,
+    "descricao": "BATATA PALITO RAP NEWBRAZ 2KG",
+    "totalValorVendas": 60.51,
+    "totalQuantidade": 5.043,
+    "totalValorCusto": 45.06,
+    "totalValorLucro": 15.45
+   },
+   {
+    "id": 84935,
+    "descricao": "CERV IMPERIO 350ML P MALTE PILSEN",
+    "totalValorVendas": 44.41,
+    "totalQuantidade": 3.701,
+    "totalValorCusto": 38.68,
+    "totalValorLucro": 5.73
+   },
+   {
+    "id": 71189,
+    "descricao": "REFRIG COCA COLA 2LT RETORNAVEL",
+    "totalValorVendas": 39.36,
+    "totalQuantidade": 3.28,
+    "totalValorCusto": 30.74,
+    "totalValorLucro": 8.62
+   },
+   {
+    "id": 20113,
+    "descricao": "DOCE LEITE FRIMESA 400GR TRAD",
+    "totalValorVendas": 24.42,
+    "totalQuantidade": 2.035,
+    "totalValorCusto": 19.56,
+    "totalValorLucro": 4.86
+   },
+   {
+    "id": 371,
+    "descricao": "HF BATATA DOCE ROXA KG",
+    "totalValorVendas": 51.47,
+    "totalQuantidade": 4.289,
+    "totalValorCusto": 43.99,
+    "totalValorLucro": 7.49
+   },
+   {
+    "id": 5874,
+    "descricao": "HF UVA VERDE 500GR",
+    "totalValorVendas": 30.44,
+    "totalQuantidade": 2.537,
+    "totalValorCusto": 24.05,
+    "totalValorLucro": 6.39
+   },
+   {
+    "id": 151,
+    "descricao": "CB MIUDO FIGADO KG",
+    "totalValorVendas": 48.61,
+    "totalQuantidade": 4.051,
+    "totalValorCusto": 29.5,
+    "totalValorLucro": 19.11
+   },
+   {
+    "id": 92077,
+    "descricao": "QUEIJO MUSSARELA FAT FRIMESA 150G",
+    "totalValorVendas": 48.67,
+    "totalQuantidade": 4.056,
+    "totalValorCusto": 34.89,
+    "totalValorLucro": 13.78
+   },
+   {
+    "id": 352,
+    "descricao": "HF MELAO AMARELO COMUM KG",
+    "totalValorVendas": 39.15,
+    "totalQuantidade": 3.262,
+    "totalValorCusto": 34.08,
+    "totalValorLucro": 5.07
+   },
+   {
+    "id": 27905,
+    "descricao": "AZEITE GALLO EXTRA 500ML VD PORT VE",
+    "totalValorVendas": 30.15,
+    "totalQuantidade": 2.512,
+    "totalValorCusto": 24.6,
+    "totalValorLucro": 5.55
+   },
+   {
+    "id": 82045,
+    "descricao": "LEITE TP C CAMPO VIVO 1L",
+    "totalValorVendas": 40.21,
+    "totalQuantidade": 3.351,
+    "totalValorCusto": 32.24,
+    "totalValorLucro": 7.98
+   },
+   {
+    "id": 313,
+    "descricao": "HF BANANA MACA KG",
+    "totalValorVendas": 33.32,
+    "totalQuantidade": 2.777,
+    "totalValorCusto": 26.32,
+    "totalValorLucro": 7
+   },
+   {
+    "id": 88098,
+    "descricao": "P HIG MILI ATUALLE C/12 20M F DUPLA",
+    "totalValorVendas": 27.41,
+    "totalQuantidade": 2.285,
+    "totalValorCusto": 21.28,
+    "totalValorLucro": 6.14
+   },
+   {
+    "id": 92480,
+    "descricao": "SUCO PRATS 1,5LT LARANJA INTEGRAL",
+    "totalValorVendas": 36.5,
+    "totalQuantidade": 3.042,
+    "totalValorCusto": 27.01,
+    "totalValorLucro": 9.49
+   },
+   {
+    "id": 77676,
+    "descricao": "CERV AMSTEL 350ML PURO MALTE",
+    "totalValorVendas": 40.77,
+    "totalQuantidade": 3.398,
+    "totalValorCusto": 33.75,
+    "totalValorLucro": 7.02
+   },
+   {
+    "id": 56899,
+    "descricao": "LEITE LV TIROL 1LT INTEGRAL",
+    "totalValorVendas": 35.17,
+    "totalQuantidade": 2.931,
+    "totalValorCusto": 31.04,
+    "totalValorLucro": 4.13
+   },
+   {
+    "id": 153,
+    "descricao": "CB FRALDINHA KG",
+    "totalValorVendas": 46.97,
+    "totalQuantidade": 3.914,
+    "totalValorCusto": 38.59,
+    "totalValorLucro": 8.38
+   },
+   {
+    "id": 79921,
+    "descricao": "CERV ORIGINAL 350ML PILSEN",
+    "totalValorVendas": 20.25,
+    "totalQuantidade": 1.687,
+    "totalValorCusto": 17.84,
+    "totalValorLucro": 2.41
+   },
+   {
+    "id": 1119,
+    "descricao": "PD PANETONE ALVORADA DE FRUTAS KG",
+    "totalValorVendas": 23.84,
+    "totalQuantidade": 1.987,
+    "totalValorCusto": 8.01,
+    "totalValorLucro": 15.83
+   },
+   {
+    "id": 356,
+    "descricao": "HF PERA IMPORTADA KG",
+    "totalValorVendas": 41.28,
+    "totalQuantidade": 3.44,
+    "totalValorCusto": 32.61,
+    "totalValorLucro": 8.67
+   },
+   {
+    "id": 91991,
+    "descricao": "ACHOC PO NESCAU 350G CILINDRICO",
+    "totalValorVendas": 32.28,
+    "totalQuantidade": 2.69,
+    "totalValorCusto": 27.36,
+    "totalValorLucro": 4.92
+   },
+   {
+    "id": 738,
+    "descricao": "CF TULIPA KG",
+    "totalValorVendas": 25.82,
+    "totalQuantidade": 2.152,
+    "totalValorCusto": 28.3,
+    "totalValorLucro": -2.48
+   },
+   {
+    "id": 71778,
+    "descricao": "CAFE PO ITAMARATY 500G TRAD ALMOF",
+    "totalValorVendas": 28.63,
+    "totalQuantidade": 2.386,
+    "totalValorCusto": 21.48,
+    "totalValorLucro": 7.15
+   },
+   {
+    "id": 66657,
+    "descricao": "CERV HEINEKEN 350ML LARGER LATA",
+    "totalValorVendas": 31.81,
+    "totalQuantidade": 2.651,
+    "totalValorCusto": 27.68,
+    "totalValorLucro": 4.13
+   },
+   {
+    "id": 73680,
+    "descricao": "HF OVOS BRANCOS ESTOJO C/12",
+    "totalValorVendas": 39.5,
+    "totalQuantidade": 3.291,
+    "totalValorCusto": 30.16,
+    "totalValorLucro": 9.34
+   },
+   {
+    "id": 347,
+    "descricao": "HF MARACUJA AZEDO/DOCE KG",
+    "totalValorVendas": 33.44,
+    "totalQuantidade": 2.787,
+    "totalValorCusto": 29.42,
+    "totalValorLucro": 4.02
+   },
+   {
+    "id": 410,
+    "descricao": "HF PEPINO CAIPIRA KG",
+    "totalValorVendas": 41.46,
+    "totalQuantidade": 3.455,
+    "totalValorCusto": 35.01,
+    "totalValorLucro": 6.45
+   },
+   {
+    "id": 956,
+    "descricao": "SALSIC PERDIGAO KG HOT DOG",
+    "totalValorVendas": 23.45,
+    "totalQuantidade": 1.954,
+    "totalValorCusto": 16.36,
+    "totalValorLucro": 7.08
+   },
+   {
+    "id": 47188,
+    "descricao": "CREME LEITE PIRACANJUBA 200GR TP",
+    "totalValorVendas": 28.65,
+    "totalQuantidade": 2.387,
+    "totalValorCusto": 21.95,
+    "totalValorLucro": 6.7
+   },
+   {
+    "id": 78055,
+    "descricao": "FEIJAO CARIOCA DONA CLEUSA 1KG TP1",
+    "totalValorVendas": 35.47,
+    "totalQuantidade": 2.956,
+    "totalValorCusto": 26.28,
+    "totalValorLucro": 9.19
+   },
+   {
+    "id": 11512,
+    "descricao": "CAFE PO CASEIRO 500G",
+    "totalValorVendas": 32.52,
+    "totalQuantidade": 2.71,
+    "totalValorCusto": 23.61,
+    "totalValorLucro": 8.92
+   },
+   {
+    "id": 73045,
+    "descricao": "ARROZ FAIXA NOBRE 5KG",
+    "totalValorVendas": 31.17,
+    "totalQuantidade": 2.598,
+    "totalValorCusto": 26.1,
+    "totalValorLucro": 5.07
+   },
+   {
+    "id": 343,
+    "descricao": "DEFUM LING CALABRESA FRIMESA KG",
+    "totalValorVendas": 28.27,
+    "totalQuantidade": 2.356,
+    "totalValorCusto": 20.87,
+    "totalValorLucro": 7.41
+   },
+   {
+    "id": 56699,
+    "descricao": "CARVAO BRASIL 3KG EUCALIPTO",
+    "totalValorVendas": 19.92,
+    "totalQuantidade": 1.66,
+    "totalValorCusto": 13.14,
+    "totalValorLucro": 6.78
+   },
+   {
+    "id": 38354,
+    "descricao": "OLEO SOJA COAMO 900ML PET",
+    "totalValorVendas": 30.14,
+    "totalQuantidade": 2.511,
+    "totalValorCusto": 23.59,
+    "totalValorLucro": 6.55
+   },
+   {
+    "id": 4809,
+    "descricao": "HF ALFACE AMERICANA UN",
+    "totalValorVendas": 40.28,
+    "totalQuantidade": 3.357,
+    "totalValorCusto": 30.4,
+    "totalValorLucro": 9.88
+   },
+   {
+    "id": 48993,
+    "descricao": "ARROZ RAMPINELLI 5KG PARBOLIZADO",
+    "totalValorVendas": 35.62,
+    "totalQuantidade": 2.968,
+    "totalValorCusto": 29.02,
+    "totalValorLucro": 6.59
+   },
+   {
+    "id": 19198,
+    "descricao": "CERV BRAHMA 350ML CHOPP",
+    "totalValorVendas": 24.5,
+    "totalQuantidade": 2.042,
+    "totalValorCusto": 20.03,
+    "totalValorLucro": 4.47
+   },
+   {
+    "id": 96540,
+    "descricao": "LEITE PO BATAVO 400G INT INST",
+    "totalValorVendas": 32.45,
+    "totalQuantidade": 2.704,
+    "totalValorCusto": 26.2,
+    "totalValorLucro": 6.24
+   },
+   {
+    "id": 84009,
+    "descricao": "REQUEIJAO PET LIDER 400G",
+    "totalValorVendas": 26.53,
+    "totalQuantidade": 2.211,
+    "totalValorCusto": 18.22,
+    "totalValorLucro": 8.31
+   },
+   {
+    "id": 90515,
+    "descricao": "SABAO PO OMO 2.2KG L PERFEITA",
+    "totalValorVendas": 21.27,
+    "totalQuantidade": 1.772,
+    "totalValorCusto": 16.31,
+    "totalValorLucro": 4.96
+   },
+   {
+    "id": 431,
+    "descricao": "HF PIMENTAO COLORIDO KG",
+    "totalValorVendas": 25,
+    "totalQuantidade": 2.083,
+    "totalValorCusto": 20.85,
+    "totalValorLucro": 4.15
+   },
+   {
+    "id": 86539,
+    "descricao": "CHOPP BELLA ROMA 473ML VINHO",
+    "totalValorVendas": 19.32,
+    "totalQuantidade": 1.61,
+    "totalValorCusto": 15.09,
+    "totalValorLucro": 4.23
+   },
+   {
+    "id": 1300,
+    "descricao": "HF REPOLHO VERDE 300G BAND",
+    "totalValorVendas": 33.14,
+    "totalQuantidade": 2.762,
+    "totalValorCusto": 21.57,
+    "totalValorLucro": 11.57
+   },
+   {
+    "id": 8042,
+    "descricao": "HF BATATA MEDIA KG",
+    "totalValorVendas": 29.03,
+    "totalQuantidade": 2.419,
+    "totalValorCusto": 12.94,
+    "totalValorLucro": 16.09
+   },
+   {
+    "id": 90835,
+    "descricao": "CAFE PO BULAO 500G ENCORPADO",
+    "totalValorVendas": 33.29,
+    "totalQuantidade": 2.774,
+    "totalValorCusto": 26.91,
+    "totalValorLucro": 6.38
+   },
+   {
+    "id": 361,
+    "descricao": "HF CHUCHU KG",
+    "totalValorVendas": 33.99,
+    "totalQuantidade": 2.833,
+    "totalValorCusto": 27.13,
+    "totalValorLucro": 6.87
+   },
+   {
+    "id": 29501,
+    "descricao": "ARROZ PRATO FINO 5KG TP1",
+    "totalValorVendas": 30.77,
+    "totalQuantidade": 2.564,
+    "totalValorCusto": 27.52,
+    "totalValorLucro": 3.25
+   },
+   {
+    "id": 9999991,
+    "descricao": "PRODUTO NOVO DE TESTE",
+    "totalValorVendas": 180,
+    "totalQuantidade": 6,
+    "totalValorCusto": 120,
+    "totalValorLucro": 60
+   },
+   {
+    "id": 2715,
+    "descricao": "PD PAO MARQUESPAN KG FRANCES",
+    "origem": "FATURAMENTO",
+    "totalValorVendas": 900,
+    "totalQuantidade": 30,
+    "totalValorCusto": 700,
+    "totalValorLucro": 200
+   }
+  ],
+  "2": [
+   {
+    "id": 2715,
+    "descricao": "PD PAO MARQUESPAN KG FRANCES",
+    "totalValorVendas": 204.55,
+    "totalQuantidade": 17.046,
+    "totalValorCusto": 111.52,
+    "totalValorLucro": 93.03
+   },
+   {
+    "id": 499,
+    "descricao": "QUEIJO MUSSARELA DA CASA KG",
+    "totalValorVendas": 212.95,
+    "totalQuantidade": 17.745,
+    "totalValorCusto": 144.85,
+    "totalValorLucro": 68.1
+   },
+   {
+    "id": 156,
+    "descricao": "CB MOIDA KG",
+    "totalValorVendas": 105.03,
+    "totalQuantidade": 8.752,
+    "totalValorCusto": 88.1,
+    "totalValorLucro": 16.93
+   },
+   {
+    "id": 142,
+    "descricao": "CB BISTECA S/FILET KG",
+    "totalValorVendas": 131.67,
+    "totalQuantidade": 10.973,
+    "totalValorCusto": 105.65,
+    "totalValorLucro": 26.02
+   },
+   {
+    "id": 165,
+    "descricao": "CB COXAO MOLE KG",
+    "totalValorVendas": 89.63,
+    "totalQuantidade": 7.469,
+    "totalValorCusto": 66.43,
+    "totalValorLucro": 23.19
+   },
+   {
+    "id": 567,
+    "descricao": "HF TOMATE SALADETE KG",
+    "totalValorVendas": 89.11,
+    "totalQuantidade": 7.426,
+    "totalValorCusto": 72.66,
+    "totalValorLucro": 16.45
+   },
+   {
+    "id": 163,
+    "descricao": "CB POSTA VERMELHA KG",
+    "totalValorVendas": 97.28,
+    "totalQuantidade": 8.107,
+    "totalValorCusto": 76.55,
+    "totalValorLucro": 20.73
+   },
+   {
+    "id": 610,
+    "descricao": "LING FRIMESA KG TOSCANA",
+    "totalValorVendas": 63.97,
+    "totalQuantidade": 5.33,
+    "totalValorCusto": 48.85,
+    "totalValorLucro": 15.11
+   },
+   {
+    "id": 314,
+    "descricao": "HF BANANA NANICA KG",
+    "totalValorVendas": 120.28,
+    "totalQuantidade": 10.024,
+    "totalValorCusto": 72.7,
+    "totalValorLucro": 47.59
+   },
+   {
+    "id": 6828,
+    "descricao": "CB ACEM S/OSSO KG",
+    "totalValorVendas": 97.21,
+    "totalQuantidade": 8.101,
+    "totalValorCusto": 80.81,
+    "totalValorLucro": 16.4
+   },
+   {
+    "id": 734,
+    "descricao": "CB BISTECA SETE KG",
+    "totalValorVendas": 116.98,
+    "totalQuantidade": 9.748,
+    "totalValorCusto": 93.91,
+    "totalValorLucro": 23.07
+   },
+   {
+    "id": 67,
+    "descricao": "CS PERNIL C/PELE KG",
+    "totalValorVendas": 77.75,
+    "totalQuantidade": 6.479,
+    "totalValorCusto": 51.27,
+    "totalValorLucro": 26.49
+   },
+   {
+    "id": 10118,
+    "descricao": "LEITE LV LIDER 1L INTEGRAL",
+    "totalValorVendas": 107.23,
+    "totalQuantidade": 8.936,
+    "totalValorCusto": 93.08,
+    "totalValorLucro": 14.15
+   },
+   {
+    "id": 162,
+    "descricao": "CB COSTELA KG",
+    "totalValorVendas": 78.18,
+    "totalQuantidade": 6.515,
+    "totalValorCusto": 59.26,
+    "totalValorLucro": 18.92
+   },
+   {
+    "id": 192,
+    "descricao": "CS BISTECA LOMBO KG",
+    "totalValorVendas": 56.84,
+    "totalQuantidade": 4.737,
+    "totalValorCusto": 26.84,
+    "totalValorLucro": 30.01
+   },
+   {
+    "id": 159,
+    "descricao": "CB MUSCULO KG TRASEIRO",
+    "totalValorVendas": 87.31,
+    "totalQuantidade": 7.276,
+    "totalValorCusto": 69.57,
+    "totalValorLucro": 17.74
+   },
+   {
+    "id": 78683,
+    "descricao": "CERV PETRA 350ML PURO MALTE LT",
+    "totalValorVendas": 60.78,
+    "totalQuantidade": 5.065,
+    "totalValorCusto": 53.93,
+    "totalValorLucro": 6.85
+   },
+   {
+    "id": 1660,
+    "descricao": "HF MACA NACIONAL KG",
+    "totalValorVendas": 54.77,
+    "totalQuantidade": 4.564,
+    "totalValorCusto": 38.1,
+    "totalValorLucro": 16.67
+   },
+   {
+    "id": 79171,
+    "descricao": "LEITE LV ITALAC 1L C/T INTEGRAL",
+    "totalValorVendas": 66.24,
+    "totalQuantidade": 5.52,
+    "totalValorCusto": 58.85,
+    "totalValorLucro": 7.39
+   },
+   {
+    "id": 2325,
+    "descricao": "CS COSTELA KG",
+    "totalValorVendas": 47.27,
+    "totalQuantidade": 3.939,
+    "totalValorCusto": 23.81,
+    "totalValorLucro": 23.46
+   },
+   {
+    "id": 125,
+    "descricao": "CF FILE PEITO KG",
+    "totalValorVendas": 81.78,
+    "totalQuantidade": 6.815,
+    "totalValorCusto": 51.76,
+    "totalValorLucro": 30.02
+   },
+   {
+    "id": 122,
+    "descricao": "CF COXA SOBRECOXA KG",
+    "totalValorVendas": 85.05,
+    "totalQuantidade": 7.088,
+    "totalValorCusto": 59.91,
+    "totalValorLucro": 25.14
+   },
+   {
+    "id": 370,
+    "descricao": "HF BATATA GRAUDA KG",
+    "totalValorVendas": 85.14,
+    "totalQuantidade": 7.095,
+    "totalValorCusto": 52.99,
+    "totalValorLucro": 32.15
+   },
+   {
+    "id": 335,
+    "descricao": "HF LIMAO TAITI KG",
+    "totalValorVendas": 60.98,
+    "totalQuantidade": 5.082,
+    "totalValorCusto": 48.32,
+    "totalValorLucro": 12.67
+   },
+   {
+    "id": 169,
+    "descricao": "CB PATINHO KG",
+    "totalValorVendas": 70.57,
+    "totalQuantidade": 5.881,
+    "totalValorCusto": 52.59,
+    "totalValorLucro": 17.99
+   },
+   {
+    "id": 85579,
+    "descricao": "REFRIG COCA COLA 2LT PET ORIGINAL",
+    "totalValorVendas": 41.77,
+    "totalQuantidade": 3.481,
+    "totalValorCusto": 33.42,
+    "totalValorLucro": 8.35
+   },
+   {
+    "id": 6139,
+    "descricao": "CB BISTECAO KG",
+    "totalValorVendas": 46.38,
+    "totalQuantidade": 3.865,
+    "totalValorCusto": 36.37,
+    "totalValorLucro": 10.01
+   },
+   {
+    "id": 399,
+    "descricao": "HF ALHO IMPORTADO KG",
+    "totalValorVendas": 38.91,
+    "totalQuantidade": 3.242,
+    "totalValorCusto": 27.2,
+    "totalValorLucro": 11.71
+   },
+   {
+    "id": 140,
+    "descricao": "CB ALCATRA KG",
+    "totalValorVendas": 55.26,
+    "totalQuantidade": 4.605,
+    "totalValorCusto": 39.51,
+    "totalValorLucro": 15.75
+   },
+   {
+    "id": 342,
+    "descricao": "HF MAMAO FORMOSA GRANEL KG",
+    "totalValorVendas": 82.86,
+    "totalQuantidade": 6.905,
+    "totalValorCusto": 60.74,
+    "totalValorLucro": 22.12
+   },
+   {
+    "id": 353,
+    "descricao": "HF MEXIRICA KG",
+    "totalValorVendas": 80.61,
+    "totalQuantidade": 6.718,
+    "totalValorCusto": 67.66,
+    "totalValorLucro": 12.95
+   },
+   {
+    "id": 362,
+    "descricao": "HF CEBOLA NACIONAL KG",
+    "totalValorVendas": 77.97,
+    "totalQuantidade": 6.498,
+    "totalValorCusto": 63.26,
+    "totalValorLucro": 14.71
+   },
+   {
+    "id": 46391,
+    "descricao": "REFRIG COCA COLA 2LT PET ZERO",
+    "totalValorVendas": 65.16,
+    "totalQuantidade": 5.43,
+    "totalValorCusto": 53.49,
+    "totalValorLucro": 11.67
+   },
+   {
+    "id": 635,
+    "descricao": "PRESUNTO DA CASA KG COZIDO",
+    "totalValorVendas": 65.29,
+    "totalQuantidade": 5.44,
+    "totalValorCusto": 39.46,
+    "totalValorLucro": 25.82
+   },
+   {
+    "id": 1663,
+    "descricao": "LING SEARA KG SUINA CHURRASCO",
+    "totalValorVendas": 33.12,
+    "totalQuantidade": 2.76,
+    "totalValorCusto": 26.58,
+    "totalValorLucro": 6.54
+   },
+   {
+    "id": 11517,
+    "descricao": "CAFE PO JANDAIA 500G",
+    "totalValorVendas": 70.08,
+    "totalQuantidade": 5.84,
+    "totalValorCusto": 53.01,
+    "totalValorLucro": 17.07
+   },
+   {
+    "id": 2338,
+    "descricao": "CB PONTA PEITO C/OSSO KG",
+    "totalValorVendas": 62.15,
+    "totalQuantidade": 5.179,
+    "totalValorCusto": 45.31,
+    "totalValorLucro": 16.84
+   },
+   {
+    "id": 10003,
+    "descricao": "CERV SKOL 350ML PILSEN",
+    "totalValorVendas": 34.26,
+    "totalQuantidade": 2.855,
+    "totalValorCusto": 28.72,
+    "totalValorLucro": 5.54
+   },
+   {
+    "id": 2915,
+    "descricao": "PD DA CASA KG ESF ABERTA FRGO",
+    "totalValorVendas": 61.64,
+    "totalQuantidade": 5.137,
+    "totalValorCusto": 32.63,
+    "totalValorLucro": 29.01
+   },
+   {
+    "id": 85126,
+    "descricao": "HF OVOS BRANCOS C/10",
+    "totalValorVendas": 40.76,
+    "totalQuantidade": 3.397,
+    "totalValorCusto": 32.8,
+    "totalValorLucro": 7.96
+   },
+   {
+    "id": 752,
+    "descricao": "HF LARANJA PERA RIO KG",
+    "totalValorVendas": 30.62,
+    "totalQuantidade": 2.551,
+    "totalValorCusto": 19.35,
+    "totalValorLucro": 11.27
+   },
+   {
+    "id": 2198,
+    "descricao": "HF MORANGO BDJ 200G",
+    "totalValorVendas": 31.07,
+    "totalQuantidade": 2.589,
+    "totalValorCusto": 24.65,
+    "totalValorLucro": 6.42
+   },
+   {
+    "id": 85349,
+    "descricao": "HF OVOS BRANCO BANDEJA C/20",
+    "totalValorVendas": 55.38,
+    "totalQuantidade": 4.615,
+    "totalValorCusto": 47.54,
+    "totalValorLucro": 7.84
+   },
+   {
+    "id": 71189,
+    "descricao": "REFRIG COCA COLA 2LT RETORNAVEL",
+    "totalValorVendas": 55.79,
+    "totalQuantidade": 4.649,
+    "totalValorCusto": 43.57,
+    "totalValorLucro": 12.22
+   },
+   {
+    "id": 19198,
+    "descricao": "CERV BRAHMA 350ML CHOPP",
+    "totalValorVendas": 52.74,
+    "totalQuantidade": 4.395,
+    "totalValorCusto": 43.82,
+    "totalValorLucro": 8.92
+   },
+   {
+    "id": 66657,
+    "descricao": "CERV HEINEKEN 350ML LARGER LATA",
+    "totalValorVendas": 47.15,
+    "totalQuantidade": 3.929,
+    "totalValorCusto": 41.4,
+    "totalValorLucro": 5.75
+   },
+   {
+    "id": 90553,
+    "descricao": "FC BOMBOM TRENTO 168G MOMENTOS CX",
+    "totalValorVendas": 29.42,
+    "totalQuantidade": 2.452,
+    "totalValorCusto": 18.78,
+    "totalValorLucro": 10.64
+   },
+   {
+    "id": 10157,
+    "descricao": "OLEO SOJA COCAMAR 900ML PET",
+    "totalValorVendas": 29.98,
+    "totalQuantidade": 2.498,
+    "totalValorCusto": 27.13,
+    "totalValorLucro": 2.85
+   },
+   {
+    "id": 8094,
+    "descricao": "HF MORICOTE KG",
+    "totalValorVendas": 26.92,
+    "totalQuantidade": 2.244,
+    "totalValorCusto": 21.01,
+    "totalValorLucro": 5.91
+   },
+   {
+    "id": 77676,
+    "descricao": "CERV AMSTEL 350ML PURO MALTE",
+    "totalValorVendas": 35.47,
+    "totalQuantidade": 2.956,
+    "totalValorCusto": 29.37,
+    "totalValorLucro": 6.1
+   },
+   {
+    "id": 753,
+    "descricao": "HF MAMAO PAPAYA UN",
+    "totalValorVendas": 25.26,
+    "totalQuantidade": 2.105,
+    "totalValorCusto": 19.27,
+    "totalValorLucro": 5.99
+   },
+   {
+    "id": 2210,
+    "descricao": "HF ABACAXI UN",
+    "totalValorVendas": 22.59,
+    "totalQuantidade": 1.883,
+    "totalValorCusto": 18.5,
+    "totalValorLucro": 4.09
+   },
+   {
+    "id": 716,
+    "descricao": "HF BROCOLIS UN",
+    "totalValorVendas": 40.84,
+    "totalQuantidade": 3.404,
+    "totalValorCusto": 31.26,
+    "totalValorLucro": 9.58
+   },
+   {
+    "id": 52158,
+    "descricao": "OLEO SOJA LEVE 900ML PET",
+    "totalValorVendas": 41.68,
+    "totalQuantidade": 3.473,
+    "totalValorCusto": 36.41,
+    "totalValorLucro": 5.27
+   },
+   {
+    "id": 363,
+    "descricao": "HF CENOURA KG",
+    "totalValorVendas": 30.82,
+    "totalQuantidade": 2.569,
+    "totalValorCusto": 24.93,
+    "totalValorLucro": 5.9
+   },
+   {
+    "id": 79921,
+    "descricao": "CERV ORIGINAL 350ML PILSEN",
+    "totalValorVendas": 22.09,
+    "totalQuantidade": 1.84,
+    "totalValorCusto": 20.26,
+    "totalValorLucro": 1.83
+   },
+   {
+    "id": 6365,
+    "descricao": "CB VACUO COSTELA KG",
+    "totalValorVendas": 35.17,
+    "totalQuantidade": 2.931,
+    "totalValorCusto": 27.56,
+    "totalValorLucro": 7.61
+   },
+   {
+    "id": 1325,
+    "descricao": "MORTAD DA CASA KG DEFUMADA",
+    "totalValorVendas": 37.48,
+    "totalQuantidade": 3.124,
+    "totalValorCusto": 20.52,
+    "totalValorLucro": 16.96
+   },
+   {
+    "id": 332,
+    "descricao": "HF LARANJA BAHIA KG",
+    "totalValorVendas": 25.67,
+    "totalQuantidade": 2.139,
+    "totalValorCusto": 19.22,
+    "totalValorLucro": 6.45
+   },
+   {
+    "id": 360,
+    "descricao": "HF PONCAN KG",
+    "totalValorVendas": 20.23,
+    "totalQuantidade": 1.686,
+    "totalValorCusto": 15.56,
+    "totalValorLucro": 4.66
+   },
+   {
+    "id": 197,
+    "descricao": "CS PALETA C/PELE KG",
+    "totalValorVendas": 23.57,
+    "totalQuantidade": 1.965,
+    "totalValorCusto": 15.08,
+    "totalValorLucro": 8.5
+   },
+   {
+    "id": 33986,
+    "descricao": "ARROZ GRAO CLASSE A 5KG EXTRA",
+    "totalValorVendas": 17.54,
+    "totalQuantidade": 1.462,
+    "totalValorCusto": 14.86,
+    "totalValorLucro": 2.68
+   },
+   {
+    "id": 956,
+    "descricao": "SALSIC PERDIGAO KG HOT DOG",
+    "totalValorVendas": 16.98,
+    "totalQuantidade": 1.415,
+    "totalValorCusto": 12.49,
+    "totalValorLucro": 4.49
+   },
+   {
+    "id": 41332,
+    "descricao": "LEITE COND TP FRIMESA 395G",
+    "totalValorVendas": 25.4,
+    "totalQuantidade": 2.117,
+    "totalValorCusto": 20.96,
+    "totalValorLucro": 4.44
+   },
+   {
+    "id": 10084,
+    "descricao": "ACUCAR CR ALTO ALEGRE 5KG",
+    "totalValorVendas": 17.93,
+    "totalQuantidade": 1.494,
+    "totalValorCusto": 12.64,
+    "totalValorLucro": 5.29
+   },
+   {
+    "id": 151,
+    "descricao": "CB MIUDO FIGADO KG",
+    "totalValorVendas": 23.03,
+    "totalQuantidade": 1.919,
+    "totalValorCusto": 14.12,
+    "totalValorLucro": 8.91
+   },
+   {
+    "id": 345,
+    "descricao": "HF MANGA TOMY KG",
+    "totalValorVendas": 16.88,
+    "totalQuantidade": 1.407,
+    "totalValorCusto": 13.9,
+    "totalValorLucro": 2.98
+   },
+   {
+    "id": 54225,
+    "descricao": "CERV ITAIPAVA 473ML LT",
+    "totalValorVendas": 28.38,
+    "totalQuantidade": 2.365,
+    "totalValorCusto": 24.13,
+    "totalValorLucro": 4.25
+   },
+   {
+    "id": 59624,
+    "descricao": "FEIJAO CARIOCA KIREI 1KG EXTRA",
+    "totalValorVendas": 20.93,
+    "totalQuantidade": 1.744,
+    "totalValorCusto": 15.83,
+    "totalValorLucro": 5.11
+   },
+   {
+    "id": 1190,
+    "descricao": "MORTAD DA CASA KG BOLONHA OURO",
+    "totalValorVendas": 31.06,
+    "totalQuantidade": 2.589,
+    "totalValorCusto": 18,
+    "totalValorLucro": 13.06
+   },
+   {
+    "id": 86539,
+    "descricao": "CHOPP BELLA ROMA 473ML VINHO",
+    "totalValorVendas": 16.58,
+    "totalQuantidade": 1.382,
+    "totalValorCusto": 13.18,
+    "totalValorLucro": 3.4
+   },
+   {
+    "id": 91770,
+    "descricao": "BATATA PALITO RAP NEWBRAZ 2KG",
+    "totalValorVendas": 29.69,
+    "totalQuantidade": 2.474,
+    "totalValorCusto": 20.52,
+    "totalValorLucro": 9.17
+   },
+   {
+    "id": 313,
+    "descricao": "HF BANANA MACA KG",
+    "totalValorVendas": 17.21,
+    "totalQuantidade": 1.434,
+    "totalValorCusto": 13.55,
+    "totalValorLucro": 3.66
+   },
+   {
+    "id": 91914,
+    "descricao": "CAFE PO BELA ESPERANCA 500G TRAD",
+    "totalValorVendas": 18.05,
+    "totalQuantidade": 1.504,
+    "totalValorCusto": 14.94,
+    "totalValorLucro": 3.11
+   },
+   {
+    "id": 71413,
+    "descricao": "CERV SOL 330ML LN PREMIUM",
+    "totalValorVendas": 24.56,
+    "totalQuantidade": 2.047,
+    "totalValorCusto": 20.65,
+    "totalValorLucro": 3.91
+   },
+   {
+    "id": 10033,
+    "descricao": "ARROZ FRIAS 5KG EXTRA VERDE",
+    "totalValorVendas": 13.15,
+    "totalQuantidade": 1.096,
+    "totalValorCusto": 10.55,
+    "totalValorLucro": 2.6
+   },
+   {
+    "id": 1192,
+    "descricao": "CB FILE MIGNON KG",
+    "totalValorVendas": 23.66,
+    "totalQuantidade": 1.971,
+    "totalValorCusto": 21.16,
+    "totalValorLucro": 2.49
+   },
+   {
+    "id": 6379,
+    "descricao": "PD PIZZA DA CASA UN",
+    "totalValorVendas": 28.22,
+    "totalQuantidade": 2.352,
+    "totalValorCusto": 17.88,
+    "totalValorLucro": 10.34
+   },
+   {
+    "id": 92943,
+    "descricao": "CERV SKOL 350ML C/12 PACK",
+    "totalValorVendas": 28.82,
+    "totalQuantidade": 2.401,
+    "totalValorCusto": 24.14,
+    "totalValorLucro": 4.67
+   },
+   {
+    "id": 88098,
+    "descricao": "P HIG MILI ATUALLE C/12 20M F DUPLA",
+    "totalValorVendas": 23.21,
+    "totalQuantidade": 1.934,
+    "totalValorCusto": 17.96,
+    "totalValorLucro": 5.25
+   },
+   {
+    "id": 82045,
+    "descricao": "LEITE TP C CAMPO VIVO 1L",
+    "totalValorVendas": 18.6,
+    "totalQuantidade": 1.55,
+    "totalValorCusto": 14.91,
+    "totalValorLucro": 3.69
+   },
+   {
+    "id": 56699,
+    "descricao": "CARVAO BRASIL 3KG EUCALIPTO",
+    "totalValorVendas": 17.34,
+    "totalQuantidade": 1.445,
+    "totalValorCusto": 11.31,
+    "totalValorLucro": 6.03
+   },
+   {
+    "id": 74527,
+    "descricao": "PAO QUEIJO 1KG ALPINOS LANCHE",
+    "totalValorVendas": 20.84,
+    "totalQuantidade": 1.737,
+    "totalValorCusto": 13.85,
+    "totalValorLucro": 6.99
+   },
+   {
+    "id": 94215,
+    "descricao": "QUEIJO MUSSARELA COYOTE 150G FATIAD",
+    "totalValorVendas": 21.02,
+    "totalQuantidade": 1.751,
+    "totalValorCusto": 15.23,
+    "totalValorLucro": 5.79
+   },
+   {
+    "id": 48993,
+    "descricao": "ARROZ RAMPINELLI 5KG PARBOLIZADO",
+    "totalValorVendas": 11.76,
+    "totalQuantidade": 1,
+    "totalValorCusto": 9.58,
+    "totalValorLucro": 2.17
+   },
+   {
+    "id": 473,
+    "descricao": "CF COXINHA ASA KG",
+    "totalValorVendas": 20.44,
+    "totalQuantidade": 1.704,
+    "totalValorCusto": 13.71,
+    "totalValorLucro": 6.73
+   },
+   {
+    "id": 92077,
+    "descricao": "QUEIJO MUSSARELA FAT FRIMESA 150G",
+    "totalValorVendas": 21.08,
+    "totalQuantidade": 1.756,
+    "totalValorCusto": 15.01,
+    "totalValorLucro": 6.07
+   },
+   {
+    "id": 8043,
+    "descricao": "PD SALG OYSHI KG MINI DIVERSOS",
+    "totalValorVendas": 14.14,
+    "totalQuantidade": 1.178,
+    "totalValorCusto": 9.32,
+    "totalValorLucro": 4.82
+   },
+   {
+    "id": 92934,
+    "descricao": "CERV AMSTEL 350ML PURO MALTE C/12",
+    "totalValorVendas": 13.77,
+    "totalQuantidade": 1.148,
+    "totalValorCusto": 11.41,
+    "totalValorLucro": 2.37
+   },
+   {
+    "id": 672,
+    "descricao": "PD DA CASA KG CUECA VIRADA",
+    "totalValorVendas": 19.05,
+    "totalQuantidade": 1.588,
+    "totalValorCusto": 7.7,
+    "totalValorLucro": 11.35
+   },
+   {
+    "id": 91991,
+    "descricao": "ACHOC PO NESCAU 350G CILINDRICO",
+    "totalValorVendas": 13.66,
+    "totalQuantidade": 1.138,
+    "totalValorCusto": 11.88,
+    "totalValorLucro": 1.78
+   },
+   {
+    "id": 13191,
+    "descricao": "MARG QUALY 500G TRAD C/SAL",
+    "totalValorVendas": 15.17,
+    "totalQuantidade": 1.264,
+    "totalValorCusto": 13,
+    "totalValorLucro": 2.17
+   },
+   {
+    "id": 75735,
+    "descricao": "BOMBOM LACTA 250,6G",
+    "totalValorVendas": 19.46,
+    "totalQuantidade": 1.622,
+    "totalValorCusto": 15.94,
+    "totalValorLucro": 3.52
+   },
+   {
+    "id": 90515,
+    "descricao": "SABAO PO OMO 2.2KG L PERFEITA",
+    "totalValorVendas": 10.56,
+    "totalQuantidade": 1,
+    "totalValorCusto": 8.1,
+    "totalValorLucro": 2.46
+   },
+   {
+    "id": 78306,
+    "descricao": "LEITE LV PIRACANJUBA 1L C/T INTEG",
+    "totalValorVendas": 20.43,
+    "totalQuantidade": 1.702,
+    "totalValorCusto": 18.66,
+    "totalValorLucro": 1.77
+   },
+   {
+    "id": 5978,
+    "descricao": "PD PAO MARQUESPAN KG F HUNGARA COCA",
+    "totalValorVendas": 22.39,
+    "totalQuantidade": 1.866,
+    "totalValorCusto": 9.82,
+    "totalValorLucro": 12.57
+   },
+   {
+    "id": 1946,
+    "descricao": "DEFUM BACON PALETA FRIMESA KG PORC",
+    "totalValorVendas": 15.91,
+    "totalQuantidade": 1.326,
+    "totalValorCusto": 10.7,
+    "totalValorLucro": 5.21
+   },
+   {
+    "id": 20113,
+    "descricao": "DOCE LEITE FRIMESA 400GR TRAD",
+    "totalValorVendas": 16.08,
+    "totalQuantidade": 1.34,
+    "totalValorCusto": 12.76,
+    "totalValorLucro": 3.31
+   },
+   {
+    "id": 5874,
+    "descricao": "HF UVA VERDE 500GR",
+    "totalValorVendas": 17.25,
+    "totalQuantidade": 1.438,
+    "totalValorCusto": 14.6,
+    "totalValorLucro": 2.65
+   },
+   {
+    "id": 79356,
+    "descricao": "PAO VISCONTI 400G TRADICIONAL",
+    "totalValorVendas": 11.89,
+    "totalQuantidade": 1,
+    "totalValorCusto": 7.76,
+    "totalValorLucro": 4.13
+   },
+   {
+    "id": 47188,
+    "descricao": "CREME LEITE PIRACANJUBA 200GR TP",
+    "totalValorVendas": 14.58,
+    "totalQuantidade": 1.215,
+    "totalValorCusto": 11.1,
+    "totalValorLucro": 3.47
+   },
+   {
+    "id": 352,
+    "descricao": "HF MELAO AMARELO COMUM KG",
+    "totalValorVendas": 21.54,
+    "totalQuantidade": 1.795,
+    "totalValorCusto": 19.01,
+    "totalValorLucro": 2.53
+   },
+   {
+    "id": 315,
+    "descricao": "HF BANANA PRATA KG",
+    "totalValorVendas": 16.18,
+    "totalQuantidade": 1.348,
+    "totalValorCusto": 12.44,
+    "totalValorLucro": 3.74
+   },
+   {
+    "id": 93803,
+    "descricao": "HAMBURG FRIMESA 90G BOVINO",
+    "totalValorVendas": 10.05,
+    "totalQuantidade": 1,
+    "totalValorCusto": 6.66,
+    "totalValorLucro": 3.38
+   },
+   {
+    "id": 769,
+    "descricao": "HF CEBOLINHA UN",
+    "totalValorVendas": 10.51,
+    "totalQuantidade": 1,
+    "totalValorCusto": 7.39,
+    "totalValorLucro": 3.12
+   },
+   {
+    "id": 74528,
+    "descricao": "PAO QUEIJO 400G ALPINOS",
+    "totalValorVendas": 12.01,
+    "totalQuantidade": 1.001,
+    "totalValorCusto": 7.17,
+    "totalValorLucro": 4.84
+   },
+   {
+    "id": 56793,
+    "descricao": "ENERGETICO MONSTER 473ML ENERGY",
+    "totalValorVendas": 9.46,
+    "totalQuantidade": 1,
+    "totalValorCusto": 7.94,
+    "totalValorLucro": 1.52
+   },
+   {
+    "id": 5876,
+    "descricao": "HF UVA DOCE 500G BAND",
+    "totalValorVendas": 16.57,
+    "totalQuantidade": 1.381,
+    "totalValorCusto": 13.9,
+    "totalValorLucro": 2.68
+   },
+   {
+    "id": 76306,
+    "descricao": "PRESUNTO FRIMESA 200G",
+    "totalValorVendas": 13,
+    "totalQuantidade": 1.084,
+    "totalValorCusto": 9.17,
+    "totalValorLucro": 3.83
+   },
+   {
+    "id": 83063,
+    "descricao": "EXT TOM ELEFANTE 300G POTE",
+    "totalValorVendas": 20.65,
+    "totalQuantidade": 1.721,
+    "totalValorCusto": 16.49,
+    "totalValorLucro": 4.16
+   },
+   {
+    "id": 12594,
+    "descricao": "REFRIG SPRITE 2L DIET PET",
+    "totalValorVendas": 20.26,
+    "totalQuantidade": 1.688,
+    "totalValorCusto": 15.71,
+    "totalValorLucro": 4.55
+   },
+   {
+    "id": 84009,
+    "descricao": "REQUEIJAO PET LIDER 400G",
+    "totalValorVendas": 13.38,
+    "totalQuantidade": 1.115,
+    "totalValorCusto": 9.12,
+    "totalValorLucro": 4.26
+   },
+   {
+    "id": 356,
+    "descricao": "HF PERA IMPORTADA KG",
+    "totalValorVendas": 10.59,
+    "totalQuantidade": 1,
+    "totalValorCusto": 8.55,
+    "totalValorLucro": 2.04
+   },
+   {
+    "id": 77698,
+    "descricao": "CERV LOKAL 473ML LT",
+    "totalValorVendas": 14.37,
+    "totalQuantidade": 1.198,
+    "totalValorCusto": 12.86,
+    "totalValorLucro": 1.51
+   },
+   {
+    "id": 371,
+    "descricao": "HF BATATA DOCE ROXA KG",
+    "totalValorVendas": 10.82,
+    "totalQuantidade": 1,
+    "totalValorCusto": 8.8,
+    "totalValorLucro": 2.03
+   },
+   {
+    "id": 431,
+    "descricao": "HF PIMENTAO COLORIDO KG",
+    "totalValorVendas": 14.99,
+    "totalQuantidade": 1.249,
+    "totalValorCusto": 13.58,
+    "totalValorLucro": 1.41
+   },
+   {
+    "id": 75450,
+    "descricao": "LEITE PO FINISSIMO 350G INT INST",
+    "totalValorVendas": 19.18,
+    "totalQuantidade": 1.599,
+    "totalValorCusto": 14.04,
+    "totalValorLucro": 5.14
+   },
+   {
+    "id": 11512,
+    "descricao": "CAFE PO CASEIRO 500G",
+    "totalValorVendas": 11.5,
+    "totalQuantidade": 1,
+    "totalValorCusto": 8.34,
+    "totalValorLucro": 3.16
+   },
+   {
+    "id": 56899,
+    "descricao": "LEITE LV TIROL 1LT INTEGRAL",
+    "totalValorVendas": 8.85,
+    "totalQuantidade": 1,
+    "totalValorCusto": 7.8,
+    "totalValorLucro": 1.04
+   },
+   {
+    "id": 309,
+    "descricao": "HF ABACATE KG",
+    "totalValorVendas": 13.78,
+    "totalQuantidade": 1.148,
+    "totalValorCusto": 11.02,
+    "totalValorLucro": 2.76
+   }
+  ],
+  "7": [
+   {
+    "id": 2715,
+    "descricao": "PD PAO MARQUESPAN KG FRANCES",
+    "totalValorVendas": 203.66,
+    "totalQuantidade": 16.972,
+    "totalValorCusto": 111.06,
+    "totalValorLucro": 92.6
+   },
+   {
+    "id": 6828,
+    "descricao": "CB ACEM S/OSSO KG",
+    "totalValorVendas": 201.93,
+    "totalQuantidade": 16.828,
+    "totalValorCusto": 166.75,
+    "totalValorLucro": 35.19
+   },
+   {
+    "id": 142,
+    "descricao": "CB BISTECA S/FILET KG",
+    "totalValorVendas": 137.42,
+    "totalQuantidade": 11.452,
+    "totalValorCusto": 112.34,
+    "totalValorLucro": 25.08
+   },
+   {
+    "id": 499,
+    "descricao": "QUEIJO MUSSARELA DA CASA KG",
+    "totalValorVendas": 87.36,
+    "totalQuantidade": 7.28,
+    "totalValorCusto": 58.93,
+    "totalValorLucro": 28.43
+   },
+   {
+    "id": 165,
+    "descricao": "CB COXAO MOLE KG",
+    "totalValorVendas": 105.48,
+    "totalQuantidade": 8.79,
+    "totalValorCusto": 78.87,
+    "totalValorLucro": 26.61
+   },
+   {
+    "id": 734,
+    "descricao": "CB BISTECA SETE KG",
+    "totalValorVendas": 87.63,
+    "totalQuantidade": 7.303,
+    "totalValorCusto": 69.76,
+    "totalValorLucro": 17.87
+   },
+   {
+    "id": 314,
+    "descricao": "HF BANANA NANICA KG",
+    "totalValorVendas": 113.89,
+    "totalQuantidade": 9.491,
+    "totalValorCusto": 70.56,
+    "totalValorLucro": 43.33
+   },
+   {
+    "id": 567,
+    "descricao": "HF TOMATE SALADETE KG",
+    "totalValorVendas": 102.48,
+    "totalQuantidade": 8.54,
+    "totalValorCusto": 87.8,
+    "totalValorLucro": 14.68
+   },
+   {
+    "id": 140,
+    "descricao": "CB ALCATRA KG",
+    "totalValorVendas": 63.55,
+    "totalQuantidade": 5.296,
+    "totalValorCusto": 45.32,
+    "totalValorLucro": 18.23
+   },
+   {
+    "id": 159,
+    "descricao": "CB MUSCULO KG TRASEIRO",
+    "totalValorVendas": 52.98,
+    "totalQuantidade": 4.415,
+    "totalValorCusto": 42.1,
+    "totalValorLucro": 10.87
+   },
+   {
+    "id": 163,
+    "descricao": "CB POSTA VERMELHA KG",
+    "totalValorVendas": 57.07,
+    "totalQuantidade": 4.756,
+    "totalValorCusto": 45.31,
+    "totalValorLucro": 11.77
+   },
+   {
+    "id": 2198,
+    "descricao": "HF MORANGO BDJ 200G",
+    "totalValorVendas": 98.46,
+    "totalQuantidade": 8.205,
+    "totalValorCusto": 82.55,
+    "totalValorLucro": 15.91
+   },
+   {
+    "id": 2325,
+    "descricao": "CS COSTELA KG",
+    "totalValorVendas": 66.98,
+    "totalQuantidade": 5.582,
+    "totalValorCusto": 32.46,
+    "totalValorLucro": 34.52
+   },
+   {
+    "id": 1660,
+    "descricao": "HF MACA NACIONAL KG",
+    "totalValorVendas": 88.84,
+    "totalQuantidade": 7.404,
+    "totalValorCusto": 57.57,
+    "totalValorLucro": 31.27
+   },
+   {
+    "id": 125,
+    "descricao": "CF FILE PEITO KG",
+    "totalValorVendas": 45.69,
+    "totalQuantidade": 3.808,
+    "totalValorCusto": 28.78,
+    "totalValorLucro": 16.92
+   },
+   {
+    "id": 10118,
+    "descricao": "LEITE LV LIDER 1L INTEGRAL",
+    "totalValorVendas": 55.42,
+    "totalQuantidade": 4.618,
+    "totalValorCusto": 47.91,
+    "totalValorLucro": 7.5
+   },
+   {
+    "id": 335,
+    "descricao": "HF LIMAO TAITI KG",
+    "totalValorVendas": 77.33,
+    "totalQuantidade": 6.444,
+    "totalValorCusto": 63.59,
+    "totalValorLucro": 13.74
+   },
+   {
+    "id": 169,
+    "descricao": "CB PATINHO KG",
+    "totalValorVendas": 83.17,
+    "totalQuantidade": 6.931,
+    "totalValorCusto": 63.6,
+    "totalValorLucro": 19.57
+   },
+   {
+    "id": 192,
+    "descricao": "CS BISTECA LOMBO KG",
+    "totalValorVendas": 73.1,
+    "totalQuantidade": 6.091,
+    "totalValorCusto": 37.42,
+    "totalValorLucro": 35.67
+   },
+   {
+    "id": 399,
+    "descricao": "HF ALHO IMPORTADO KG",
+    "totalValorVendas": 46.91,
+    "totalQuantidade": 3.909,
+    "totalValorCusto": 34.64,
+    "totalValorLucro": 12.26
+   },
+   {
+    "id": 85579,
+    "descricao": "REFRIG COCA COLA 2LT PET ORIGINAL",
+    "totalValorVendas": 64.47,
+    "totalQuantidade": 5.372,
+    "totalValorCusto": 52.18,
+    "totalValorLucro": 12.28
+   },
+   {
+    "id": 122,
+    "descricao": "CF COXA SOBRECOXA KG",
+    "totalValorVendas": 75.19,
+    "totalQuantidade": 6.266,
+    "totalValorCusto": 53.66,
+    "totalValorLucro": 21.53
+   },
+   {
+    "id": 353,
+    "descricao": "HF MEXIRICA KG",
+    "totalValorVendas": 37.66,
+    "totalQuantidade": 3.138,
+    "totalValorCusto": 32.02,
+    "totalValorLucro": 5.64
+   },
+   {
+    "id": 85349,
+    "descricao": "HF OVOS BRANCO BANDEJA C/20",
+    "totalValorVendas": 68.28,
+    "totalQuantidade": 5.69,
+    "totalValorCusto": 52.97,
+    "totalValorLucro": 15.32
+   },
+   {
+    "id": 610,
+    "descricao": "LING FRIMESA KG TOSCANA",
+    "totalValorVendas": 38.05,
+    "totalQuantidade": 3.171,
+    "totalValorCusto": 28.78,
+    "totalValorLucro": 9.27
+   },
+   {
+    "id": 342,
+    "descricao": "HF MAMAO FORMOSA GRANEL KG",
+    "totalValorVendas": 57.22,
+    "totalQuantidade": 4.769,
+    "totalValorCusto": 42.25,
+    "totalValorLucro": 14.97
+   },
+   {
+    "id": 370,
+    "descricao": "HF BATATA GRAUDA KG",
+    "totalValorVendas": 45.88,
+    "totalQuantidade": 3.823,
+    "totalValorCusto": 33.62,
+    "totalValorLucro": 12.26
+   },
+   {
+    "id": 67,
+    "descricao": "CS PERNIL C/PELE KG",
+    "totalValorVendas": 40.53,
+    "totalQuantidade": 3.377,
+    "totalValorCusto": 27,
+    "totalValorLucro": 13.53
+   },
+   {
+    "id": 85126,
+    "descricao": "HF OVOS BRANCOS C/10",
+    "totalValorVendas": 34.2,
+    "totalQuantidade": 2.85,
+    "totalValorCusto": 26.83,
+    "totalValorLucro": 7.37
+   },
+   {
+    "id": 1325,
+    "descricao": "MORTAD DA CASA KG DEFUMADA",
+    "totalValorVendas": 57.61,
+    "totalQuantidade": 4.801,
+    "totalValorCusto": 31.31,
+    "totalValorLucro": 26.3
+   },
+   {
+    "id": 362,
+    "descricao": "HF CEBOLA NACIONAL KG",
+    "totalValorVendas": 61.86,
+    "totalQuantidade": 5.155,
+    "totalValorCusto": 51.04,
+    "totalValorLucro": 10.83
+   },
+   {
+    "id": 1192,
+    "descricao": "CB FILE MIGNON KG",
+    "totalValorVendas": 51.24,
+    "totalQuantidade": 4.27,
+    "totalValorCusto": 44.96,
+    "totalValorLucro": 6.28
+   },
+   {
+    "id": 473,
+    "descricao": "CF COXINHA ASA KG",
+    "totalValorVendas": 53.98,
+    "totalQuantidade": 4.498,
+    "totalValorCusto": 30.96,
+    "totalValorLucro": 23.02
+   },
+   {
+    "id": 46391,
+    "descricao": "REFRIG COCA COLA 2LT PET ZERO",
+    "totalValorVendas": 59.04,
+    "totalQuantidade": 4.92,
+    "totalValorCusto": 48.47,
+    "totalValorLucro": 10.57
+   },
+   {
+    "id": 162,
+    "descricao": "CB COSTELA KG",
+    "totalValorVendas": 54.08,
+    "totalQuantidade": 4.507,
+    "totalValorCusto": 40.89,
+    "totalValorLucro": 13.19
+   },
+   {
+    "id": 752,
+    "descricao": "HF LARANJA PERA RIO KG",
+    "totalValorVendas": 44.37,
+    "totalQuantidade": 3.697,
+    "totalValorCusto": 26.48,
+    "totalValorLucro": 17.89
+   },
+   {
+    "id": 6365,
+    "descricao": "CB VACUO COSTELA KG",
+    "totalValorVendas": 42.18,
+    "totalQuantidade": 3.515,
+    "totalValorCusto": 32.7,
+    "totalValorLucro": 9.48
+   },
+   {
+    "id": 10003,
+    "descricao": "CERV SKOL 350ML PILSEN",
+    "totalValorVendas": 27.32,
+    "totalQuantidade": 2.277,
+    "totalValorCusto": 22.69,
+    "totalValorLucro": 4.63
+   },
+   {
+    "id": 635,
+    "descricao": "PRESUNTO DA CASA KG COZIDO",
+    "totalValorVendas": 33.81,
+    "totalQuantidade": 2.818,
+    "totalValorCusto": 19.81,
+    "totalValorLucro": 14
+   },
+   {
+    "id": 10157,
+    "descricao": "OLEO SOJA COCAMAR 900ML PET",
+    "totalValorVendas": 36.14,
+    "totalQuantidade": 3.012,
+    "totalValorCusto": 32.67,
+    "totalValorLucro": 3.47
+   },
+   {
+    "id": 153,
+    "descricao": "CB FRALDINHA KG",
+    "totalValorVendas": 39.14,
+    "totalQuantidade": 3.261,
+    "totalValorCusto": 31.5,
+    "totalValorLucro": 7.64
+   },
+   {
+    "id": 92934,
+    "descricao": "CERV AMSTEL 350ML PURO MALTE C/12",
+    "totalValorVendas": 48.72,
+    "totalQuantidade": 4.06,
+    "totalValorCusto": 40.34,
+    "totalValorLucro": 8.38
+   },
+   {
+    "id": 79171,
+    "descricao": "LEITE LV ITALAC 1L C/T INTEGRAL",
+    "totalValorVendas": 24.16,
+    "totalQuantidade": 2.013,
+    "totalValorCusto": 21.21,
+    "totalValorLucro": 2.95
+   },
+   {
+    "id": 78683,
+    "descricao": "CERV PETRA 350ML PURO MALTE LT",
+    "totalValorVendas": 30.28,
+    "totalQuantidade": 2.523,
+    "totalValorCusto": 27.28,
+    "totalValorLucro": 3
+   },
+   {
+    "id": 2210,
+    "descricao": "HF ABACAXI UN",
+    "totalValorVendas": 30.79,
+    "totalQuantidade": 2.566,
+    "totalValorCusto": 13.65,
+    "totalValorLucro": 17.15
+   },
+   {
+    "id": 77676,
+    "descricao": "CERV AMSTEL 350ML PURO MALTE",
+    "totalValorVendas": 24.15,
+    "totalQuantidade": 2.012,
+    "totalValorCusto": 20,
+    "totalValorLucro": 4.15
+   },
+   {
+    "id": 716,
+    "descricao": "HF BROCOLIS UN",
+    "totalValorVendas": 27.28,
+    "totalQuantidade": 2.273,
+    "totalValorCusto": 21.99,
+    "totalValorLucro": 5.29
+   },
+   {
+    "id": 738,
+    "descricao": "CF TULIPA KG",
+    "totalValorVendas": 21.91,
+    "totalQuantidade": 1.826,
+    "totalValorCusto": 22.62,
+    "totalValorLucro": -0.71
+   },
+   {
+    "id": 71189,
+    "descricao": "REFRIG COCA COLA 2LT RETORNAVEL",
+    "totalValorVendas": 34.55,
+    "totalQuantidade": 2.879,
+    "totalValorCusto": 26.98,
+    "totalValorLucro": 7.57
+   },
+   {
+    "id": 90553,
+    "descricao": "FC BOMBOM TRENTO 168G MOMENTOS CX",
+    "totalValorVendas": 36.17,
+    "totalQuantidade": 3.014,
+    "totalValorCusto": 21.89,
+    "totalValorLucro": 14.28
+   },
+   {
+    "id": 11517,
+    "descricao": "CAFE PO JANDAIA 500G",
+    "totalValorVendas": 37.68,
+    "totalQuantidade": 3.14,
+    "totalValorCusto": 28.71,
+    "totalValorLucro": 8.97
+   },
+   {
+    "id": 19198,
+    "descricao": "CERV BRAHMA 350ML CHOPP",
+    "totalValorVendas": 40.25,
+    "totalQuantidade": 3.354,
+    "totalValorCusto": 33.25,
+    "totalValorLucro": 7
+   },
+   {
+    "id": 6139,
+    "descricao": "CB BISTECAO KG",
+    "totalValorVendas": 22.93,
+    "totalQuantidade": 1.911,
+    "totalValorCusto": 18.36,
+    "totalValorLucro": 4.57
+   },
+   {
+    "id": 753,
+    "descricao": "HF MAMAO PAPAYA UN",
+    "totalValorVendas": 31.36,
+    "totalQuantidade": 2.613,
+    "totalValorCusto": 21.91,
+    "totalValorLucro": 9.45
+   },
+   {
+    "id": 343,
+    "descricao": "DEFUM LING CALABRESA FRIMESA KG",
+    "totalValorVendas": 32.56,
+    "totalQuantidade": 2.714,
+    "totalValorCusto": 24.87,
+    "totalValorLucro": 7.69
+   },
+   {
+    "id": 41332,
+    "descricao": "LEITE COND TP FRIMESA 395G",
+    "totalValorVendas": 26.85,
+    "totalQuantidade": 2.237,
+    "totalValorCusto": 22.54,
+    "totalValorLucro": 4.31
+   },
+   {
+    "id": 345,
+    "descricao": "HF MANGA TOMY KG",
+    "totalValorVendas": 35.07,
+    "totalQuantidade": 2.923,
+    "totalValorCusto": 28.62,
+    "totalValorLucro": 6.46
+   },
+   {
+    "id": 8094,
+    "descricao": "HF MORICOTE KG",
+    "totalValorVendas": 19.87,
+    "totalQuantidade": 1.656,
+    "totalValorCusto": 16.89,
+    "totalValorLucro": 2.98
+   },
+   {
+    "id": 79921,
+    "descricao": "CERV ORIGINAL 350ML PILSEN",
+    "totalValorVendas": 24.53,
+    "totalQuantidade": 2.044,
+    "totalValorCusto": 21.4,
+    "totalValorLucro": 3.12
+   },
+   {
+    "id": 360,
+    "descricao": "HF PONCAN KG",
+    "totalValorVendas": 17.02,
+    "totalQuantidade": 1.418,
+    "totalValorCusto": 12.37,
+    "totalValorLucro": 4.65
+   },
+   {
+    "id": 2338,
+    "descricao": "CB PONTA PEITO C/OSSO KG",
+    "totalValorVendas": 23.42,
+    "totalQuantidade": 1.952,
+    "totalValorCusto": 17.08,
+    "totalValorLucro": 6.34
+   },
+   {
+    "id": 363,
+    "descricao": "HF CENOURA KG",
+    "totalValorVendas": 19.52,
+    "totalQuantidade": 1.627,
+    "totalValorCusto": 16.16,
+    "totalValorLucro": 3.36
+   },
+   {
+    "id": 88098,
+    "descricao": "P HIG MILI ATUALLE C/12 20M F DUPLA",
+    "totalValorVendas": 27,
+    "totalQuantidade": 2.25,
+    "totalValorCusto": 20.91,
+    "totalValorLucro": 6.09
+   },
+   {
+    "id": 1663,
+    "descricao": "LING SEARA KG SUINA CHURRASCO",
+    "totalValorVendas": 18.72,
+    "totalQuantidade": 1.56,
+    "totalValorCusto": 14.21,
+    "totalValorLucro": 4.52
+   },
+   {
+    "id": 197,
+    "descricao": "CS PALETA C/PELE KG",
+    "totalValorVendas": 25.61,
+    "totalQuantidade": 2.134,
+    "totalValorCusto": 15.75,
+    "totalValorLucro": 9.86
+   },
+   {
+    "id": 59624,
+    "descricao": "FEIJAO CARIOCA KIREI 1KG EXTRA",
+    "totalValorVendas": 12.84,
+    "totalQuantidade": 1.07,
+    "totalValorCusto": 9.45,
+    "totalValorLucro": 3.38
+   },
+   {
+    "id": 52158,
+    "descricao": "OLEO SOJA LEVE 900ML PET",
+    "totalValorVendas": 19.96,
+    "totalQuantidade": 1.663,
+    "totalValorCusto": 17.69,
+    "totalValorLucro": 2.27
+   },
+   {
+    "id": 94215,
+    "descricao": "QUEIJO MUSSARELA COYOTE 150G FATIAD",
+    "totalValorVendas": 26.25,
+    "totalQuantidade": 2.187,
+    "totalValorCusto": 19.14,
+    "totalValorLucro": 7.11
+   },
+   {
+    "id": 75735,
+    "descricao": "BOMBOM LACTA 250,6G",
+    "totalValorVendas": 26.55,
+    "totalQuantidade": 2.213,
+    "totalValorCusto": 21.25,
+    "totalValorLucro": 5.3
+   },
+   {
+    "id": 5876,
+    "descricao": "HF UVA DOCE 500G BAND",
+    "totalValorVendas": 16.23,
+    "totalQuantidade": 1.353,
+    "totalValorCusto": 13.92,
+    "totalValorLucro": 2.31
+   },
+   {
+    "id": 10084,
+    "descricao": "ACUCAR CR ALTO ALEGRE 5KG",
+    "totalValorVendas": 24.06,
+    "totalQuantidade": 2.005,
+    "totalValorCusto": 17.07,
+    "totalValorLucro": 6.99
+   },
+   {
+    "id": 17907,
+    "descricao": "CAFE PO JANDAIA 500G ALTO VACUO",
+    "totalValorVendas": 13.67,
+    "totalQuantidade": 1.139,
+    "totalValorCusto": 10.94,
+    "totalValorLucro": 2.72
+   },
+   {
+    "id": 91770,
+    "descricao": "BATATA PALITO RAP NEWBRAZ 2KG",
+    "totalValorVendas": 25.76,
+    "totalQuantidade": 2.147,
+    "totalValorCusto": 19.92,
+    "totalValorLucro": 5.84
+   },
+   {
+    "id": 82045,
+    "descricao": "LEITE TP C CAMPO VIVO 1L",
+    "totalValorVendas": 20.9,
+    "totalQuantidade": 1.742,
+    "totalValorCusto": 16.76,
+    "totalValorLucro": 4.15
+   },
+   {
+    "id": 92077,
+    "descricao": "QUEIJO MUSSARELA FAT FRIMESA 150G",
+    "totalValorVendas": 16.24,
+    "totalQuantidade": 1.354,
+    "totalValorCusto": 11.53,
+    "totalValorLucro": 4.72
+   },
+   {
+    "id": 47188,
+    "descricao": "CREME LEITE PIRACANJUBA 200GR TP",
+    "totalValorVendas": 19.42,
+    "totalQuantidade": 1.618,
+    "totalValorCusto": 14.94,
+    "totalValorLucro": 4.48
+   },
+   {
+    "id": 77698,
+    "descricao": "CERV LOKAL 473ML LT",
+    "totalValorVendas": 15.54,
+    "totalQuantidade": 1.295,
+    "totalValorCusto": 14.29,
+    "totalValorLucro": 1.25
+   },
+   {
+    "id": 73680,
+    "descricao": "HF OVOS BRANCOS ESTOJO C/12",
+    "totalValorVendas": 20.32,
+    "totalQuantidade": 1.693,
+    "totalValorCusto": 17.3,
+    "totalValorLucro": 3.01
+   },
+   {
+    "id": 13191,
+    "descricao": "MARG QUALY 500G TRAD C/SAL",
+    "totalValorVendas": 23.54,
+    "totalQuantidade": 1.961,
+    "totalValorCusto": 20.79,
+    "totalValorLucro": 2.75
+   },
+   {
+    "id": 66657,
+    "descricao": "CERV HEINEKEN 350ML LARGER LATA",
+    "totalValorVendas": 20.25,
+    "totalQuantidade": 1.688,
+    "totalValorCusto": 17.73,
+    "totalValorLucro": 2.53
+   },
+   {
+    "id": 84935,
+    "descricao": "CERV IMPERIO 350ML P MALTE PILSEN",
+    "totalValorVendas": 14.81,
+    "totalQuantidade": 1.234,
+    "totalValorCusto": 12.87,
+    "totalValorLucro": 1.94
+   },
+   {
+    "id": 6050,
+    "descricao": "HF TOMATINHO BANDEJA",
+    "totalValorVendas": 17.15,
+    "totalQuantidade": 1.43,
+    "totalValorCusto": 12.15,
+    "totalValorLucro": 5
+   },
+   {
+    "id": 56899,
+    "descricao": "LEITE LV TIROL 1LT INTEGRAL",
+    "totalValorVendas": 24.07,
+    "totalQuantidade": 2.006,
+    "totalValorCusto": 21.08,
+    "totalValorLucro": 3
+   },
+   {
+    "id": 92480,
+    "descricao": "SUCO PRATS 1,5LT LARANJA INTEGRAL",
+    "totalValorVendas": 15.03,
+    "totalQuantidade": 1.252,
+    "totalValorCusto": 10.92,
+    "totalValorLucro": 4.11
+   },
+   {
+    "id": 86539,
+    "descricao": "CHOPP BELLA ROMA 473ML VINHO",
+    "totalValorVendas": 20.15,
+    "totalQuantidade": 1.679,
+    "totalValorCusto": 15.49,
+    "totalValorLucro": 4.66
+   },
+   {
+    "id": 91991,
+    "descricao": "ACHOC PO NESCAU 350G CILINDRICO",
+    "totalValorVendas": 19.62,
+    "totalQuantidade": 1.635,
+    "totalValorCusto": 16.98,
+    "totalValorLucro": 2.64
+   },
+   {
+    "id": 352,
+    "descricao": "HF MELAO AMARELO COMUM KG",
+    "totalValorVendas": 13.94,
+    "totalQuantidade": 1.161,
+    "totalValorCusto": 12.1,
+    "totalValorLucro": 1.84
+   },
+   {
+    "id": 156,
+    "descricao": "CB MOIDA KG",
+    "totalValorVendas": 21.47,
+    "totalQuantidade": 1.789,
+    "totalValorCusto": 17.48,
+    "totalValorLucro": 3.99
+   },
+   {
+    "id": 347,
+    "descricao": "HF MARACUJA AZEDO/DOCE KG",
+    "totalValorVendas": 17.7,
+    "totalQuantidade": 1.475,
+    "totalValorCusto": 14.24,
+    "totalValorLucro": 3.46
+   },
+   {
+    "id": 10033,
+    "descricao": "ARROZ FRIAS 5KG EXTRA VERDE",
+    "totalValorVendas": 18.2,
+    "totalQuantidade": 1.517,
+    "totalValorCusto": 13.81,
+    "totalValorLucro": 4.39
+   },
+   {
+    "id": 63803,
+    "descricao": "CAFE PO 3COR 500G TRAD VACUO",
+    "totalValorVendas": 17.99,
+    "totalQuantidade": 1.5,
+    "totalValorCusto": 13.94,
+    "totalValorLucro": 4.06
+   },
+   {
+    "id": 6380,
+    "descricao": "PD PAO DE QUEIJO VENETTO KG",
+    "totalValorVendas": 16.64,
+    "totalQuantidade": 1.387,
+    "totalValorCusto": 9.38,
+    "totalValorLucro": 7.26
+   },
+   {
+    "id": 74527,
+    "descricao": "PAO QUEIJO 1KG ALPINOS LANCHE",
+    "totalValorVendas": 19.95,
+    "totalQuantidade": 1.662,
+    "totalValorCusto": 13.26,
+    "totalValorLucro": 6.69
+   },
+   {
+    "id": 74528,
+    "descricao": "PAO QUEIJO 400G ALPINOS",
+    "totalValorVendas": 21.25,
+    "totalQuantidade": 1.771,
+    "totalValorCusto": 12.68,
+    "totalValorLucro": 8.57
+   },
+   {
+    "id": 76306,
+    "descricao": "PRESUNTO FRIMESA 200G",
+    "totalValorVendas": 19.31,
+    "totalQuantidade": 1.609,
+    "totalValorCusto": 13.47,
+    "totalValorLucro": 5.84
+   },
+   {
+    "id": 956,
+    "descricao": "SALSIC PERDIGAO KG HOT DOG",
+    "totalValorVendas": 19.06,
+    "totalQuantidade": 1.589,
+    "totalValorCusto": 12.75,
+    "totalValorLucro": 6.31
+   },
+   {
+    "id": 83063,
+    "descricao": "EXT TOM ELEFANTE 300G POTE",
+    "totalValorVendas": 16,
+    "totalQuantidade": 1.334,
+    "totalValorCusto": 13.49,
+    "totalValorLucro": 2.51
+   },
+   {
+    "id": 313,
+    "descricao": "HF BANANA MACA KG",
+    "totalValorVendas": 9.47,
+    "totalQuantidade": 1,
+    "totalValorCusto": 7.71,
+    "totalValorLucro": 1.76
+   },
+   {
+    "id": 10226,
+    "descricao": "REFRIG COCA COLA 350ML",
+    "totalValorVendas": 11.87,
+    "totalQuantidade": 1,
+    "totalValorCusto": 8.74,
+    "totalValorLucro": 3.13
+   },
+   {
+    "id": 168,
+    "descricao": "CB PICANHA KG",
+    "totalValorVendas": 9.8,
+    "totalQuantidade": 1,
+    "totalValorCusto": 8.35,
+    "totalValorLucro": 1.45
+   },
+   {
+    "id": 332,
+    "descricao": "HF LARANJA BAHIA KG",
+    "totalValorVendas": 10.33,
+    "totalQuantidade": 1,
+    "totalValorCusto": 7.76,
+    "totalValorLucro": 2.57
+   },
+   {
+    "id": 6382,
+    "descricao": "PD SALG VENETTO 160G SABORES ASSADO",
+    "totalValorVendas": 16.18,
+    "totalQuantidade": 1.348,
+    "totalValorCusto": 11.64,
+    "totalValorLucro": 4.54
+   },
+   {
+    "id": 10244,
+    "descricao": "PAO CASEIRINHO 400G BCO LEITE",
+    "totalValorVendas": 14.03,
+    "totalQuantidade": 1.169,
+    "totalValorCusto": 9.7,
+    "totalValorLucro": 4.32
+   },
+   {
+    "id": 315,
+    "descricao": "HF BANANA PRATA KG",
+    "totalValorVendas": 16.66,
+    "totalQuantidade": 1.389,
+    "totalValorCusto": 12.68,
+    "totalValorLucro": 3.99
+   },
+   {
+    "id": 6266,
+    "descricao": "PD DA CASA KG ESF ABERTA CARNE",
+    "totalValorVendas": 13.12,
+    "totalQuantidade": 1.093,
+    "totalValorCusto": 7.5,
+    "totalValorLucro": 5.61
+   },
+   {
+    "id": 411,
+    "descricao": "HF PEPINO JAPONES KG",
+    "totalValorVendas": 16.61,
+    "totalQuantidade": 1.384,
+    "totalValorCusto": 12.34,
+    "totalValorLucro": 4.27
+   },
+   {
+    "id": 78325,
+    "descricao": "ENERGETICO MONSTER 473ML ULTRA",
+    "totalValorVendas": 18.52,
+    "totalQuantidade": 1.543,
+    "totalValorCusto": 15.37,
+    "totalValorLucro": 3.15
+   },
+   {
+    "id": 976,
+    "descricao": "LING SEARA KG CALABRESA",
+    "totalValorVendas": 18.03,
+    "totalQuantidade": 1.503,
+    "totalValorCusto": 11.89,
+    "totalValorLucro": 6.15
+   },
+   {
+    "id": 6396,
+    "descricao": "CB VACUO CORACAO DA ALCATRA KG BIFE",
+    "totalValorVendas": 10.71,
+    "totalQuantidade": 1,
+    "totalValorCusto": 7.56,
+    "totalValorLucro": 3.14
+   },
+   {
+    "id": 90835,
+    "descricao": "CAFE PO BULAO 500G ENCORPADO",
+    "totalValorVendas": 17.73,
+    "totalQuantidade": 1.477,
+    "totalValorCusto": 14.19,
+    "totalValorLucro": 3.53
+   },
+   {
+    "id": 356,
+    "descricao": "HF PERA IMPORTADA KG",
+    "totalValorVendas": 18.71,
+    "totalQuantidade": 1.559,
+    "totalValorCusto": 12.1,
+    "totalValorLucro": 6.61
+   },
+   {
+    "id": 67243,
+    "descricao": "CERV SKOL 300ML RETORNAVEL",
+    "totalValorVendas": 18.88,
+    "totalQuantidade": 1.573,
+    "totalValorCusto": 15.39,
+    "totalValorLucro": 3.49
+   },
+   {
+    "id": 91879,
+    "descricao": "CHOC GAROTO 78G BISCUIT AO LEITE",
+    "totalValorVendas": 9.58,
+    "totalQuantidade": 1,
+    "totalValorCusto": 7.58,
+    "totalValorLucro": 2
+   },
+   {
+    "id": 410,
+    "descricao": "HF PEPINO CAIPIRA KG",
+    "totalValorVendas": 14.82,
+    "totalQuantidade": 1.235,
+    "totalValorCusto": 11.67,
+    "totalValorLucro": 3.15
+   },
+   {
+    "id": 13352,
+    "descricao": "ACUCAR CR ALTO ALEGRE 2KG",
+    "totalValorVendas": 18.49,
+    "totalQuantidade": 1.541,
+    "totalValorCusto": 13.03,
+    "totalValorLucro": 5.46
+   },
+   {
+    "id": 20113,
+    "descricao": "DOCE LEITE FRIMESA 400GR TRAD",
+    "totalValorVendas": 14.05,
+    "totalQuantidade": 1.171,
+    "totalValorCusto": 10.25,
+    "totalValorLucro": 3.79
+   },
+   {
+    "id": 77089,
+    "descricao": "REFRIG MINI PET COCA COLA 200ML ZER",
+    "totalValorVendas": 12.99,
+    "totalQuantidade": 1.082,
+    "totalValorCusto": 8.69,
+    "totalValorLucro": 4.29
+   },
+   {
+    "id": 78260,
+    "descricao": "CERV MOEMA 350ML",
+    "totalValorVendas": 18.06,
+    "totalQuantidade": 1.505,
+    "totalValorCusto": 12.59,
+    "totalValorLucro": 5.47
+   },
+   {
+    "id": 92657,
+    "descricao": "BATATA HUSKER 150G LISA ORIGINAL",
+    "totalValorVendas": 8.66,
+    "totalQuantidade": 1,
+    "totalValorCusto": 6.82,
+    "totalValorLucro": 1.84
+   },
+   {
+    "id": 50285,
+    "descricao": "LEITE PO NINHO 380G INTEGRAL LT",
+    "totalValorVendas": 16.73,
+    "totalQuantidade": 1.394,
+    "totalValorCusto": 14.28,
+    "totalValorLucro": 2.45
+   }
+  ]
+ }
+}

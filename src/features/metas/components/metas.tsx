@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { useAvisos, type Aviso } from "@/components/avisos";
 import { ProvedorHoje } from "@/components/hoje/contexto";
 import { AvisoDeHoje } from "@/components/hoje/indicador-hoje";
-import { useCalendario } from "@/components/hoje/use-hoje";
+import { useCalendario, useDadosDeHoje } from "@/components/hoje/use-hoje";
 import { BarraEdicao } from "@/components/layout/barra-edicao";
 import { BlocoKpis } from "@/components/layout/bloco-kpis";
 import { GradePersonalizavel } from "@/components/layout/grade-personalizavel";
@@ -70,7 +70,6 @@ function resumoDaAba(
 
 export function Metas() {
   const filiaisQuery = useQuery(metasQueries.filiais());
-  const calendario = useCalendario(filiaisQuery.data);
   const dataMaxima = filiaisQuery.data?.dataMaxima ?? null;
   const [estado, setEstado] = useState<FiltrosEstado>({
     // null = mês do último dia carregado (resolvido quando as filiais chegam).
@@ -87,6 +86,14 @@ export function Metas() {
     filiais: estado.filiais ?? filiaisQuery.data?.filiais.map((filial) => filial.codigo) ?? [],
   };
   const opcoes = useQuery(metasQueries.opcoes(filtros.filiais));
+
+  // O "período" da tela é o mês escolhido (a referência anda dentro dele): é ele que pode conter hoje.
+  const periodoDoMes = useMemo(
+    () => ({ inicio: `${filtros.mes}-01`, fim: filtros.mes ? lastDayOfMonth(`${filtros.mes}-01`) : "" }),
+    [filtros.mes],
+  );
+  const dadosDeHoje = useDadosDeHoje({ periodo: periodoDoMes, dataMaxima, filiais: filtros.filiais, origem: filtros.origem });
+  const calendario = useCalendario(filiaisQuery.data, dadosDeHoje.leitura.situacao);
 
   const referencia = filtros.mes && dataMaxima ? dataReferencia(filtros.mes, dataMaxima) : null;
   const periodos = useMemo(
@@ -231,11 +238,8 @@ export function Metas() {
   const grade = useLayout("metas", LAYOUT_PADRAO, LIMITES);
   const deptoCarregando = carregando(departamentos);
 
-  // O "período" da tela é o mês escolhido (a referência anda dentro dele): é ele que pode conter hoje.
-  const periodoDoMes = { inicio: `${filtros.mes}-01`, fim: filtros.mes ? lastDayOfMonth(`${filtros.mes}-01`) : "" };
-
   return (
-    <ProvedorHoje periodo={periodoDoMes} dataMaxima={dataMaxima} declaracoes={HOJE}>
+    <ProvedorHoje periodo={periodoDoMes} dataMaxima={dataMaxima} leitura={dadosDeHoje.leitura} declaracoes={HOJE}>
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

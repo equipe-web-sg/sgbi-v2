@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useAvisos, type Aviso } from "@/components/avisos";
 import { ProvedorHoje } from "@/components/hoje/contexto";
 import { AvisoDeHoje } from "@/components/hoje/indicador-hoje";
-import { useCalendario } from "@/components/hoje/use-hoje";
+import { LEITURA_INATIVA, useCalendario } from "@/components/hoje/use-hoje";
 import { FiliaisSelect } from "@/components/filtros/filiais-select";
 import { Field } from "@/components/ui/field";
 import { BarraEdicao } from "@/components/layout/barra-edicao";
@@ -59,7 +59,7 @@ const TITULOS_KPIS: Record<string, string> = {
 
 export function Financeiro() {
   const filiaisQuery = useQuery(financeiroQueries.filiais());
-  const calendario = useCalendario(filiaisQuery.data);
+  const calendario = useCalendario(filiaisQuery.data, LEITURA_INATIVA.situacao);
   const dataMaxima = filiaisQuery.data?.dataMaxima ?? null;
   const [estado, setEstado] = useState<FiltrosEstado>({ mes: null, filiais: null });
 
@@ -178,7 +178,7 @@ export function Financeiro() {
   const semDadosNoMes = !!referencia && !!mes && !decorrido;
   if (!referencia || !mes || !decorrido || !decorridoAnterior) {
     return (
-      <ProvedorHoje periodo={mes ?? SEM_PERIODO} dataMaxima={dataMaxima} declaracoes={HOJE} notaDaTela={NOTA_HOJE}>
+      <ProvedorHoje periodo={mes ?? SEM_PERIODO} dataMaxima={dataMaxima} leitura={LEITURA_INATIVA} declaracoes={HOJE} notaDaTela={NOTA_HOJE}>
         <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
           {cabecalho}
           {semDadosNoMes ? (
@@ -208,7 +208,7 @@ export function Financeiro() {
   const limite = FINANCEIRO_CONFIG.categoriasNoGrafico;
 
   return (
-    <ProvedorHoje periodo={mes} dataMaxima={dataMaxima} declaracoes={HOJE} notaDaTela={NOTA_HOJE}>
+    <ProvedorHoje periodo={mes} dataMaxima={dataMaxima} leitura={LEITURA_INATIVA} declaracoes={HOJE} notaDaTela={NOTA_HOJE}>
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
       {cabecalho}
 

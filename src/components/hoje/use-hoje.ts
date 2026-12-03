@@ -1,85 +1,73 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState, useSyncExternalStore } from "react";
-import { diaDoVxQuery, diasSemCargaQuery } from "@/lib/api";
+import { useMemo, useState } from "react";
+import { diaDoVxQuery, diasSemCargaQuery, hojeResumoQuery } from "@/lib/api";
 import type { DadosCalendario } from "@/lib/calendario";
-import type { FiliaisResponse } from "@/lib/filtros";
-import { hojeLocal, horaLocal, type LeituraHoje } from "@/lib/hoje";
-
-type Simulacao = "inclui" | "carregando" | "falha";
-
-const semAssinatura = () => () => {};
-const buscaDaPagina = () => window.location.search;
-
-/**
- * Só em desenvolvimento: `?hoje=inclui`, `?hoje=carregando` ou `?hoje=falha` na URL da tela simula a
- * leitura dos dados de hoje, para ver o ícone e o balão de cada estado enquanto a leitura real do VX não
- * está ativa (o VX de homologação também não tem vendas no dia dele). Fora de desenvolvimento é ignorada.
- */
-function useSimulacao(): Simulacao | null {
-  const busca = useSyncExternalStore(semAssinatura, buscaDaPagina, () => "");
-  if (process.env.NODE_ENV !== "development") return null;
-  const valor = new URLSearchParams(busca).get("hoje");
-  return valor === "inclui" || valor === "carregando" || valor === "falha" ? valor : null;
-}
+import type { FiliaisResponse, Origem, Periodo } from "@/lib/filtros";
+import { hojeLocal, hojePrecisaDaApi, horaLocal, type LeituraHoje, type ResumoHoje } from "@/lib/hoje";
 
 /**
  * Dia de hoje: o do sistema do VX (em homologação ele fica semanas atrás do relógio) ou, enquanto o VX não
- * responde, o do navegador. Na simulação (desenvolvimento), o do navegador.
+ * responde, o do navegador.
  */
 export function useDiaDeHoje(): { hoje: string; doVx: boolean } {
   const consulta = useQuery(diaDoVxQuery());
-  const simulacao = useSimulacao();
   const [local] = useState(() => hojeLocal(new Date()));
-  const diaDoVx = simulacao ? null : (consulta.data?.dia ?? null);
+  const diaDoVx = consulta.data?.dia ?? null;
   return { hoje: diaDoVx ?? local, doVx: !!diaDoVx };
 }
 
-const INATIVA: LeituraHoje = { situacao: "inativa" };
+export const LEITURA_INATIVA: LeituraHoje = { situacao: "inativa" };
 
 /**
- * Situação da leitura dos dados de hoje. A leitura real do VX (etapa 4 de `docs/dados-do-dia.md`) ainda
- * não existe: até lá é sempre `inativa`, e só a simulação de desenvolvimento muda isso.
+ * Leitura das vendas de hoje no VX para a tela (D56). Só lê quando o período mostrado tem hoje e o banco
+ * ainda não tem o dia (`hojePrecisaDaApi`): fora disso não chama a API. `resumo` só vem com a leitura feita
+ * (falha ou leitura em andamento não deixam número velho nos cards); atualiza sozinha a cada
+ * `INTERVALO_HOJE_MINUTOS`.
  */
-export function useLeituraDeHoje(): LeituraHoje {
-  const simulacao = useSimulacao();
-  const [hora] = useState(() => horaLocal(new Date()));
-  return useMemo<LeituraHoje>(() => {
-    switch (simulacao) {
-      case "inclui":
-        return { situacao: "ok", lidoEm: hora };
-      case "carregando":
-        return { situacao: "carregando" };
-      case "falha":
-        return { situacao: "falhou", tentativaEm: hora };
-      default:
-        return INATIVA;
-    }
-  }, [simulacao, hora]);
+export function useDadosDeHoje({
+  periodo,
+  dataMaxima,
+  filiais,
+  origem,
+}: {
+  periodo: Periodo;
+  dataMaxima: string | null;
+  filiais: number[];
+  origem: Origem;
+}): { hoje: string; entra: boolean; leitura: LeituraHoje; resumo: ResumoHoje | undefined } {
+  const { hoje } = useDiaDeHoje();
+  const entra = filiais.length > 0 && hojePrecisaDaApi({ hoje, periodo, dataMaxima });
+  const consulta = useQuery({ ...hojeResumoQuery(filiais, origem), enabled: entra });
+
+  const leitura = useMemo<LeituraHoje>(() => {
+    if (!entra) return LEITURA_INATIVA;
+    if (consulta.isError) return { situacao: "falhou", tentativaEm: horaLocal(new Date(consulta.errorUpdatedAt)) };
+    if (consulta.data) return { situacao: "ok", lidoEm: horaLocal(new Date(consulta.data.lidoEm)) };
+    return { situacao: "carregando" };
+  }, [entra, consulta.isError, consulta.errorUpdatedAt, consulta.data]);
+
+  return { hoje, entra, leitura, resumo: entra && !consulta.isError ? consulta.data : undefined };
 }
 
 /**
  * Dados do filtro de datas: primeiro e último dia carregados, dias sem carga e o dia de hoje. `null` até as
  * filiais chegarem. Os dias sem carga vêm de uma consulta pesada à parte: enquanto ela não responde, o
- * calendário já funciona e só não mostra esses dias em cinza.
+ * calendário já funciona e só não mostra esses dias esmaecidos.
  */
-export function useCalendario(filiais: FiliaisResponse | undefined): DadosCalendario | null {
+export function useCalendario(
+  filiais: FiliaisResponse | undefined,
+  leitura: LeituraHoje["situacao"],
+): DadosCalendario | null {
   const { hoje } = useDiaDeHoje();
-  const leitura = useLeituraDeHoje();
   const semCarga = useQuery(diasSemCargaQuery());
   const diasSemCarga = useMemo(() => new Set(semCarga.data?.dias ?? []), [semCarga.data]);
   return useMemo(
     () =>
       filiais
-        ? {
-            dataMinima: filiais.dataMinima,
-            dataMaxima: filiais.dataMaxima,
-            diasSemCarga,
-            hoje,
-            leitura: leitura.situacao,
-          }
+        ? { dataMinima: filiais.dataMinima, dataMaxima: filiais.dataMaxima, diasSemCarga, hoje, leitura }
         : null,
-    [filiais, diasSemCarga, hoje, leitura.situacao],
+    [filiais, diasSemCarga, hoje, leitura],
   );
 }

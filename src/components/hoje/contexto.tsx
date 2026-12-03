@@ -2,8 +2,8 @@
 
 import { createContext, use, useMemo, type ReactNode } from "react";
 import type { Periodo } from "@/lib/filtros";
-import type { ContextoHoje, EntradaHoje } from "@/lib/hoje";
-import { useDiaDeHoje, useLeituraDeHoje } from "./use-hoje";
+import type { ContextoHoje, EntradaHoje, LeituraHoje } from "@/lib/hoje";
+import { useDiaDeHoje } from "./use-hoje";
 
 export type ValorHoje = ContextoHoje & {
   /** O que cada card e KPI da tela faz com hoje (`HOJE` do `layout.ts`). */
@@ -24,18 +24,20 @@ export const ContextoCardHoje = createContext<string | null>(null);
 export function ProvedorHoje({
   periodo,
   dataMaxima,
+  leitura,
   declaracoes,
   notaDaTela,
   children,
 }: {
   periodo: Periodo;
   dataMaxima: string | null;
+  /** Situação da leitura de hoje no VX (`useDadosDeHoje`); `LEITURA_INATIVA` na tela que não soma hoje. */
+  leitura: LeituraHoje;
   declaracoes: Record<string, EntradaHoje>;
   notaDaTela?: string;
   children: ReactNode;
 }) {
   const { hoje } = useDiaDeHoje();
-  const leitura = useLeituraDeHoje();
   const valor = useMemo(
     () => ({ hoje, periodo, dataMaxima, leitura, declaracoes, notaDaTela }),
     [hoje, periodo, dataMaxima, leitura, declaracoes, notaDaTela],

@@ -8,7 +8,7 @@ import { useAvisos, type Aviso } from "@/components/avisos";
 import { ProvedorHoje } from "@/components/hoje/contexto";
 import { periodoDaUltimaCarga } from "@/lib/calendario";
 import { AvisoDeHoje } from "@/components/hoje/indicador-hoje";
-import { useCalendario } from "@/components/hoje/use-hoje";
+import { useCalendario, useDadosDeHoje } from "@/components/hoje/use-hoje";
 import { EvolucaoChart } from "@/components/charts/evolucao-chart";
 import { FiltrosBar } from "@/components/filtros/filtros-bar";
 import { useAcesso } from "@/components/acesso/contexto";
@@ -51,7 +51,6 @@ const margemDe = (dias: DiaVendas[]) => {
 
 export function Vendas() {
   const filiaisQuery = useQuery(vendasQueries.filiais());
-  const calendario = useCalendario(filiaisQuery.data);
   const [estado, setEstado] = useState<FiltrosEstado>(() => ({
     periodo: null,
     comparacao: { tipo: "periodo-anterior" },
@@ -68,6 +67,15 @@ export function Vendas() {
     }),
     [estado, filiaisQuery.data],
   );
+
+  // Leitura de hoje no VX: só quando o período tem hoje e o banco ainda não tem o dia.
+  const dadosDeHoje = useDadosDeHoje({
+    periodo: filtros.periodo,
+    dataMaxima: filiaisQuery.data?.dataMaxima ?? null,
+    filiais: filtros.filiais,
+    origem: filtros.origem,
+  });
+  const calendario = useCalendario(filiaisQuery.data, dadosDeHoje.leitura.situacao);
 
   // Uma consulta por fonte: a venda (rápida) não espera os cupons (logpdv, lenta).
   // Fonte que a plataforma não envia ao banco não é consultada (os cards dela ficam desabilitados, D46).
@@ -150,6 +158,7 @@ export function Vendas() {
     <ProvedorHoje
       periodo={filtros.periodo}
       dataMaxima={filiaisQuery.data?.dataMaxima ?? null}
+      leitura={dadosDeHoje.leitura}
       declaracoes={HOJE}
     >
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">

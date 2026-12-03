@@ -34,7 +34,7 @@ function textoDeHoje(leitura: DadosCalendario["leitura"]): string {
     case "carregando":
       return "Hoje: buscando os dados do dia no VX…";
     case "inativa":
-      return "Hoje: o dia está em andamento; os valores do dia só aparecem depois da carga da noite.";
+      return "Hoje: o dia está em andamento. Os dados do dia vêm do VX quando o período mostrado inclui hoje.";
   }
 }
 

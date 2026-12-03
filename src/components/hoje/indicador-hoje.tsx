@@ -12,7 +12,6 @@ const APARENCIA: Record<EstadoHoje, { icone: string; classe: string }> = {
   carregando: { icone: mdiCalendarToday, classe: "animate-pulse text-hoje motion-reduce:animate-none" },
   indisponivel: { icone: mdiCalendarMinus, classe: "text-warning" },
   "nao-inclui": { icone: mdiCalendarToday, classe: "text-muted-foreground" },
-  "nao-ativo": { icone: mdiCalendarToday, classe: "text-muted-foreground" },
 };
 
 /** Ícone de calendário na cor de hoje (ou cinza/laranja, conforme o estado) com o balão explicativo. */

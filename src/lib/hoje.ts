@@ -33,9 +33,7 @@ export type EstadoHoje =
   /** Deveria somar hoje, mas a leitura falhou. */
   | "indisponivel"
   /** Card que fica só com o banco (até a última carga). */
-  | "nao-inclui"
-  /** Deveria somar hoje, mas a leitura do VX ainda não está ativa nesta versão. */
-  | "nao-ativo";
+  | "nao-inclui";
 
 export type ContextoHoje = {
   /** Dia de hoje: o do sistema do VX, ou o do navegador quando o VX não respondeu. */
@@ -98,7 +96,8 @@ export function estadoDoIndicador(declaracao: DeclaracaoHoje, contexto: Contexto
     case "falhou":
       return "indisponivel";
     case "inativa":
-      return "nao-ativo";
+      // Só com o período sem hoje (já tratado acima) ou tela que não lê hoje: sem leitura, nada a mostrar.
+      return null;
   }
 }
 
@@ -156,11 +155,6 @@ export function balaoDeHoje(
         titulo: "Não inclui os dados de hoje",
         linhas: [nota ?? `${sujeito} usa só os dados do banco.`, ateQuando(dataMaxima)],
       };
-    case "nao-ativo":
-      return {
-        titulo: "Ainda não inclui os dados de hoje",
-        linhas: comNota(["A leitura dos dados do dia no VX ainda não está ativa nesta versão.", ateQuando(dataMaxima)]),
-      };
   }
 }
 
@@ -177,7 +171,6 @@ export function avisoDaTela(
     carregando: "buscando hoje…",
     indisponivel: "sem os dados de hoje",
     "nao-inclui": "hoje não incluído",
-    "nao-ativo": "hoje ainda não incluído",
   };
   const nota =
     estado === "inclui"
@@ -186,4 +179,28 @@ export function avisoDaTela(
         ? notaDaTela
         : undefined;
   return { estado, balao: balaoDeHoje(estado, contexto, { nota, escopo: "tela" }), resumo: resumo[estado] };
+}
+
+/** Vendas de hoje lidas do VX (já somadas nas filiais escolhidas). */
+export type ResumoHoje = {
+  /** Dia a que os números se referem (o do sistema do VX). */
+  dia: string;
+  /** Instante da leitura (ISO). */
+  lidoEm: string;
+  /** Venda e custo conforme a Origem (rota de rentabilidade por produto). */
+  venda: number;
+  custo: number;
+  /** Venda do PDV, cupons e itens (rota por filial, que não filtra por origem). */
+  vendaPdv: number;
+  cupons: number;
+  itens: number;
+};
+
+/** Hoje como um ponto a mais no fim da série do período atual (a comparação nunca tem hoje). */
+export function comPontoDeHoje<Ponto extends { data: string }>(
+  serie: { atual: Ponto[]; anterior: Ponto[] } | undefined,
+  ponto: Ponto | null,
+): { atual: Ponto[]; anterior: Ponto[] } | undefined {
+  if (!serie || !ponto) return serie;
+  return { ...serie, atual: [...serie.atual.filter((existente) => existente.data !== ponto.data), ponto] };
 }
