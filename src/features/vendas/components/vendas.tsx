@@ -82,8 +82,10 @@ export function Vendas() {
   const { seHouver } = useAcesso();
   const vendas = useQuery(seHouver(vendasQueries.serie(filtros, "vendas"), ["venda"]));
   const cupons = useQuery(seHouver(vendasQueries.serie(filtros, "cupons"), ["pdv"]));
-  const departamentos = useQuery(seHouver(vendasQueries.niveis(filtros, "departamento"), ["venda"]));
-  const produtos = useQuery(seHouver(vendasQueries.produtos(filtros), ["venda"]));
+  // Departamentos, Curva ABC e listas somam hoje no servidor (`hoje=<dia>`), só com a leitura de hoje feita.
+  const diaDeHoje = dadosDeHoje.resumo?.dia ?? null;
+  const departamentos = useQuery(seHouver(vendasQueries.niveis(filtros, "departamento", diaDeHoje), ["venda"]));
+  const produtos = useQuery(seHouver(vendasQueries.produtos(filtros, diaDeHoje), ["venda"]));
 
   const anterior = useMemo(
     () => periodoComparacao(filtros.periodo, filtros.comparacao),
@@ -233,7 +235,7 @@ export function Vendas() {
               alturaGrafico="min-h-0 flex-1"
             />
           ),
-          desempenho: <DesempenhoTable filtros={filtros} totalCupons={totalCupons} />,
+          desempenho: <DesempenhoTable filtros={filtros} totalCupons={totalCupons} hoje={diaDeHoje} />,
           "curva-abc": <CurvaAbc abc={produtos.data?.abc} carregando={produtosCarregando} />,
           queda: (
             <ProdutosLista

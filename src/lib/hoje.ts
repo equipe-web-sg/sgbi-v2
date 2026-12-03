@@ -181,6 +181,9 @@ export function avisoDaTela(
   return { estado, balao: balaoDeHoje(estado, contexto, { nota, escopo: "tela" }), resumo: resumo[estado] };
 }
 
+/** Um produto vendido hoje, somado nas filiais escolhidas. */
+export type ProdutoHoje = { codigo: number; descricao: string; venda: number; custo: number; quantidade: number };
+
 /** Vendas de hoje lidas do VX (já somadas nas filiais escolhidas). */
 export type ResumoHoje = {
   /** Dia a que os números se referem (o do sistema do VX). */

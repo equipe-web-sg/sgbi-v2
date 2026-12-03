@@ -5,8 +5,11 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { analiseGerencial, departamentos, grupos, logpdv, subgrupos } from "@/db/schema";
 import type { Origem } from "@/lib/filtros";
+import type { ProdutoHoje } from "@/lib/hoje";
 import { getCuponsDiarios } from "@/server/cupons";
-import { montarProdutos } from "../abc";
+import { getNiveisDosProdutos } from "@/server/niveis-dos-produtos";
+import { montarProdutos, type ProdutoVenda } from "../abc";
+import { somarHojeNosNiveis, somarHojeNosProdutos } from "../hoje";
 import type {
   CuponsNivelResponse,
   FonteVendas,
@@ -150,6 +153,24 @@ export async function getNiveis(
   };
 }
 
+/**
+ * Venda por nível com as vendas de hoje somadas (D56). A parte do banco continua em cache (`getNiveis`); hoje
+ * (lido do VX, sem cache de horas) é somado depois, por cima de uma cópia.
+ */
+export async function getNiveisComHoje(
+  nivel: Nivel,
+  periodo: Periodo,
+  anterior: Periodo,
+  lojas: number[],
+  origem: Origem,
+  hoje: ProdutoHoje[] | null,
+): Promise<NiveisResponse> {
+  const base = await getNiveis(nivel, periodo, anterior, lojas, origem);
+  if (!hoje?.length) return base;
+  const [cadastro, nomes] = await Promise.all([getNiveisDosProdutos(), descricoes(nivel)]);
+  return somarHojeNosNiveis(base, hoje, cadastro, nomes);
+}
+
 async function cuponsPorNivel(nivel: Nivel, periodo: Periodo, lojas: number[]) {
   const { colunaPdv } = niveis[nivel];
   const porCupom = db
@@ -210,16 +231,13 @@ function vendaPorProduto(periodo: Periodo, lojas: number[], origem: Origem) {
     .groupBy(analiseGerencial.codigo);
 }
 
-/**
- * Curva ABC (por faturamento e por rentabilidade) e listas de produtos.
- * Calculada no servidor: o período tem milhares de produtos.
- */
-export async function getProdutos(
+/** Venda por produto do período e do período de comparação (banco, em cache). */
+async function getVendaPorProduto(
   periodo: Periodo,
   anterior: Periodo,
   lojas: number[],
   origem: Origem,
-): Promise<ProdutosResponse> {
+): Promise<{ atual: ProdutoVenda[]; anterior: [number, number][] }> {
   "use cache";
   cacheLife("hours");
   cacheTag(CACHE_TAG);
@@ -229,9 +247,28 @@ export async function getProdutos(
     vendaPorProduto(anterior, lojas, origem),
     descricoes("departamento"),
   ]);
+  return {
+    atual: atual.map((produto) => ({ ...produto, departamento: nomes.get(produto.departamento) ?? `Código ${produto.departamento}` })),
+    anterior: comparacao.map((produto) => [produto.codigo, produto.venda]),
+  };
+}
 
-  return montarProdutos(
-    atual.map((produto) => ({ ...produto, departamento: nomes.get(produto.departamento) ?? `Código ${produto.departamento}` })),
-    new Map(comparacao.map((produto) => [produto.codigo, produto.venda])),
-  );
+/**
+ * Curva ABC (por faturamento e por rentabilidade) e listas de produtos.
+ * Calculada no servidor: o período tem milhares de produtos. As vendas de hoje (D56), quando pedidas, entram
+ * antes de classificar: o produto que vendeu hoje pode mudar de classe. A parte do banco fica em cache; a
+ * classificação (milhares de produtos) é refeita a cada pedido.
+ */
+export async function getProdutos(
+  periodo: Periodo,
+  anterior: Periodo,
+  lojas: number[],
+  origem: Origem,
+  hoje: ProdutoHoje[] | null = null,
+): Promise<ProdutosResponse> {
+  const base = await getVendaPorProduto(periodo, anterior, lojas, origem);
+  const produtos = hoje?.length
+    ? somarHojeNosProdutos(base.atual, hoje, await getNiveisDosProdutos(), await descricoes("departamento"))
+    : base.atual;
+  return montarProdutos(produtos, new Map(base.anterior));
 }

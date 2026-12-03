@@ -1,7 +1,7 @@
 import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
-import { daysBetween } from "@/lib/date";
+import { daysBetween, parseIso, toIso } from "@/lib/date";
 import type { Nivel, Origem, Periodo } from "@/lib/filtros";
 import { AcessoNegado } from "./acesso";
 import { usuarioAtual } from "./sessao";
@@ -45,6 +45,15 @@ export function parseFiliais(params: URLSearchParams): number[] {
 
 export function parseOrigem(params: URLSearchParams): Origem {
   return oneOf(params.get("origem") ?? "todos", ["todos", "pdv", "faturamento"], "origem");
+}
+
+/** Dia de hoje que o cliente quer somado (`hoje=AAAA-MM-DD`), ou `null` quando não foi pedido. */
+export function parseHoje(params: URLSearchParams): string | null {
+  const dia = params.get("hoje");
+  if (!dia) return null;
+  // `parseIso` rola 31/02 para março: só vale a data que volta igual.
+  if (!ISO_DATE.test(dia) || toIso(parseIso(dia)) !== dia) throw new ParamError('Parâmetro "hoje" inválido (YYYY-MM-DD).');
+  return dia;
 }
 
 /** Período de comparação, já resolvido em datas pelo cliente. */

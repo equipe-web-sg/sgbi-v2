@@ -4,16 +4,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { env } from "@/lib/env";
 import type { Origem } from "@/lib/filtros";
-import { lerDataSistema, type ResumoHoje } from "@/lib/hoje";
+import { lerDataSistema, type ProdutoHoje, type ResumoHoje } from "@/lib/hoje";
 import { statusDoVx, vx, VxError } from "./vx";
 
 // Dados de hoje (D56, `docs/dados-do-dia.md`): a API "online" do VX, só leitura e só no servidor.
 
 /** Dia de hoje segundo o VX; `dia` é `null` quando a API não respondeu ou não informou a data. */
 export type DiaDoVx = { dia: string | null };
-
-/** Um produto vendido hoje, somado nas filiais escolhidas. */
-export type ProdutoHoje = { codigo: number; descricao: string; venda: number; custo: number; quantidade: number };
 
 type ItemRentabilidade = {
   id: number;
@@ -212,3 +209,25 @@ export async function lerHoje(filiais: number[], origem: Origem): Promise<VendaD
 }
 
 export const resumoDeHoje = async (filiais: number[], origem: Origem) => resumirHoje(await lerHoje(filiais, origem));
+
+/**
+ * Produtos de hoje para uma rota que já consulta o banco (Vendas e Metas, por nível e por produto): só quando o
+ * cliente pediu (`dia`), esse dia está no período e o VX ainda está nele. Se o VX falhar, a rota segue só com o
+ * banco (a tela já mostra "sem os dados de hoje" pela leitura do resumo) em vez de perder tudo.
+ */
+export async function produtosDeHojeNoPeriodo(
+  dia: string | null,
+  periodo: { inicio: string; fim: string },
+  filiais: number[],
+  origem: Origem,
+): Promise<ProdutoHoje[] | null> {
+  if (!dia || dia < periodo.inicio || dia > periodo.fim) return null;
+  try {
+    const leitura = await lerHoje(filiais, origem);
+    return leitura.dia === dia ? leitura.produtos : null;
+  } catch (error) {
+    if (!(error instanceof VxError)) throw error;
+    console.error("[hoje] leitura do VX falhou; seguindo só com o banco:", error.message);
+    return null;
+  }
+}

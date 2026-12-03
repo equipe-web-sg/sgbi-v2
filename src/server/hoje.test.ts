@@ -182,3 +182,48 @@ describe("arquivo de teste de desenvolvimento", () => {
     expect((await diaDoVx()).dia).toBe("2026-12-03");
   });
 });
+
+describe("produtosDeHojeNoPeriodo", () => {
+  const periodo = { inicio: "2026-12-01", fim: "2026-12-31" };
+  const rota = {
+    dados: [{ id: 1, descricao: "P1", totalValorVendas: 10, totalQuantidade: 1, totalValorCusto: 6 }],
+    paginacao: { quantidadePaginas: 1 },
+  };
+
+  beforeEach(() => {
+    statusDoVx.mockResolvedValue({ dataSistema: "2026-12-03 10:00:00" });
+    vx.mockImplementation(async (caminho: string) => (caminho.includes("/filiais?") ? { dados: [] } : rota));
+  });
+
+  it("sem o dia pedido, ou com o dia fora do período, nem chama o VX", async () => {
+    const { produtosDeHojeNoPeriodo } = await import("./hoje");
+    expect(await produtosDeHojeNoPeriodo(null, periodo, [1], "todos")).toBeNull();
+    expect(await produtosDeHojeNoPeriodo("2026-11-30", periodo, [1], "todos")).toBeNull();
+    expect(vx).not.toHaveBeenCalled();
+  });
+
+  it("devolve os produtos de hoje quando o VX ainda está no dia pedido", async () => {
+    const { produtosDeHojeNoPeriodo } = await import("./hoje");
+    expect(await produtosDeHojeNoPeriodo("2026-12-03", periodo, [1], "todos")).toEqual([
+      { codigo: 1, descricao: "P1", venda: 10, custo: 6, quantidade: 1 },
+    ]);
+  });
+
+  it("se o VX já virou o dia, não soma um dia no outro", async () => {
+    const { produtosDeHojeNoPeriodo } = await import("./hoje");
+    expect(await produtosDeHojeNoPeriodo("2026-12-02", periodo, [1], "todos")).toBeNull();
+  });
+
+  it("VX fora do ar: segue só com o banco (null) em vez de falhar a rota", async () => {
+    vx.mockRejectedValue(new VxErroFalso(0));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { produtosDeHojeNoPeriodo } = await import("./hoje");
+    expect(await produtosDeHojeNoPeriodo("2026-12-03", periodo, [1], "todos")).toBeNull();
+  });
+
+  it("erro que não é do VX segue para a rota", async () => {
+    vx.mockRejectedValue(new Error("bug"));
+    const { produtosDeHojeNoPeriodo } = await import("./hoje");
+    await expect(produtosDeHojeNoPeriodo("2026-12-03", periodo, [1], "todos")).rejects.toThrow("bug");
+  });
+});
