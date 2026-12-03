@@ -75,3 +75,40 @@ describe("periodosDaReferencia (referência quinta, 05/11/2026)", () => {
     expect(futuro.find((periodoMeta) => periodoMeta.id === "mes")!.decorrido).toBeNull();
   });
 });
+
+describe("periodosDaReferencia com hoje (D56): referência = hoje, ritmo só nos dias fechados", () => {
+  // Hoje é quinta, 05/11/2026; o banco vai até 04/11 e hoje vem do VX.
+  const abas = periodosDaReferencia("2026-11", "2026-11-05", "2026-11-05");
+  const aba = (id: string) => abas.find((periodoMeta) => periodoMeta.id === id)!;
+
+  it("o realizado (decorrido) vai até hoje; o ritmo (decorridoRitmo), até ontem", () => {
+    expect(aba("semana").decorrido).toEqual({ inicio: "2026-11-02", fim: "2026-11-05" });
+    expect(aba("semana").decorridoRitmo).toEqual({ inicio: "2026-11-02", fim: "2026-11-04" });
+    expect(aba("mes").decorridoRitmo).toEqual({ inicio: "2026-11-01", fim: "2026-11-04" });
+    expect(aba("ano").decorridoRitmo).toEqual({ inicio: "2026-01-01", fim: "2026-11-04" });
+  });
+
+  it("a aba Dia é hoje, e nenhum dia fechado ainda: sem ritmo (aguardando)", () => {
+    expect(aba("dia").decorrido).toEqual({ inicio: "2026-11-05", fim: "2026-11-05" });
+    expect(aba("dia").decorridoRitmo).toBeNull();
+  });
+
+  it("hoje na segunda-feira: a semana só tem hoje, então também sem ritmo", () => {
+    const segunda = periodosDaReferencia("2026-11", "2026-11-02", "2026-11-02");
+    expect(segunda.find((periodoMeta) => periodoMeta.id === "semana")!.decorridoRitmo).toBeNull();
+  });
+
+  it("período que ainda não começou continua sem decorrido nem ritmo", () => {
+    expect(aba("quinzena2").decorrido).toBeNull();
+    expect(aba("quinzena2").decorridoRitmo).toBeNull();
+  });
+
+  it("sem hoje, o ritmo é o próprio decorrido (nada muda)", () => {
+    const semHoje = periodosDaReferencia("2026-11", "2026-11-05");
+    for (const periodoMeta of semHoje) expect(periodoMeta.decorridoRitmo).toBe(periodoMeta.decorrido);
+  });
+
+  it("a referência de hoje no meio do mês passa a ser hoje", () => {
+    expect(dataReferencia("2026-11", "2026-11-05")).toBe("2026-11-05");
+  });
+});

@@ -6,12 +6,13 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 import { ExpandirGrafico } from "@/components/charts/expandir-grafico";
 import { escala, propsEixoX, propsEixoY, propsGrade } from "@/components/charts/estilo";
 import { LegendaGrafico, type ItemLegenda } from "@/components/charts/legenda-grafico";
+import { useHojeParcial } from "@/components/hoje/contexto";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import type { Granularidade } from "@/lib/filtros";
 import { formatDiaMes, formatMesAno } from "@/lib/format";
-import type { PontoComparativo } from "@/lib/serie";
+import { grupoTemHoje, type PontoComparativo } from "@/lib/serie";
 
 const GRANULARIDADES: { value: Granularidade; label: string }[] = [
   { value: "dia", label: "Diária" },
@@ -37,7 +38,11 @@ type PlotProps = {
   eixoDesdeZero: boolean;
   /** Gráfico da janela ampliada: eixos e marcações mais detalhados. */
   detalhado: boolean;
+  /** Dia de hoje quando está somado (dado parcial): o ponto que o contém é marcado. */
+  hoje: string | null;
 };
+
+type PropriedadesDoPonto = { cx?: number; cy?: number; payload?: PontoComparativo };
 
 function EvolucaoPlot({
   dados,
@@ -49,7 +54,9 @@ function EvolucaoPlot({
   larguraEixo,
   eixoDesdeZero,
   detalhado,
+  hoje,
 }: PlotProps) {
+  const parcial = (ponto: PontoComparativo | undefined) => grupoTemHoje(ponto?.dataAtual ?? null, granularidade, hoje);
   return (
     <ResponsiveContainer width="100%" height="100%" debounce={DEBOUNCE_GRAFICO}>
       <ComposedChart data={dados} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
@@ -80,6 +87,7 @@ function EvolucaoPlot({
                   </span>
                   <span className="font-semibold tabular-nums">{atual != null ? formatValor(atual) : "sem dados"}</span>
                 </div>
+                {parcial(ponto) && <div className="mt-0.5 text-hoje">Inclui hoje (dado parcial)</div>}
                 <div className="mt-1 flex items-center justify-between gap-4 text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <span className="size-2 rounded-sm" style={{ background: cor, opacity: 0.3 }} />
@@ -106,8 +114,22 @@ function EvolucaoPlot({
           type="monotone"
           stroke={cor}
           strokeWidth={2}
-          // eslint-disable-next-line id-length -- nomes da API do Recharts (r, x, y)
-          dot={{ r: escala(detalhado).ponto, fill: cor, stroke: "var(--card)", strokeWidth: 2 }}
+          dot={({ cx, cy, payload, index }: PropriedadesDoPonto & { index?: number }) =>
+            cx == null || cy == null || payload?.atual == null ? (
+              <g key={index} />
+            ) : (
+              // O ponto de hoje (parcial) é vazado, com o contorno na cor de hoje.
+              <circle
+                key={index}
+                cx={cx}
+                cy={cy}
+                r={escala(detalhado).ponto}
+                fill={parcial(payload) ? "var(--card)" : cor}
+                stroke={parcial(payload) ? "var(--hoje)" : "var(--card)"}
+                strokeWidth={2}
+              />
+            )
+          }
           // eslint-disable-next-line id-length -- nomes da API do Recharts (r, x, y)
           activeDot={{ r: escala(detalhado).pontoAtivo, stroke: "var(--card)", strokeWidth: 2 }}
           connectNulls={false}
@@ -169,7 +191,8 @@ export function EvolucaoChart({
       onValueChange={setGranularidade}
     />
   );
-  const plot = { dados, granularidade, nomeAtual, cor, formatValor, formatEixo, larguraEixo, eixoDesdeZero };
+  const hoje = useHojeParcial();
+  const plot = { dados, granularidade, nomeAtual, cor, formatValor, formatEixo, larguraEixo, eixoDesdeZero, hoje };
 
   return (
     <Card className={`min-w-0 ${className}`}>

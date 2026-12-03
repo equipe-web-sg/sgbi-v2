@@ -16,7 +16,7 @@ O realizado vem da analise gerencial (venda e custo, conforme a Origem), como na
 
 ## 2. Regras
 
-- **Referência ("hoje")**: último dia com venda dentro do mês escolhido (D26).
+- **Referência ("hoje")**: último dia com venda dentro do mês escolhido (D26). Com o mês de hoje e a leitura do VX feita (D56), é o próprio dia de hoje, e a aba Dia o mostra. Nesse caso o **ritmo** (meta esperada, situação, projeção) conta só os dias fechados, até ontem, dos dois lados; o realizado, o atingimento, a diferença e a margem incluem hoje (`docs/dados-do-dia.md`).
 - **Abas**: Dia (a referência), Semana (segunda a domingo), 1ª Quinzena (1 a 15), 2ª Quinzena (16 ao fim), Mês e Ano. Uma aba que ainda não começou fica "Aguardando".
 - **Meta do período**: soma da meta diária no período inteiro. Para departamento, grupo e subgrupo (só há meta mensal), a meta mensal é dividida igualmente pelos dias do mês, como no BI antigo (D28, P33).
 - **Meta esperada (ritmo)**: soma da meta diária do início do período até a referência.
@@ -60,7 +60,7 @@ Consultas (todas com cache no servidor):
 Limitações conhecidas:
 
 - A semana que começa no ano anterior não soma a meta dos dias do ano anterior (a meta diária é carregada só do ano da referência).
-- Sem dados do dia (API do VX): a aba Dia mostra o último dia com venda.
+- Sem a leitura do dia no VX (API fora do ar, ou mês que não é o de hoje): a aba Dia mostra o último dia com venda.
 
 ## Layout personalizável (D43)
 

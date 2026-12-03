@@ -1,4 +1,5 @@
 import type { Fonte } from "@/lib/acesso";
+import type { EntradaHoje } from "@/lib/hoje";
 import type { Layout, Limites } from "@/lib/layout";
 
 /**
@@ -80,4 +81,33 @@ export const FONTES: Record<string, readonly Fonte[]> = {
   "kpis:ticket-medio": ["pdv"],
   "kpis:cupons": ["pdv"],
   "kpis:itens-por-cupom": ["pdv"],
+};
+
+const INCLUI: EntradaHoje = { tipo: "inclui" };
+const SO_PDV: EntradaHoje = { tipo: "parcial", nota: "Considera só o PDV: cupons e itens não existem no faturamento." };
+
+/**
+ * O que cada card faz com os dados de hoje (D56, `docs/dados-do-dia.md`): `inclui` soma hoje ao banco,
+ * `parcial` soma só parte (a `nota` diz o que fica de fora) e `nao` fica só com o banco até a última carga.
+ * Cada card e KPI do layout padrão precisa estar aqui (há um teste).
+ */
+export const HOJE: Record<string, EntradaHoje> = {
+  "evolucao-vendas": INCLUI,
+  departamentos: INCLUI,
+  "evolucao-margem": INCLUI,
+  desempenho: {
+    tipo: "parcial",
+    nota: "Cupons e itens por cupom por departamento, grupo e subgrupo não incluem hoje; só a linha de total.",
+  },
+  "curva-abc": INCLUI,
+  queda: INCLUI,
+  crescimento: INCLUI,
+  "maior-margem": INCLUI,
+  "menor-margem": INCLUI,
+  "kpis:venda": INCLUI,
+  "kpis:margem-bruta": INCLUI,
+  "kpis:lucro-bruto": INCLUI,
+  "kpis:ticket-medio": SO_PDV,
+  "kpis:cupons": { tipo: "inclui", nota: "Cupons do PDV." },
+  "kpis:itens-por-cupom": SO_PDV,
 };

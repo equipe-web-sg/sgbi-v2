@@ -6,6 +6,7 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { KpiBloqueado } from "@/components/acesso/card-bloqueado";
+import { ContextoCardHoje } from "@/components/hoje/contexto";
 import { useAcesso } from "@/components/acesso/contexto";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Fonte } from "@/lib/acesso";
@@ -231,7 +232,11 @@ export function BlocoKpis({
             colunas={colunas}
             larguraColuna={larguraColuna}
           >
-            {bloqueio ? <KpiBloqueado titulo={titulo} bloqueio={bloqueio} /> : node}
+            {bloqueio ? (
+              <KpiBloqueado titulo={titulo} bloqueio={bloqueio} />
+            ) : (
+              <ContextoCardHoje value={chave}>{node}</ContextoCardHoje>
+            )}
           </ItemKpi>
         );
       })}

@@ -5,6 +5,10 @@ import { mdiDatabaseClockOutline } from "@mdi/js";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useAvisos, type Aviso } from "@/components/avisos";
+import { ProvedorHoje } from "@/components/hoje/contexto";
+import { periodoDaUltimaCarga } from "@/lib/calendario";
+import { AvisoDeHoje } from "@/components/hoje/indicador-hoje";
+import { useCalendario, useDadosDeHoje } from "@/components/hoje/use-hoje";
 import { EvolucaoChart } from "@/components/charts/evolucao-chart";
 import { FiltrosBar } from "@/components/filtros/filtros-bar";
 import { useAcesso } from "@/components/acesso/contexto";
@@ -17,17 +21,21 @@ import { periodoPadrao } from "@/lib/config";
 import { periodoComparacao } from "@/lib/date";
 import { formatData, formatMoeda, formatMoedaCompacta, formatPercentual } from "@/lib/format";
 import { evolucaoComparativa } from "@/lib/serie";
-import { combinarSeries, indicadores } from "../compute";
+import { combinarComHoje, indicadores } from "../compute";
 import { vendasQueries } from "../queries";
 import type { DiaVendas, Filtros } from "../types";
 import { CurvaAbc } from "./curva-abc";
 import { DepartamentosBarras } from "./departamentos-barras";
 import { DesempenhoTable } from "./desempenho-table";
 import { kpisDeVendas } from "./kpis-vendas";
-import { FONTES, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
+import { FONTES, HOJE, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
 import { ProdutosLista } from "./produtos-lista";
 
-type FiltrosEstado = Omit<Filtros, "filiais"> & { filiais: number[] | null };
+type FiltrosEstado = Omit<Filtros, "filiais" | "periodo"> & {
+  // null = mês da última carga (resolvido quando as filiais chegam).
+  periodo: Filtros["periodo"] | null;
+  filiais: number[] | null;
+};
 
 const carregando = (consulta: { isPending: boolean; isPlaceholderData: boolean }) => consulta.isPending || consulta.isPlaceholderData;
 
@@ -44,7 +52,7 @@ const margemDe = (dias: DiaVendas[]) => {
 export function Vendas() {
   const filiaisQuery = useQuery(vendasQueries.filiais());
   const [estado, setEstado] = useState<FiltrosEstado>(() => ({
-    periodo: periodoPadrao(),
+    periodo: null,
     comparacao: { tipo: "periodo-anterior" },
     // null = todas as filiais com movimento (resolvido quando a lista chega).
     filiais: null,
@@ -54,26 +62,40 @@ export function Vendas() {
   const filtros: Filtros = useMemo(
     () => ({
       ...estado,
+      periodo: estado.periodo ?? periodoDaUltimaCarga(filiaisQuery.data?.dataMaxima ?? null) ?? periodoPadrao(),
       filiais: estado.filiais ?? filiaisQuery.data?.filiais.map((filial) => filial.codigo) ?? [],
     }),
     [estado, filiaisQuery.data],
   );
+
+  // Leitura de hoje no VX: só quando o período tem hoje e o banco ainda não tem o dia.
+  const dadosDeHoje = useDadosDeHoje({
+    periodo: filtros.periodo,
+    dataMaxima: filiaisQuery.data?.dataMaxima ?? null,
+    filiais: filtros.filiais,
+    origem: filtros.origem,
+  });
+  const calendario = useCalendario(filiaisQuery.data, dadosDeHoje.leitura.situacao);
 
   // Uma consulta por fonte: a venda (rápida) não espera os cupons (logpdv, lenta).
   // Fonte que a plataforma não envia ao banco não é consultada (os cards dela ficam desabilitados, D46).
   const { seHouver } = useAcesso();
   const vendas = useQuery(seHouver(vendasQueries.serie(filtros, "vendas"), ["venda"]));
   const cupons = useQuery(seHouver(vendasQueries.serie(filtros, "cupons"), ["pdv"]));
-  const departamentos = useQuery(seHouver(vendasQueries.niveis(filtros, "departamento"), ["venda"]));
-  const produtos = useQuery(seHouver(vendasQueries.produtos(filtros), ["venda"]));
+  // Departamentos, Curva ABC e listas somam hoje no servidor (`hoje=<dia>`), só com a leitura de hoje feita.
+  const diaDeHoje = dadosDeHoje.resumo?.dia ?? null;
+  const departamentos = useQuery(seHouver(vendasQueries.niveis(filtros, "departamento", diaDeHoje), ["venda"]));
+  const produtos = useQuery(seHouver(vendasQueries.produtos(filtros, diaDeHoje), ["venda"]));
 
   const anterior = useMemo(
     () => periodoComparacao(filtros.periodo, filtros.comparacao),
     [filtros.periodo, filtros.comparacao],
   );
+  // Com os dados de hoje somados (D56): venda e custo conforme a Origem; venda PDV, cupons e itens da rota por filial.
+  const hojeLido = dadosDeHoje.resumo;
   const resumo = useMemo(
-    () => combinarSeries(filtros.periodo, anterior, [vendas.data, cupons.data]),
-    [filtros.periodo, anterior, vendas.data, cupons.data],
+    () => combinarComHoje(filtros.periodo, anterior, { vendas: vendas.data, cupons: cupons.data }, hojeLido),
+    [hojeLido, filtros.periodo, anterior, vendas.data, cupons.data],
   );
 
   const vendasPendentes = carregando(vendas);
@@ -137,6 +159,13 @@ export function Vendas() {
   const produtosCarregando = carregando(produtos);
 
   return (
+    <ProvedorHoje
+      periodo={filtros.periodo}
+      dataMaxima={filiaisQuery.data?.dataMaxima ?? null}
+      leitura={dadosDeHoje.leitura}
+      resumo={dadosDeHoje.resumo}
+      declaracoes={HOJE}
+    >
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -144,16 +173,16 @@ export function Vendas() {
           <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             <Icon path={mdiDatabaseClockOutline} size={0.6} aria-hidden />
             {filiaisQuery.data?.dataMaxima ? `Dados até ${formatData(filiaisQuery.data.dataMaxima)}` : "Carregando…"}
+            <AvisoDeHoje />
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          {filiaisQuery.data ? (
+          {filiaisQuery.data && calendario ? (
             <FiltrosBar
               filtros={filtros}
               onChange={(novosFiltros) => setEstado(novosFiltros)}
               filiais={filiaisQuery.data.filiais}
-              dataMinima={filiaisQuery.data.dataMinima}
-              dataMaxima={filiaisQuery.data.dataMaxima}
+              calendario={calendario}
             />
           ) : (
             <div className="flex h-14 items-center gap-2 text-sm text-muted-foreground">
@@ -207,7 +236,7 @@ export function Vendas() {
               alturaGrafico="min-h-0 flex-1"
             />
           ),
-          desempenho: <DesempenhoTable filtros={filtros} totalCupons={totalCupons} />,
+          desempenho: <DesempenhoTable filtros={filtros} totalCupons={totalCupons} hoje={diaDeHoje} />,
           "curva-abc": <CurvaAbc abc={produtos.data?.abc} carregando={produtosCarregando} />,
           queda: (
             <ProdutosLista
@@ -248,5 +277,6 @@ export function Vendas() {
         }}
       />
     </div>
+    </ProvedorHoje>
   );
 }

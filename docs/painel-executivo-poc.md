@@ -154,7 +154,7 @@ Limitações conhecidas:
 - Descontos: card "Em definição" (decisão 6), oculto do layout padrão (D53) até o cálculo ser definido.
 - A lista de filiais vem da analise gerencial; a filial 3 (só no `parfil`) não aparece.
 - A tabela troca de nível pelas abas, mas ainda não expande um departamento em seus grupos.
-- Não há dados do dia (`API_VIEW`); a tela usa só dias fechados.
+- Dados do dia (`API_VIEW`, D56): somados nos cards de venda, margem, ticket e meta quando o período tem hoje; despesas, resultado, compra sobre venda e cancelamentos continuam só com dias fechados (`docs/dados-do-dia.md`).
 - O período padrão (`periodoPadrao()`, `src/lib/config.ts`) é o mês atual inteiro, pelo relógio do navegador (17/11/2026; antes ficava fixo em julho/2026 por causa da homologação). Metas e Financeiro abrem no mês do último dia com venda.
 
 ## 9. Layout personalizável (06/11/2026, D43)

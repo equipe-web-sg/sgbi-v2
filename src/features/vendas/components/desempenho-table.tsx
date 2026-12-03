@@ -93,7 +93,16 @@ function colunasDesempenho(rotuloNivel: string): Coluna<LinhaDesempenho>[] {
  * mercadológico. Cada linha expande no nível de baixo (departamento → grupo →
  * subgrupo). Os cupons vêm de uma consulta separada e mais lenta (logpdv).
  */
-export function DesempenhoTable({ filtros, totalCupons }: { filtros: Filtros; totalCupons: TotaisCupons | undefined }) {
+export function DesempenhoTable({
+  filtros,
+  totalCupons,
+  hoje,
+}: {
+  filtros: Filtros;
+  totalCupons: TotaisCupons | undefined;
+  /** Dia de hoje somado à venda por nível (D56); os cupons por nível não têm hoje, só o total. */
+  hoje: string | null;
+}) {
   const [nivel, setNivel] = useState<Nivel>("departamento");
   const [abertos, setAbertos] = useState<Set<string>>(new Set());
   const [busca, setBusca] = useState("");
@@ -104,7 +113,7 @@ export function DesempenhoTable({ filtros, totalCupons }: { filtros: Filtros; to
   const abertosNoNivel = (nivelAlvo: Nivel) => [...abertos].some((chave) => chave.startsWith(`${nivelAlvo}:`));
   const habilitado = (indice: number) => indice === 0 || (!!niveis[indice] && abertosNoNivel(niveis[indice - 1]));
 
-  const nivelQuery = (indice: number) => vendasQueries.niveis(filtros, niveis[indice] ?? nivel);
+  const nivelQuery = (indice: number) => vendasQueries.niveis(filtros, niveis[indice] ?? nivel, hoje);
   const cuponsQuery = (indice: number) => vendasQueries.cuponsNiveis(filtros, niveis[indice] ?? nivel);
   // Número fixo de hooks: um par de consultas por nível possível.
   const vendas = [

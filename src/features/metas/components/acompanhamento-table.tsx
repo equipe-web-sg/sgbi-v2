@@ -50,6 +50,8 @@ export function calcularLinha(linhaMetaNivel: LinhaMetaNivel, aba: PeriodoMeta):
       custo: linhaMetaNivel.custo,
       periodo: aba.periodo,
       decorrido: aba.decorrido,
+      // Ritmo e situação contam só os dias fechados (sem hoje); sem hoje, é o mesmo realizado.
+      ritmo: { venda: linhaMetaNivel.vendaRitmo, decorrido: aba.decorridoRitmo },
     }),
     variacaoVenda: aba.decorrido ? variacao(linhaMetaNivel.venda, linhaMetaNivel.vendaAnterior) : null,
   };
@@ -152,9 +154,12 @@ export function AcompanhamentoTable({
   filtros,
   aba,
   total,
+  hoje,
 }: {
   filtros: FiltrosMetas;
   aba: PeriodoMeta;
+  /** Dia de hoje somado ao realizado por nível (D56), ou null. */
+  hoje: string | null;
   /** Total da loja (ou do departamento filtrado), da mesma fonte dos KPIs. */
   total: LinhaAcompanhamento;
 }) {
@@ -168,7 +173,7 @@ export function AcompanhamentoTable({
   const abertosNoNivel = (nivelAlvo: Nivel) => [...abertos].some((chave) => chave.startsWith(`${nivelAlvo}:`));
   const habilitado = (indice: number) => indice === 0 || (!!niveis[indice] && abertosNoNivel(niveis[indice - 1]));
   const opcoes = (indice: number) => {
-    const consulta = metasQueries.niveis(filtros, niveis[indice] ?? nivel, aba);
+    const consulta = metasQueries.niveis(filtros, niveis[indice] ?? nivel, aba, hoje);
     return { ...consulta, enabled: consulta.enabled !== false && habilitado(indice) };
   };
   // Número fixo de hooks: uma consulta por nível possível.

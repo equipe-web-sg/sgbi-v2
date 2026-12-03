@@ -4,7 +4,8 @@ import { eq, ne, sql, type SQL } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { analiseGerencial, filiais } from "@/db/schema";
-import type { FiliaisResponse } from "@/lib/filtros";
+import { diasSemCarga } from "@/lib/calendario";
+import type { DiasSemCargaResponse, FiliaisResponse } from "@/lib/filtros";
 
 /** Tag de cache dos dados comuns a todas as telas (D-1, carga noturna). */
 export const CACHE_TAG_SGBI = "sgbi";
@@ -50,4 +51,24 @@ export async function getFiliais(): Promise<FiliaisResponse> {
     dataMinima: limites?.dataMinima ?? null,
     dataMaxima: ultimaVenda?.data ?? limites?.dataMaxima ?? null,
   };
+}
+
+/**
+ * Dias entre a primeira e a última carga sem venda em nenhuma filial (o calendário os mostra em cinza,
+ * D57). Fica fora de `getFiliais` porque percorre a tabela toda.
+ */
+export async function getDiasSemCarga(): Promise<DiasSemCargaResponse> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CACHE_TAG_SGBI);
+
+  const [{ dataMinima, dataMaxima }, dias] = await Promise.all([
+    getFiliais(),
+    db
+      .select({ data: isoDate(sql`${analiseGerencial.data}`) })
+      .from(analiseGerencial)
+      .where(ne(analiseGerencial.totalVenda, 0))
+      .groupBy(analiseGerencial.data),
+  ]);
+  return { dias: diasSemCarga(dias.map((linha) => linha.data), dataMinima, dataMaxima) };
 }

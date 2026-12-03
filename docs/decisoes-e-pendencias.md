@@ -79,6 +79,9 @@ Os detalhes técnicos e de dados de cada ponto estão em [`painel-executivo-poc.
 | D53 | **Telas e cards sem dados ficam inacessíveis** (pedido do suporte, 25/11/2026): a DFC sai do menu e `/financeiro/dfc` responde 404; no Fluxo de Caixa saem o card Saldo de Caixa por Conta e os KPIs Saldo em Caixa Hoje e Dias de Cobertura (dependem do saldo bancário, P42); no Painel sai o KPI Descontos (cálculo em definição). O código segue no repositório, só fora do layout padrão e do menu (nem aparecem na lista de ocultos). Quem sobra ocupa o lugar: Evolução das Entradas e Saídas passa a 8 colunas, o bloco de KPIs do Fluxo de Caixa tem 4 colunas e Venda vs Meta ocupa 2 colunas no Painel. A `versao` dos dois layouts sobe (o layout salvo no navegador volta ao padrão uma vez). Para reativar: restaurar o item no `NAV`, a página `dfc/page.tsx` e as entradas no `layout.ts`. | 25/11/2026 |
 | D54 | **"Ver todos" em todo card com tabela, com os filtros da tabela na janela** (pedido do PO, 27/11/2026): `VerTodos` (`src/components/ui/ver-todos.tsx`) abre a tabela numa janela maior; os controles da própria tabela (nível, busca, agrupamento, exportar) são repetidos na janela e compartilham o estado do card, sem os filtros gerais da tela (período, filial). Entra em Compra sobre Venda (Painel), Acompanhamento das Metas, Metas por Período e Situação da Margem (Metas), Desempenho de Vendas e Fluxo de Caixa Previsto. Nas mini tabelas (Metas e listas de produtos), o card deixa de cortar em 3 ou 5 linhas: mostra todas e rola, então aumentar o card revela mais linhas (`linhasNoCard` saiu das configurações). | 27/11/2026 |
 | D55 | **Balão na coluna Situação e no minigráfico** (pedido do PO, 27/11/2026): o selo de situação (Compra sobre Venda no Painel; ritmo da meta e margem em Metas) mostra um balão com o critério da situação e os números da linha; as frases ficam em `textos.ts` de cada tela (`painel-executivo/textos.ts`, `metas/textos.ts`) e os limites, em `config.ts`, para ajustar quando o alinhamento mudar. O balão do minigráfico do KPI passa a ser desenhado no `body`, junto ao ponteiro, porque o card cortava o que passava da borda e o balão sumia. | 27/11/2026 |
+| D56 | **Ícone de "inclui hoje" nos cards** (pedido do usuário, 03/12/2026, para a REQ.01): card ou KPI que soma os dados de hoje (API do VX) ao banco mostra o ícone `mdiCalendarToday` ao lado do título, numa cor própria de "hoje" (token `--hoje`, verde-azulado, fora do azul da marca, do laranja da comparação e das cores de melhora/piora), com um balão detalhado no hover: dia, hora da leitura, a parte de hoje nos números do card, até quando vai o banco, o que o card não inclui e a frequência de atualização. Com o período contendo hoje, o mesmo ícone indica também "carregando hoje" (pulsando), "sem os dados de hoje" (laranja, API falhou) e "não inclui hoje" (cinza, card que fica em D-1; numa tela em que nada soma hoje, como o Fluxo de Caixa, o aviso fica só no cabeçalho). Detalhes em [`dados-do-dia.md`](dados-do-dia.md), seção 4.1. **Implementado em 03/12/2026** (etapa 3 do plano): ícone, balão e cabeçalho; a soma de hoje nos cards é das etapas 4 a 7, e até lá os cards que vão somar hoje mostram o ícone cinza "Ainda não inclui" | 03/12/2026 |
+| D57 | **Filtro de datas livre** (pedido do usuário, 03/12/2026): o calendário navega e seleciona qualquer dia, inclusive antes do primeiro dia carregado, sem carga e futuros (continua o limite de 366 dias). Dias sem dados aparecem esmaecidos (sem fundo), clicáveis, com um balão do motivo (antes do início dos dados, sem carga, carga ainda não chegou, futuro). O dia de hoje (do VX, `dataSistema`) fica destacado na cor de hoje (D56), fora do azul, com legenda. Atalhos passam a partir de hoje ("Hoje", "Ontem", "Mês atual"...), e o "Mês da última carga" continua; Painel e Vendas abrem no mês da última carga (não no mês atual inteiro); os dias sem dados ficam só esmaecidos, sem fundo nem quadrado, como os dias bloqueados eram antes; período sem nenhum dado mostra "sem dados no período", nunca zeros. Nos seletores de mês (Metas, Fluxo de Caixa), o mês atual e os meses sem dados entram na lista. Detalhes em [`dados-do-dia.md`](dados-do-dia.md), seção 4.2. **Implementado em 03/12/2026** (etapas 1 e 2 do plano). Mês depois da última carga no Fluxo de Caixa mostra "Sem dados no mês" (antes ficava em "Carregando…") | 03/12/2026 |
+| D58 | **Dados de hoje somados ao banco** (REQ.01, 03/12/2026; implementação das etapas 4 a 7 de [`dados-do-dia.md`](dados-do-dia.md)): o Painel, Vendas e Metas somam as vendas de hoje, lidas da API do VX (rotas online, só no servidor), ao que o headquarter enviou, quando o período mostrado tem hoje e o banco ainda não tem o dia. Venda e custo vêm da rota de rentabilidade por produto (respeita a Origem; uma filial por chamada, paginada); cupons, itens e venda PDV, da rota por filial. Hoje entra como o último dia da série (a comparação nunca tem hoje) e nos níveis e produtos por cima da consulta do banco, que continua em cache. **Razões que misturam hoje com o que só chega na carga da noite ficam inteiras no banco** (Despesas, Resultado, Compra sobre Venda, Cancelamentos, tabela de Compra sobre Venda e alertas, menos a margem). **Metas: o ritmo (meta esperada, situação, projeção, Em Risco e Melhor Desempenho) conta só os dias fechados**, até ontem, dos dois lados, porque um dia pela metade contra a meta do dia inteiro apareceria "Abaixo" a manhã toda (aprovado pelo usuário em 03/12/2026); o realizado, o atingimento, a diferença e a margem incluem hoje, e a aba Dia mostra hoje com a situação "Aguardando". Produto vendido pela primeira vez hoje aparece em "Sem cadastro" até a carga da noite. Cupons e itens por departamento, grupo e subgrupo não têm hoje (só o total). Fluxo de Caixa não soma hoje. Atualiza a cada 5 minutos (provisório, P68). Em desenvolvimento, `VX_HOJE_FIXTURE` troca a API por um arquivo de respostas inventadas | 03/12/2026 |
 
 ---
 
@@ -147,7 +150,54 @@ A API do VX tem venda, custo e cupons de hoje, mas não compras, despesas, cance
 - O painel deve incluir o dia de hoje quando o período chegar até ele? Como mostrar que parte dos indicadores não inclui hoje?
 - Atualização automática (o BI antigo usa o parâmetro `ATUALIZAR_PAINEL_AUTOMATICAMENTE`) deve existir no v2?
 
+Estudo de 02/12/2026 para a REQ.01 ("acrescentar as informações do dia de hoje, somadas aos valores do headquarter"): [`dados-do-dia.md`](dados-do-dia.md), com as rotas do BI antigo, as regras de soma e o que entra em cada card. Perguntas que saíram dele: P65 a P71.
+
+> Resposta: _parcial: a REQ.01 pede incluir hoje somado ao banco onde houver dado; falta implementar e responder P65 a P71_
+
+**P65. Indicação de "inclui hoje" na tela** — Negócio
+Com a REQ.01, parte dos cards soma hoje (venda, margem, cupons, metas) e parte fica no banco até ontem (compras, despesas, cancelamentos, Fluxo de Caixa). Na tabela de Desempenho de Vendas, os cupons de hoje existem só no total, não por departamento.
+- Como mostrar isso ("Dados até dd/mm · hoje até hh:mm", nota no "i" do card, selo no card)?
+- Nas colunas de cupons por nível: total com hoje e linhas sem, ou a coluna inteira sem hoje?
+
+> Resposta: _parcial: ícone de hoje com balão em cada card (D56); falta decidir as colunas de cupons por nível_
+
+**P66. Venda e cupons de hoje na API** — VX
+- A `totalValorVendas` de `online/resumido/vendas/filiais` inclui o faturamento ou é só o PDV? (O estudo usa a rota de rentabilidade, que aceita `origem`, para venda e custo.)
+- Os cupons (`totalQuantidade`) e os itens (`totalQuantidadeItens`: soma de quantidades ou número de linhas?) seguem a mesma regra do `logpdv` que o v2 usa (cupom = filial + dia + caixa + número)?
+
+Como foi feito (D58): venda e custo de hoje vêm da rentabilidade por produto (respeita a Origem); venda PDV, cupons e itens, da rota por filial, tratada como PDV (o BI antigo faz o mesmo no "Resumo de Vendas (Dia)"). O Ticket Médio de hoje = venda PDV da rota por filial ÷ cupons dela.
+
+> Resposta: _em aberto: precisa de conferência com vendas reais no dia_
+
+**P67. Dia parcial** — Negócio
+Hoje entra pela metade (até a hora da consulta).
+- Comparação: hoje parcial contra um dia inteiro do período anterior puxa a variação para baixo até o fim do dia. Aceitar, ou comparar até ontem quando o período inclui hoje?
+- Metas: a meta esperada (ritmo), a projeção e a média diária necessária contam hoje inteiro, nada de hoje, ou proporcional à hora?
+
+> Resposta: _parcial (D58, 03/12/2026): em Metas, o ritmo, a situação e a projeção contam só os dias fechados (nada de hoje), aprovado pelo usuário. A comparação com o período anterior mostra hoje parcial contra um dia inteiro (variação tende a ficar menor até o fim do dia), sem decisão do negócio. A média diária necessária do Painel não mudou_
+
+**P68. Atualização automática dos dados de hoje** — Negócio
+- De quanto em quanto tempo atualizar? Seguir o parâmetro `ATUALIZAR_PAINEL_AUTOMATICAMENTE` (tabela `parameters`) do BI antigo?
+
 > Resposta: _em aberto_
+
+**P69. Rotas online no Cloud e no Fivewin** — VX
+- As rotas `online/...` da API existem e respondem igual no Cloud e no Fivewin? Sem elas, hoje não entra (o card não fica desabilitado).
+
+> Resposta: _em aberto_
+
+**P70. Hoje no Fluxo de Caixa** — VX / Negócio
+- `consolidado/detalhado/vendas/cartoes` traz as vendas de cartão de hoje, com vencimento e valor líquido de cada parcela? Elas devem entrar no previsto?
+- Dinheiro e Pix de hoje (finalizadoras) só fazem sentido junto com o P44.
+
+> Resposta: _em aberto_
+
+**P71. Venda de hoje por produto** — VX / Infra
+A rentabilidade aceita uma filial por chamada e é paginada.
+- Qual o máximo de `itensPorPagina`? Quanto tempo leva com todos os produtos de uma loja grande?
+- Para levar produto → departamento, grupo e subgrupo, o estudo usa a última linha do produto na analise gerencial (produto novo de hoje fica "Sem cadastro"). O headquarter pode carregar uma tabela de cadastro de produtos?
+
+> Resposta: _em aberto: em 03/12/2026 as rotas online de homologação responderam sem vendas, então o máximo de `itensPorPagina` e o tempo não foram conferidos; a leitura usa 500 por página (`TAMANHO_PAGINA`, `src/server/hoje.ts`) e segue `paginacao.quantidadePaginas`. O cadastro dos níveis dos produtos vem hoje da analise gerencial (12 mil produtos em cerca de 4 s, cache de horas)_
 
 **P10. Detalhamento da tabela** — Negócio
 A tabela troca entre Departamento, Grupo e Subgrupo pelas abas, mas não expande um departamento nos seus grupos.

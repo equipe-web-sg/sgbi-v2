@@ -1,4 +1,5 @@
 import type { Fonte } from "@/lib/acesso";
+import type { EntradaHoje } from "@/lib/hoje";
 import type { Layout, Limites } from "@/lib/layout";
 
 /**
@@ -59,3 +60,31 @@ export const ROTULOS: Record<string, string> = {
  * passar a depender de outra fonte.
  */
 export const FONTES: Record<string, readonly Fonte[]> = {};
+
+const INCLUI: EntradaHoje = { tipo: "inclui" };
+const RITMO: EntradaHoje = {
+  tipo: "parcial",
+  nota: "O ritmo da meta e a projeção comparam até ontem, dos dois lados: hoje só entra no ritmo depois que o dia fechar.",
+};
+
+/**
+ * O que cada card faz com os dados de hoje (D56, `docs/dados-do-dia.md`): `inclui` soma hoje ao banco,
+ * `parcial` soma só parte (a `nota` diz o que fica de fora) e `nao` fica só com o banco até a última carga.
+ * A meta vem sempre do banco; o realizado soma hoje. Ritmo, situação e projeção contam só os dias fechados (até
+ * ontem), dos dois lados, enquanto o tratamento do dia parcial não for decidido (P67). Cada card e KPI do layout padrão precisa estar aqui (há um teste).
+ */
+export const HOJE: Record<string, EntradaHoje> = {
+  cumprimento: RITMO,
+  atingimento: RITMO,
+  acompanhamento: RITMO,
+  "metas-periodo": RITMO,
+  "em-risco": RITMO,
+  melhores: RITMO,
+  margem: INCLUI,
+  "kpis:meta": INCLUI,
+  "kpis:realizado": INCLUI,
+  "kpis:atingimento": INCLUI,
+  "kpis:diferenca": INCLUI,
+  "kpis:projecao": RITMO,
+  "kpis:status": RITMO,
+};

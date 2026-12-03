@@ -36,10 +36,18 @@ export type ItemKpi = { id: string; titulo: string; node: React.ReactNode };
  */
 export function kpisDoPainel({
   resumo,
+  resumoBanco,
   meta,
   carregando,
 }: {
+  /** Séries com os dados de hoje somados, quando entram (D56). */
   resumo: ResumoResponse | undefined;
+  /**
+   * As mesmas séries só com o banco (até a última carga): os indicadores que misturam hoje com compras, despesas
+   * ou cancelamentos (só chegam na carga da noite) ficam inteiros aqui, para a razão não melhorar durante o dia
+   * sem nada ter mudado.
+   */
+  resumoBanco: ResumoResponse | undefined;
   meta: MetaResponse | undefined;
   /** Fontes ainda carregando: cada card espera só as fontes que usa. */
   carregando: Record<Fonte | "meta", boolean>;
@@ -49,10 +57,15 @@ export function kpisDoPainel({
   const anterior: Indicadores = indicadores(resumo?.anterior.dias ?? []);
   const carregandoKpis = carregando;
 
+  const diasBanco = resumoBanco?.atual.dias ?? [];
+  const atualBanco: Indicadores = indicadores(diasBanco);
+  // Venda zerada (ex.: origem Faturamento sem notas) conta como "sem dados".
+  const temVendaBanco = atualBanco.cobertura.venda > 0 && atualBanco.venda !== 0;
+  const temPdvBanco = atualBanco.cobertura.vendaPdv > 0;
+  const temDespesasBanco = atualBanco.cobertura.despesas > 0;
+
   // Venda zerada (ex.: origem Faturamento sem notas) conta como "sem dados".
   const temVenda = atual.cobertura.venda > 0 && atual.venda !== 0;
-  const temPdv = atual.cobertura.vendaPdv > 0;
-  const temDespesas = atual.cobertura.despesas > 0;
   const temDespesasAnterior = anterior.cobertura.despesas > 0;
   const temVendaAnterior = anterior.cobertura.venda > 0 && anterior.venda !== 0;
   const temPdvAnterior = anterior.cobertura.tickets > 0;
@@ -171,14 +184,14 @@ export function kpisDoPainel({
           icone={mdiOfficeBuildingOutline}
           tom="blue"
           carregando={carregandoKpis.despesas || carregandoKpis.vendas}
-          valor={temDespesas ? formatMoeda(atual.despesas) : <SemDados>Sem despesas no período</SemDados>}
+          valor={temDespesasBanco ? formatMoeda(atualBanco.despesas) : <SemDados>Sem despesas no período</SemDados>}
           linhas={
-            temDespesas && (
+            temDespesasBanco && (
               <>
-                <span className="tabular-nums">{formatPercentual(atual.despesasSobreVenda)} da venda</span>
+                <span className="tabular-nums">{formatPercentual(atualBanco.despesasSobreVenda)} da venda</span>
                 {temDespesasAnterior ? (
                   <Delta
-                    value={diferencaPp(atual.despesasSobreVenda, anterior.despesasSobreVenda)}
+                    value={diferencaPp(atualBanco.despesasSobreVenda, anterior.despesasSobreVenda)}
                     unidade="pp"
                     maiorMelhor={false}
                   />
@@ -194,7 +207,7 @@ export function kpisDoPainel({
               kind="bar"
               color={corDoTom("blue")}
               format={formatMoeda}
-              data={serieDiaria(dias, (indicador) => indicador.despesas, "despesas")}
+              data={serieDiaria(diasBanco, (indicador) => indicador.despesas, "despesas")}
             />
           }
         />
@@ -211,14 +224,14 @@ export function kpisDoPainel({
           icone={mdiFinance}
           tom="purple"
           carregando={carregandoKpis.vendas || carregandoKpis.despesas}
-          valor={temVenda && temDespesas ? formatMoeda(atual.resultado) : <SemDados>Sem despesas no período</SemDados>}
+          valor={temVendaBanco && temDespesasBanco ? formatMoeda(atualBanco.resultado) : <SemDados>Sem despesas no período</SemDados>}
           linhas={
-            temVenda &&
-            temDespesas && (
+            temVendaBanco &&
+            temDespesasBanco && (
               <>
-                <span className="tabular-nums">{formatPercentual(atual.resultadoSobreVenda)} da venda</span>
+                <span className="tabular-nums">{formatPercentual(atualBanco.resultadoSobreVenda)} da venda</span>
                 {temDespesasAnterior && temVendaAnterior ? (
-                  <Delta value={variacao(atual.resultado, anterior.resultado)} unidade="%" maiorMelhor />
+                  <Delta value={variacao(atualBanco.resultado, anterior.resultado)} unidade="%" maiorMelhor />
                 ) : (
                   <span>sem despesas no período anterior</span>
                 )}
@@ -299,17 +312,17 @@ export function kpisDoPainel({
           tom="blue"
           carregando={carregandoKpis.vendas}
           valor={
-            atual.compraSobreVenda != null ? (
-              formatPercentual(atual.compraSobreVenda)
+            atualBanco.compraSobreVenda != null ? (
+              formatPercentual(atualBanco.compraSobreVenda)
             ) : (
               <SemDados>Sem dados no período</SemDados>
             )
           }
           linhas={
-            atual.compraSobreVenda != null && (
+            atualBanco.compraSobreVenda != null && (
               <>
                 <Comparativo temAnterior={temVendaAnterior}>
-                  <Delta value={diferencaPp(atual.compraSobreVenda, anterior.compraSobreVenda)} unidade="pp" maiorMelhor={false} />
+                  <Delta value={diferencaPp(atualBanco.compraSobreVenda, anterior.compraSobreVenda)} unidade="pp" maiorMelhor={false} />
                   <Vs>{formatPercentual(anterior.compraSobreVenda)}</Vs>
                 </Comparativo>
               </>
@@ -321,7 +334,7 @@ export function kpisDoPainel({
               kind="area"
               color={corDoTom("blue")}
               format={formatPercentual}
-              data={serieDiaria(dias, (indicador) => indicador.compraSobreVenda, "venda")}
+              data={serieDiaria(diasBanco, (indicador) => indicador.compraSobreVenda, "venda")}
             />
           }
         />
@@ -339,16 +352,16 @@ export function kpisDoPainel({
           tom="coral"
           badge="PDV"
           carregando={carregandoKpis.cancelamentos || carregandoKpis.pdv}
-          valor={atual.cobertura.cancelamentos ? formatMoeda(atual.cancelamentos) : <SemDados>Sem dados no período</SemDados>}
+          valor={atualBanco.cobertura.cancelamentos ? formatMoeda(atualBanco.cancelamentos) : <SemDados>Sem dados no período</SemDados>}
           linhas={
-            atual.cobertura.cancelamentos > 0 && (
+            atualBanco.cobertura.cancelamentos > 0 && (
               <>
-                {temPdv && (
-                  <span className="tabular-nums">{formatPercentual(atual.cancelamentosSobreVenda)} da venda PDV</span>
+                {temPdvBanco && (
+                  <span className="tabular-nums">{formatPercentual(atualBanco.cancelamentosSobreVenda)} da venda PDV</span>
                 )}
                 <Comparativo temAnterior={temCancelAnterior}>
                   <span className="flex flex-wrap items-center gap-x-2">
-                    <Delta value={variacao(atual.cancelamentos, anterior.cancelamentos)} unidade="%" maiorMelhor={false} />
+                    <Delta value={variacao(atualBanco.cancelamentos, anterior.cancelamentos)} unidade="%" maiorMelhor={false} />
                     <Vs>{formatMoeda(anterior.cancelamentos)}</Vs>
                   </span>
                 </Comparativo>
@@ -361,7 +374,7 @@ export function kpisDoPainel({
               kind="area"
               color={corDoTom("coral")}
               format={formatMoeda}
-              data={serieDiaria(dias, (indicador) => indicador.cancelamentos, "cancelamentos")}
+              data={serieDiaria(diasBanco, (indicador) => indicador.cancelamentos, "cancelamentos")}
             />
           }
         />

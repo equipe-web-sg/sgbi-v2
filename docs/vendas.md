@@ -62,7 +62,7 @@ Comportamentos:
 Limitações conhecidas:
 
 - Primeira consulta de cupons lenta (P23).
-- Sem dados do dia (API do VX).
+- Dados do dia (API do VX, D56): somados quando o período tem hoje e o banco ainda não tem o dia (ícone de hoje nos cards; `docs/dados-do-dia.md`). Cupons e itens por cupom por departamento, grupo e subgrupo não têm hoje; só a linha de total soma.
 - Em homologação o faturamento está zerado: com Origem "Faturamento", venda, ABC e listas ficam vazios.
 
 ## Layout personalizável (D43)

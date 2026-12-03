@@ -18,6 +18,13 @@ export function dataReferencia(mes: string, dataMaxima: string): string {
   return min(lastDayOfMonth(`${mes}-01`), dataMaxima);
 }
 
+/** Parte decorrida só com os dias fechados: tira hoje (em andamento). null quando só restava hoje. */
+function ateOntem(decorrido: Periodo | null, hoje: string | null): Periodo | null {
+  if (!decorrido || !hoje) return decorrido;
+  const fim = min(decorrido.fim, addDays(hoje, -1));
+  return fim < decorrido.inicio ? null : { inicio: decorrido.inicio, fim };
+}
+
 /** Parte de `periodo` até `referencia`; null quando o período ainda não começou. */
 function ateReferencia(periodo: Periodo, referencia: string): Periodo | null {
   if (referencia < periodo.inicio) return null;
@@ -31,7 +38,7 @@ const intervalo = (periodo: Periodo) => (periodo.inicio === periodo.fim ? format
  * a referência. Comparação: dia e semana contra a semana anterior, quinzenas e
  * mês contra o mês anterior, ano contra o ano anterior (P34).
  */
-export function periodosDaReferencia(mes: string, referencia: string): PeriodoMeta[] {
+export function periodosDaReferencia(mes: string, referencia: string, hoje: string | null = null): PeriodoMeta[] {
   const inicioMes = `${mes}-01`;
   const fimMes = lastDayOfMonth(inicioMes);
   // Mês ainda sem dados: o "dia" é o primeiro dia do mês (aguardando).
@@ -57,6 +64,7 @@ export function periodosDaReferencia(mes: string, referencia: string): PeriodoMe
       descricao: id === "ano" ? ano : intervalo(periodo),
       periodo,
       decorrido,
+      decorridoRitmo: ateOntem(decorrido, hoje),
       comparacao: decorrido ? resolverAtalhoComparacao(decorrido, atalho) : null,
       periodoComparacao: resolverAtalhoComparacao(periodo, atalho),
       rotuloComparacao: comparar === "semana" ? "sem. ant." : comparar === "mes" ? "mês ant." : "ano ant.",

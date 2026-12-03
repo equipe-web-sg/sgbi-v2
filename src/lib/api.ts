@@ -1,7 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { Acesso } from "./acesso";
 import { periodoComparacao } from "./date";
-import type { FiliaisResponse, Filtros } from "./filtros";
+import { INTERVALO_HOJE_MINUTOS } from "./config";
+import type { DiasSemCargaResponse, FiliaisResponse, Filtros, Origem } from "./filtros";
+import type { ResumoHoje } from "./hoje";
 
 /** GET em uma rota da API; erros viram `Error` com a mensagem do servidor. */
 export async function getJson<T>(path: string, params?: Record<string, string>): Promise<T> {
@@ -43,6 +45,39 @@ export const filiaisQuery = () =>
     queryFn: () => getJson<FiliaisResponse>("/api/filiais"),
     staleTime: Infinity,
   });
+
+/** Dias sem carga entre a primeira e a última (cinza no calendário). Consulta pesada: vale até recarregar a página. */
+export const diasSemCargaQuery = () =>
+  queryOptions({
+    queryKey: ["filiais", "dias-sem-carga"],
+    queryFn: () => getJson<DiasSemCargaResponse>("/api/filiais/dias-sem-carga"),
+    staleTime: Infinity,
+  });
+
+/** Dia de hoje segundo o VX (`dia` é `null` quando a API não respondeu). */
+export const diaDoVxQuery = () =>
+  queryOptions({
+    queryKey: ["hoje", "dia"],
+    queryFn: () => getJson<{ dia: string | null }>("/api/hoje/dia"),
+    staleTime: 60_000,
+    refetchInterval: 5 * 60_000,
+    retry: false,
+  });
+
+/**
+ * Vendas de hoje lidas do VX nas filiais escolhidas (D56). Sem cache de horas: lê de novo a cada
+ * `INTERVALO_HOJE_MINUTOS`. Quem usa liga com `enabled` só quando o período tem hoje (`useDadosDeHoje`).
+ */
+export const hojeResumoQuery = (filiais: number[], origem: Origem) => {
+  const params = { filiais: [...filiais].sort((primeiro, segundo) => primeiro - segundo).join(","), origem };
+  return queryOptions({
+    queryKey: ["hoje", "resumo", params],
+    queryFn: () => getJson<ResumoHoje>("/api/hoje/resumo", params),
+    staleTime: 60_000,
+    refetchInterval: INTERVALO_HOJE_MINUTOS * 60_000,
+    retry: 1,
+  });
+};
 
 export type Sessao = { usuario: { login: string; nome: string; admin: boolean }; acesso: Acesso };
 

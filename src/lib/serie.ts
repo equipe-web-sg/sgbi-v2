@@ -50,3 +50,9 @@ export function evolucaoComparativa<T extends { data: string }>(
     anterior: grupoAnterior[indice]?.valor ?? null,
   }));
 }
+
+/** O ponto agrupado (dia, semana ou mês) contém o dia de hoje? Ele é parcial: hoje ainda está em andamento. */
+export function grupoTemHoje(dataAtual: string | null, granularidade: Granularidade, hoje: string | null): boolean {
+  if (!dataAtual || !hoje) return false;
+  return chaveDe(dataAtual, granularidade) === chaveDe(hoje, granularidade);
+}

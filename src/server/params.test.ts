@@ -4,6 +4,7 @@ import {
   oneOf,
   ParamError,
   parseFiliais,
+  parseHoje,
   parseNivel,
   parseOrigem,
   parsePeriodo,
@@ -16,6 +17,18 @@ vi.mock("./sessao", () => ({ usuarioAtual: vi.fn() }));
 vi.mock("./acesso", () => ({ AcessoNegado: class AcessoNegado extends Error {} }));
 
 const parametros = (texto: string) => new URLSearchParams(texto);
+
+describe("parseHoje", () => {
+  it("lê o dia de hoje pedido pelo cliente, ou null quando não foi pedido", () => {
+    expect(parseHoje(parametros("hoje=2026-12-03"))).toBe("2026-12-03");
+    expect(parseHoje(parametros(""))).toBeNull();
+  });
+
+  it("recusa data inválida", () => {
+    expect(() => parseHoje(parametros("hoje=ontem"))).toThrow(ParamError);
+    expect(() => parseHoje(parametros("hoje=2026-13-45"))).toThrow(ParamError);
+  });
+});
 
 describe("parsePeriodo", () => {
   it("aceita datas ISO válidas", () => {

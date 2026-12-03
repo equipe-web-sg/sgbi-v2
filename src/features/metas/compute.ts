@@ -61,8 +61,13 @@ export function statusMargem(margem: number | null, metaMargem: number | null): 
 
 export type ResumoMeta = {
   meta: number | null;
+  /** Meta esperada até a referência (até ontem, quando hoje está somado ao realizado, D56). */
   metaEsperada: number | null;
   realizado: number;
+  /** Realizado que conta para o ritmo, a situação e a projeção: o dos dias fechados (sem hoje). */
+  realizadoRitmo: number;
+  /** O ritmo ignora hoje, que ainda está em andamento (P67). */
+  ritmoSemHoje: boolean;
   /** Realizado ÷ meta do período inteiro. */
   atingimento: number | null;
   /** Realizado − meta do período (negativo = quanto falta). */
@@ -85,21 +90,30 @@ export function resumirMeta(entrada: {
   custo: number;
   periodo: Periodo;
   decorrido: Periodo | null;
+  /**
+   * Quando hoje está somado ao realizado (D56), o ritmo, a situação e a projeção comparam só os dias fechados,
+   * dos dois lados (um dia pela metade contra a meta do dia inteiro mostraria "Abaixo" a manhã toda). Sem hoje,
+   * é o mesmo `venda`, `metaEsperada` e `decorrido`. `metaEsperada` deve ser a dos dias fechados.
+   */
+  ritmo?: { venda: number; decorrido: Periodo | null };
 }): ResumoMeta {
   const meta = entrada.meta?.meta || null;
   const { venda, custo, metaEsperada, periodo, decorrido } = entrada;
-  const proj = projecao(venda, meta, metaEsperada, periodo, decorrido);
+  const base = entrada.ritmo ?? { venda, decorrido };
+  const proj = projecao(base.venda, meta, metaEsperada, periodo, base.decorrido);
   const margem = decorrido && venda ? percentual(venda - custo, venda) : null;
   const metaMargem = meta && entrada.meta ? percentual(entrada.meta.metaLucro, meta) : null;
   return {
     meta,
     metaEsperada,
     realizado: venda,
+    realizadoRitmo: base.venda,
+    ritmoSemHoje: base.decorrido?.fim !== decorrido?.fim,
     atingimento: meta ? percentual(venda, meta) : null,
     diferenca: meta != null ? venda - meta : null,
     projecao: proj,
     projecaoSobreMeta: meta && proj != null ? percentual(proj, meta) : null,
-    status: statusMeta(venda, metaEsperada, decorrido),
+    status: statusMeta(base.venda, metaEsperada, base.decorrido),
     margem,
     metaMargem,
     diferencaMargem: diferencaPp(margem, metaMargem),
@@ -127,6 +141,8 @@ export function curvaCumprimento(
   referencia: string,
   metas: MetaDia[],
   realizados: RealizadoDia[],
+  /** Dia até o qual vale o ritmo da projeção: ontem, quando `referencia` é hoje (D56). Padrão: a referência. */
+  referenciaRitmo: string = referencia,
 ): PontoCumprimento[] {
   const metaPorDia = new Map(metas.map((metaDia) => [metaDia.data, metaDia.meta]));
   const vendaPorDia = new Map(realizados.map((realizadoDia) => [realizadoDia.data, realizadoDia.venda]));
@@ -140,8 +156,8 @@ export function curvaCumprimento(
     return { data, metaAcumulada, realizadoAcumulado };
   });
 
-  const naReferencia = pontos.find((periodo) => periodo.data === referencia);
-  const diasDecorridos = pontos.filter((periodo) => periodo.data <= referencia).length;
+  const naReferencia = pontos.find((periodo) => periodo.data === referenciaRitmo);
+  const diasDecorridos = pontos.filter((periodo) => periodo.data <= referenciaRitmo).length;
   const ritmo =
     naReferencia && temMeta && naReferencia.metaAcumulada > 0
       ? naReferencia.realizadoAcumulado / naReferencia.metaAcumulada
@@ -149,7 +165,7 @@ export function curvaCumprimento(
   const mediaDiaria = naReferencia && diasDecorridos ? naReferencia.realizadoAcumulado / diasDecorridos : 0;
 
   return pontos.map((periodo, indice) => {
-    const depois = naReferencia && periodo.data >= referencia;
+    const depois = naReferencia && periodo.data >= referenciaRitmo;
     let proj: number | null = null;
     if (depois) {
       proj =

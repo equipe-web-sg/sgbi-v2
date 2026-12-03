@@ -1,4 +1,5 @@
 import type { Fonte } from "@/lib/acesso";
+import type { EntradaHoje } from "@/lib/hoje";
 import type { Layout, Limites } from "@/lib/layout";
 
 /**
@@ -74,4 +75,50 @@ export const FONTES: Record<string, readonly Fonte[]> = {
   "kpis:compra-sobre-venda": ["compra", "venda"],
   "kpis:cancelamentos": ["cancelamentos", "pdv"],
   "kpis:descontos": ["pdv"],
+};
+
+const INCLUI: EntradaHoje = { tipo: "inclui" };
+const SO_PDV: EntradaHoje = { tipo: "parcial", nota: "Considera só o PDV: cupons e itens não existem no faturamento." };
+
+/**
+ * O que cada card faz com os dados de hoje (D56, `docs/dados-do-dia.md`): `inclui` soma hoje ao banco,
+ * `parcial` soma só parte (a `nota` diz o que fica de fora) e `nao` fica só com o banco até a última carga.
+ * Compras, despesas e cancelamentos só chegam na carga da noite: os indicadores que dependem deles ficam
+ * inteiros até ontem (somar só a venda de hoje faria a razão melhorar durante o dia sem nada ter mudado).
+ * Cada card e KPI do layout padrão precisa estar aqui (há um teste).
+ */
+export const HOJE: Record<string, EntradaHoje> = {
+  "evolucao-venda": INCLUI,
+  "evolucao-margem": INCLUI,
+  meta: { tipo: "parcial", nota: "A meta vem do banco e não muda no dia; só o realizado soma hoje." },
+  departamentos: {
+    tipo: "nao",
+    nota: "A compra só chega na carga da noite; a venda da tabela também vai só até a última carga, para não descasar da compra.",
+  },
+  alertas: {
+    tipo: "parcial",
+    nota: "Só o alerta de margem bruta usa os dados de hoje; compra, despesas e cancelamentos ficam até a última carga.",
+  },
+  "kpis:venda": INCLUI,
+  "kpis:lucro-bruto": INCLUI,
+  "kpis:margem-bruta": INCLUI,
+  "kpis:despesas-operacionais": {
+    tipo: "nao",
+    nota: "As despesas só chegam na carga da noite; para o percentual sobre a venda não ficar distorcido, a venda também vai só até a última carga.",
+  },
+  "kpis:resultado-operacional": {
+    tipo: "nao",
+    nota: "O resultado é o lucro bruto menos as despesas, que só chegam na carga da noite; o lucro bruto também vai só até a última carga.",
+  },
+  "kpis:venda-vs-meta": { tipo: "inclui", nota: "A meta vem do banco e não muda no dia; só o realizado soma hoje." },
+  "kpis:ticket-medio": SO_PDV,
+  "kpis:compra-sobre-venda": {
+    tipo: "nao",
+    nota: "A compra só chega na carga da noite; para a razão não ficar distorcida, a venda também vai só até a última carga.",
+  },
+  "kpis:cancelamentos": {
+    tipo: "nao",
+    nota: "Os cancelamentos só chegam na carga da noite; o percentual sobre a venda PDV usa a venda até a última carga.",
+  },
+  "kpis:descontos": { tipo: "nao", nota: "Os descontos só chegam na carga da noite." },
 };

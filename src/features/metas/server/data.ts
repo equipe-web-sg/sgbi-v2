@@ -14,6 +14,9 @@ import {
   subgrupos,
 } from "@/db/schema";
 import { mesesDoPeriodo } from "@/lib/date";
+import type { ProdutoHoje } from "@/lib/hoje";
+import { getNiveisDosProdutos } from "@/server/niveis-dos-produtos";
+import { somarHojeNosNiveisMetas } from "../hoje";
 import type { Origem } from "@/lib/filtros";
 import { metaDiariaDoNivel, metaNivelNoPeriodo, type MetaMensal } from "../metas";
 import type {
@@ -277,6 +280,8 @@ export async function getNiveisMetas(
       venda: real?.venda ?? 0,
       custo: real?.custo ?? 0,
       vendaAnterior: anteriorPorCodigo.get(codigo) ?? 0,
+      // Sem hoje, o realizado e o do ritmo são o mesmo; `getNiveisMetasComHoje` soma hoje só em `venda`.
+      vendaRitmo: real?.venda ?? 0,
     };
   });
 
@@ -286,4 +291,25 @@ export async function getNiveisMetas(
       .filter((linhaMetaNivel) => linhaMetaNivel.venda || linhaMetaNivel.vendaAnterior || linhaMetaNivel.meta)
       .sort((registro, segundo) => (segundo.meta ?? 0) - (registro.meta ?? 0) || segundo.venda - registro.venda),
   };
+}
+
+/**
+ * Meta e realizado por nível com as vendas de hoje somadas (D56). `decorrido` deve ser o dos dias fechados
+ * (`decorridoRitmo`): a meta esperada e o realizado do ritmo (`vendaRitmo`) saem dele; hoje (lido do VX, sem o
+ * cache de horas) entra só em `venda` e `custo`.
+ */
+export async function getNiveisMetasComHoje(
+  nivel: Nivel,
+  periodo: Periodo,
+  decorrido: Periodo | null,
+  comparacao: Periodo | null,
+  lojas: number[],
+  origem: Origem,
+  departamento: number | null,
+  hoje: ProdutoHoje[] | null,
+): Promise<NiveisMetasResponse> {
+  const base = await getNiveisMetas(nivel, periodo, decorrido, comparacao, lojas, origem, departamento);
+  if (!hoje?.length) return base;
+  const [cadastro, itens] = await Promise.all([getNiveisDosProdutos(), hierarquia(nivel)]);
+  return somarHojeNosNiveisMetas(base, hoje, cadastro, new Map(itens.map((item) => [item.codigo, item.descricao])), departamento);
 }

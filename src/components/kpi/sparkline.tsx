@@ -8,6 +8,7 @@ import {
   AreaChart,
   Bar,
   BarChart,
+  Cell,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -15,6 +16,7 @@ import {
   YAxis,
 } from "recharts";
 import { propsEixoX, propsEixoY, propsGrade } from "@/components/charts/estilo";
+import { useHojeParcial } from "@/components/hoje/contexto";
 import { formatDiaMes, formatMoeda, formatMoedaCompacta } from "@/lib/format";
 
 export type Ponto = { data: string; valor: number | null };
@@ -31,7 +33,7 @@ const CLASSE_BALAO = "rounded-md border bg-popover px-2 py-1 text-xs text-popove
  * balão sumia. Na janela de detalhe (`ponteiro` indefinido) o Recharts o posiciona dentro do gráfico e ele vira para a
  * esquerda no fim do gráfico, porque a janela também corta o que passa da borda.
  */
-function tooltipSerie(kind: Tipo, format: (value: number) => string, ponteiro?: Ponteiro | null) {
+function tooltipSerie(kind: Tipo, format: (value: number) => string, ponteiro: Ponteiro | null | undefined, hoje: string | null) {
   const miniatura = ponteiro !== undefined;
   return (
     <Tooltip
@@ -46,6 +48,7 @@ function tooltipSerie(kind: Tipo, format: (value: number) => string, ponteiro?: 
           <>
             <span className="text-muted-foreground">{formatDiaMes(ponto.data)} · </span>
             <span className="font-semibold tabular-nums">{format(ponto.valor)}</span>
+            {ponto.data === hoje && <span className="text-hoje"> · hoje, parcial</span>}
           </>
         );
         if (!miniatura) return <div className={CLASSE_BALAO}>{conteudo}</div>;
@@ -69,6 +72,37 @@ function tooltipSerie(kind: Tipo, format: (value: number) => string, ponteiro?: 
   );
 }
 
+/** A barra de hoje (dado parcial) fica mais clara, com contorno tracejado na cor de hoje. */
+function barrasDeHoje(data: Ponto[], hoje: string | null) {
+  if (!hoje) return null;
+  return data.map((ponto) =>
+    ponto.data === hoje ? (
+      <Cell key={ponto.data} fillOpacity={0.55} stroke="var(--hoje)" strokeWidth={1.5} strokeDasharray="3 2" />
+    ) : (
+      <Cell key={ponto.data} />
+    ),
+  );
+}
+
+type PropriedadesDoPonto = { cx?: number; cy?: number; payload?: Ponto; index?: number };
+
+/** Pontos da área ampliada; o de hoje (parcial) é vazado, com o contorno na cor de hoje. */
+function pontoDaArea({ cx, cy, payload, index }: PropriedadesDoPonto, cor: string, hoje: string | null) {
+  if (cx == null || cy == null || payload?.valor == null) return <g key={index} />;
+  const parcial = payload.data === hoje;
+  return (
+    <circle
+      key={index}
+      cx={cx}
+      cy={cy}
+      r={parcial ? 4 : 3}
+      fill={parcial ? "var(--card)" : cor}
+      stroke={parcial ? "var(--hoje)" : "var(--card)"}
+      strokeWidth={parcial ? 2 : 1.5}
+    />
+  );
+}
+
 /** Série diária com eixos, grade e valores, para a janela de detalhe do KPI (`KpiCard`). */
 export function SerieDetalhada({
   data,
@@ -83,12 +117,13 @@ export function SerieDetalhada({
   format: (value: number) => string;
   formatEixo: (value: number) => string;
 }) {
+  const hoje = useHojeParcial();
   const eixos = (
     <>
       <CartesianGrid {...propsGrade(true)} />
       <XAxis dataKey="data" tickFormatter={formatDiaMes} {...propsEixoX(true)} />
       <YAxis tickFormatter={formatEixo} width={84} {...propsEixoY(true)} />
-      {tooltipSerie(kind, format)}
+      {tooltipSerie(kind, format, undefined, hoje)}
     </>
   );
   return (
@@ -96,7 +131,9 @@ export function SerieDetalhada({
       {kind === "bar" ? (
         <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
           {eixos}
-          <Bar dataKey="valor" fill={color} radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+          <Bar dataKey="valor" fill={color} radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false}>
+            {barrasDeHoje(data, hoje)}
+          </Bar>
         </BarChart>
       ) : (
         <AreaChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
@@ -110,8 +147,7 @@ export function SerieDetalhada({
             fillOpacity={0.15}
             connectNulls
             isAnimationActive={false}
-            // eslint-disable-next-line id-length -- nomes da API do Recharts (r, x, y)
-            dot={{ r: 3, fill: color, stroke: "var(--card)", strokeWidth: 1.5 }}
+            dot={(propriedades: PropriedadesDoPonto) => pontoDaArea(propriedades, color, hoje)}
             // eslint-disable-next-line id-length -- nomes da API do Recharts (r, x, y)
             activeDot={{ r: 5, strokeWidth: 0 }}
           />
@@ -142,6 +178,7 @@ export const eixoDoSparkline = ({ format, formatEixo }: Pick<SparklineProps, "fo
  */
 export function Sparkline({ data, kind, color, format, label }: SparklineProps) {
   const [ponteiro, setPonteiro] = useState<Ponteiro | null>(null);
+  const hoje = useHojeParcial();
   if (!data.some((ponto) => ponto.valor != null)) return null;
 
   return (
@@ -156,12 +193,14 @@ export function Sparkline({ data, kind, color, format, label }: SparklineProps) 
         <ResponsiveContainer width="100%" height="100%" debounce={DEBOUNCE_GRAFICO}>
           {kind === "bar" ? (
             <BarChart data={data} margin={{ top: 2, right: 0, bottom: 0, left: 0 }} barCategoryGap={1}>
-              {tooltipSerie(kind, format, ponteiro)}
-              <Bar dataKey="valor" fill={color} radius={[2, 2, 0, 0]} isAnimationActive={false} />
+              {tooltipSerie(kind, format, ponteiro, hoje)}
+              <Bar dataKey="valor" fill={color} radius={[2, 2, 0, 0]} isAnimationActive={false}>
+                {barrasDeHoje(data, hoje)}
+              </Bar>
             </BarChart>
           ) : (
             <AreaChart data={data} margin={{ top: 4, right: 2, bottom: 2, left: 2 }}>
-              {tooltipSerie(kind, format, ponteiro)}
+              {tooltipSerie(kind, format, ponteiro, hoje)}
               <Area
                 type="linear"
                 dataKey="valor"

@@ -2,10 +2,12 @@
 
 import Icon from "@mdi/react";
 import { mdiCalendarMonthOutline, mdiChevronDown, mdiChevronLeft, mdiChevronRight } from "@mdi/js";
-import { useState } from "react";
-import { DayPicker, type DateRange } from "react-day-picker";
+import { createContext, use, useState } from "react";
+import { DayButton, DayPicker, type DateRange, type DayButtonProps } from "react-day-picker";
 import { ptBR } from "react-day-picker/locale";
+import type { MotivoDia } from "@/lib/calendario";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { Tooltip } from "./tooltip";
 
 /** Datas ISO (YYYY-MM-DD). */
 export type IntervaloIso = { inicio: string; fim: string };
@@ -23,7 +25,7 @@ function dateParaIso(date: Date) {
 }
 
 // Hover de um dia selecionado: a mesma cor, mais escura (não o cinza dos dias livres).
-const HOVER_PONTA = "[&>button]:hover:bg-[color-mix(in_oklab,var(--primary),black_18%)]";
+const HOVER_PONTA = "[&_button]:hover:bg-[color-mix(in_oklab,var(--primary),black_18%)]";
 
 /** Mesmo limite da API (`server/params.ts`). */
 const MAX_DIAS = 366;
@@ -32,6 +34,26 @@ const br = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(
 const dias = (intervaloIso: IntervaloIso) =>
   Math.round((isoParaDate(intervaloIso.fim).getTime() - isoParaDate(intervaloIso.inicio).getTime()) / 86_400_000) + 1;
 const igual = (primeiro?: IntervaloIso | null, segundo?: IntervaloIso | null) => !!primeiro && !!segundo && primeiro.inicio === segundo.inicio && primeiro.fim === segundo.fim;
+
+/** Balão do dia (D57): a função que diz por que um dia é diferente (sem dados, hoje), vinda do `DateRangePicker`. */
+const ContextoMotivoDoDia = createContext<((dia: string) => MotivoDia | null) | null>(null);
+
+/**
+ * Botão de um dia do calendário. Dia sem dados continua clicável, só em cinza; dia com motivo (sem dados ou
+ * hoje) ganha um balão ao passar o mouse ou focar. O botão em si é o do `react-day-picker`.
+ */
+function BotaoDoDia({ day, modifiers, className = "", ...resto }: DayButtonProps) {
+  const motivoDoDia = use(ContextoMotivoDoDia);
+  const motivo = motivoDoDia?.(dateParaIso(day.date)) ?? null;
+  // O esmaecido do dia sem dados vem do modificador `semDados` (sem fundo nem borda).
+  const botao = <DayButton day={day} modifiers={modifiers} className={className} {...resto} />;
+  if (!motivo) return botao;
+  return (
+    <Tooltip conteudo={motivo.texto}>
+      <span className="block size-9">{botao}</span>
+    </Tooltip>
+  );
+}
 
 /**
  * Filtro de intervalo de datas: atalhos à esquerda (só preenchem o calendário)
@@ -44,8 +66,8 @@ export function DateRangePicker<Id extends string>({
   atalhos,
   atalhoAplicado,
   referencia,
-  dataMinima,
-  dataMaxima,
+  hoje,
+  motivoDoDia,
   rotulo,
   legendaSelecao = "Selecionado",
   somenteAtalhoNoBotao = false,
@@ -57,8 +79,13 @@ export function DateRangePicker<Id extends string>({
   /** Atalho que gerou o valor atual (mostrado no botão). */
   atalhoAplicado?: Id | null;
   referencia?: { intervalo: IntervaloIso; legenda: string };
-  dataMinima?: string | null;
-  dataMaxima?: string | null;
+  /** Dia de hoje, destacado no calendário (na cor de "hoje", D56/D57). */
+  hoje?: string;
+  /**
+   * Por que um dia é diferente (sem dados, hoje): o calendário navega e seleciona qualquer dia (D57); os que
+   * têm motivo aparecem em cinza (sem dados) ou destacados (hoje), com o texto num balão.
+   */
+  motivoDoDia?: (dia: string) => MotivoDia | null;
   /** Nome do filtro para leitores de tela (ex.: "Período"). */
   rotulo: string;
   legendaSelecao?: string;
@@ -113,6 +140,14 @@ export function DateRangePicker<Id extends string>({
         ? { from: ancora, to: diaSobMouse }
         : { from: diaSobMouse, to: ancora }
       : undefined;
+
+  // Dia que já tem cor própria (seleção, âncora, prévia ou faixa de referência): não fica esmaecido, mesmo sem dados.
+  const noIntervalo = (dia: Date, intervalo?: { from: Date; to?: Date }) =>
+    !!intervalo && dia >= intervalo.from && dia <= (intervalo.to ?? intervalo.from);
+  const comCorPropria = (dia: Date) =>
+    noIntervalo(dia, rascunho?.from ? { from: rascunho.from, to: rascunho.to } : undefined) ||
+    noIntervalo(dia, previa) ||
+    (!!referencia && dateParaIso(dia) >= referencia.intervalo.inicio && dateParaIso(dia) <= referencia.intervalo.fim);
 
   const longoDemais = !!rascunhoIso && dias(rascunhoIso) > MAX_DIAS;
 
@@ -172,6 +207,7 @@ export function DateRangePicker<Id extends string>({
           ))}
         </ul>
 
+        <ContextoMotivoDoDia value={motivoDoDia ?? null}>
         <div className="p-3">
           <DayPicker
             mode="range"
@@ -184,27 +220,29 @@ export function DateRangePicker<Id extends string>({
             onDayMouseLeave={() => setDiaSobMouse(null)}
             month={mes}
             onMonthChange={setMes}
-            startMonth={dataMinima ? isoParaDate(dataMinima) : undefined}
-            endMonth={dataMaxima ? isoParaDate(dataMaxima) : undefined}
-            disabled={[
-              ...(dataMinima ? [{ before: isoParaDate(dataMinima) }] : []),
-              ...(dataMaxima ? [{ after: isoParaDate(dataMaxima) }] : []),
-            ]}
+            today={hoje ? isoParaDate(hoje) : undefined}
             showOutsideDays={false}
             modifiers={{
               ...(referencia && {
                 referencia: { from: isoParaDate(referencia.intervalo.inicio), to: isoParaDate(referencia.intervalo.fim) },
               }),
               ...(previa && { previa }),
+              // Dia sem dados (D57), exceto os que têm cor própria.
+              ...(motivoDoDia && {
+                semDados: (dia: Date) => motivoDoDia(dateParaIso(dia))?.tipo === "sem-dados" && !comCorPropria(dia),
+              }),
               // Primeiro clique: o intervalo ainda não existe, então o calendário não destaca o dia sozinho.
               ...(ancora && { ancora }),
             }}
             modifiersClassNames={{
-              referencia: "bg-summary-orange-bg [&>button]:font-semibold [&>button]:text-warning [&>button]:hover:bg-warning/20",
+              referencia: "bg-summary-orange-bg [&_button]:font-semibold [&_button]:text-warning [&_button]:hover:bg-warning/20",
               previa: "bg-primary/10",
-              ancora: `rounded-md bg-primary/15 [&>button]:bg-primary [&>button]:text-primary-foreground! ${HOVER_PONTA}`,
+              // Como os dias bloqueados eram antes (texto esmaecido, sem fundo), mas clicáveis.
+              semDados: "[&_button]:opacity-40",
+              ancora: `rounded-md bg-primary/15 [&_button]:bg-primary [&_button]:text-primary-foreground! ${HOVER_PONTA}`,
             }}
             components={{
+              DayButton: BotaoDoDia,
               Chevron: ({ orientation }) => (
                 <Icon path={orientation === "left" ? mdiChevronLeft : mdiChevronRight} size={0.8} />
               ),
@@ -224,25 +262,43 @@ export function DateRangePicker<Id extends string>({
               day: "size-9 p-0 text-center",
               day_button:
                 "size-9 rounded-md tabular-nums outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/50",
-              today: "font-bold text-primary",
-              range_start: `rounded-l-md bg-primary/15 [&>button]:bg-primary [&>button]:text-primary-foreground! ${HOVER_PONTA}`,
-              range_end: `rounded-r-md bg-primary/15 [&>button]:bg-primary [&>button]:text-primary-foreground! ${HOVER_PONTA}`,
-              range_middle: "bg-primary/15! [&>button]:rounded-none [&>button]:hover:bg-primary/30",
-              disabled: "[&>button]:pointer-events-none [&>button]:opacity-30",
+              // Hoje (D57): fora do azul da seleção, com um anel fino para continuar visível no dia selecionado.
+              today: "[&_button]:font-bold [&_button]:text-hoje [&_button]:ring-1 [&_button]:ring-hoje",
+              range_start: `rounded-l-md bg-primary/15 [&_button]:bg-primary [&_button]:text-primary-foreground! ${HOVER_PONTA}`,
+              range_end: `rounded-r-md bg-primary/15 [&_button]:bg-primary [&_button]:text-primary-foreground! ${HOVER_PONTA}`,
+              range_middle: "bg-primary/15! [&_button]:rounded-none [&_button]:hover:bg-primary/30",
               outside: "invisible",
             }}
           />
 
-          {referencia && (
+          {(referencia || hoje || motivoDoDia) && (
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <span className="size-3 rounded-sm bg-summary-orange-bg ring-1 ring-warning/50" />
-                {referencia.legenda}: {br(referencia.intervalo.inicio)} – {br(referencia.intervalo.fim)}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="size-3 rounded-sm bg-primary" />
-                {legendaSelecao}
-              </span>
+              {referencia && (
+                <>
+                  <span className="flex items-center gap-1.5">
+                    <span className="size-3 rounded-sm bg-summary-orange-bg ring-1 ring-warning/50" />
+                    {referencia.legenda}: {br(referencia.intervalo.inicio)} – {br(referencia.intervalo.fim)}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="size-3 rounded-sm bg-primary" />
+                    {legendaSelecao}
+                  </span>
+                </>
+              )}
+              {hoje && (
+                <span className="flex items-center gap-1.5">
+                  <span className="size-3 rounded-sm ring-1 ring-hoje" />
+                  Hoje
+                </span>
+              )}
+              {motivoDoDia && (
+                <span className="flex items-center gap-1.5">
+                  <span aria-hidden className="font-medium leading-none opacity-40">
+                    00
+                  </span>
+                  Sem dados
+                </span>
+              )}
             </div>
           )}
 
@@ -277,6 +333,7 @@ export function DateRangePicker<Id extends string>({
             </div>
           </div>
         </div>
+        </ContextoMotivoDoDia>
       </PopoverContent>
     </Popover>
   );

@@ -31,6 +31,13 @@ export const env = {
   get plataforma(): string | undefined {
     return process.env.PLATAFORMA?.trim() || undefined;
   },
+  /**
+   * Só em desenvolvimento: caminho de um JSON com as respostas das rotas "online" do VX, no lugar da API
+   * (`scripts/fixtures/vx-hoje.json`, `docs/dados-do-dia.md`). Ignorado fora de `development`.
+   */
+  get vxHojeFixture(): string | undefined {
+    return process.env.VX_HOJE_FIXTURE?.trim() || undefined;
+  },
   /** Identifica a instalação quando há mais de um SGBI no mesmo endereço (cookie próprio). */
   get clientSlug() {
     return (process.env.CLIENT_SLUG ?? "").trim().replace(/^\/+|\/+$/g, "");

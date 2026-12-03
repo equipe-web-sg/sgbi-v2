@@ -5,12 +5,17 @@ import { mdiDatabaseClockOutline } from "@mdi/js";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useAvisos, type Aviso } from "@/components/avisos";
+import { ProvedorHoje } from "@/components/hoje/contexto";
+import { AvisoDeHoje } from "@/components/hoje/indicador-hoje";
+import { useCalendario, useDadosDeHoje } from "@/components/hoje/use-hoje";
 import { BarraEdicao } from "@/components/layout/barra-edicao";
 import { BlocoKpis } from "@/components/layout/bloco-kpis";
 import { GradePersonalizavel } from "@/components/layout/grade-personalizavel";
 import { useLayout } from "@/components/layout/use-layout";
 import { Spinner } from "@/components/ui/spinner";
 import { variacao } from "@/lib/calc";
+import { addDays, lastDayOfMonth } from "@/lib/date";
+import type { ResumoHoje } from "@/lib/hoje";
 import { formatData, formatMesAno } from "@/lib/format";
 import { curvaCumprimento, percentual, resumirMeta, somaMetaDiaria, somaRealizado, type ResumoMeta } from "../compute";
 import { dataReferencia, periodosDaReferencia } from "../periodos";
@@ -23,7 +28,7 @@ import { MetasPorPeriodo, RankingDepartamentos, ritmo, SituacaoMargem } from "./
 import { CumprimentoChart } from "./cumprimento-chart";
 import { FiltrosMetasBar } from "./filtros-metas";
 import { kpisDasMetas, type Comparativo } from "./kpis-metas";
-import { FONTES, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
+import { FONTES, HOJE, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
 
 /** Nomes fixos dos KPIs na lista de ocultos (o título do card muda com a aba). */
 const TITULOS_KPIS: Record<string, string> = {
@@ -49,10 +54,14 @@ function resumoDaAba(
   metas: MetaDia[],
   realizados: RealizadoDia[],
   totalAno: { venda: number; custo: number } | undefined,
+  hoje: ResumoHoje | undefined,
 ): ResumoMeta {
   const meta = somaMetaDiaria(metas, periodoMeta.periodo);
-  const esperada = somaMetaDiaria(metas, periodoMeta.decorrido);
-  const real = periodoMeta.id === "ano" ? (periodoMeta.decorrido ? totalAno : null) : somaRealizado(realizados, periodoMeta.decorrido);
+  // O ritmo (meta esperada, situação e projeção) conta só os dias fechados; hoje, em andamento, só entra no realizado.
+  const esperada = somaMetaDiaria(metas, periodoMeta.decorridoRitmo);
+  const totalAnoComHoje = totalAno && hoje ? { venda: totalAno.venda + hoje.venda, custo: totalAno.custo + hoje.custo } : totalAno;
+  const real = periodoMeta.id === "ano" ? (periodoMeta.decorrido ? totalAnoComHoje : null) : somaRealizado(realizados, periodoMeta.decorrido);
+  const realRitmo = periodoMeta.id === "ano" ? (periodoMeta.decorridoRitmo ? totalAno : null) : somaRealizado(realizados, periodoMeta.decorridoRitmo);
   return resumirMeta({
     meta,
     // Período não começado: nada esperado ainda; sem meta: null.
@@ -61,6 +70,7 @@ function resumoDaAba(
     custo: real?.custo ?? 0,
     periodo: periodoMeta.periodo,
     decorrido: periodoMeta.decorrido,
+    ritmo: { venda: realRitmo?.venda ?? 0, decorrido: periodoMeta.decorridoRitmo },
   });
 }
 
@@ -83,10 +93,21 @@ export function Metas() {
   };
   const opcoes = useQuery(metasQueries.opcoes(filtros.filiais));
 
-  const referencia = filtros.mes && dataMaxima ? dataReferencia(filtros.mes, dataMaxima) : null;
+  // O "período" da tela é o mês escolhido (a referência anda dentro dele): é ele que pode conter hoje.
+  const periodoDoMes = useMemo(
+    () => ({ inicio: `${filtros.mes}-01`, fim: filtros.mes ? lastDayOfMonth(`${filtros.mes}-01`) : "" }),
+    [filtros.mes],
+  );
+  const dadosDeHoje = useDadosDeHoje({ periodo: periodoDoMes, dataMaxima, filiais: filtros.filiais, origem: filtros.origem });
+  const calendario = useCalendario(filiaisQuery.data, dadosDeHoje.leitura.situacao);
+
+  // Com hoje lido (D56), a referência é hoje; o ritmo continua nos dias fechados (até ontem).
+  const hojeLido = dadosDeHoje.resumo;
+  const diaDeHoje = hojeLido?.dia ?? null;
+  const referencia = filtros.mes && dataMaxima ? dataReferencia(filtros.mes, diaDeHoje ?? dataMaxima) : null;
   const periodos = useMemo(
-    () => (filtros.mes && referencia ? periodosDaReferencia(filtros.mes, referencia) : []),
-    [filtros.mes, referencia],
+    () => (filtros.mes && referencia ? periodosDaReferencia(filtros.mes, referencia, diaDeHoje) : []),
+    [filtros.mes, referencia, diaDeHoje],
   );
   const ativa = periodos.find((periodoMeta) => periodoMeta.id === aba);
   const porId = (id: AbaPeriodo) => periodos.find((periodoMeta) => periodoMeta.id === id);
@@ -108,16 +129,20 @@ export function Metas() {
   const realizadoMes = useQuery(metasQueries.realizadoDiario(filtros, janela));
   const totalAno = useQuery(metasQueries.total(filtros, ano?.decorrido ?? null));
   const totalComparacao = useQuery(metasQueries.total(filtros, ativa?.comparacao ?? null));
-  const departamentos = useQuery(metasQueries.niveis(filtros, "departamento", ativa));
+  const departamentos = useQuery(metasQueries.niveis(filtros, "departamento", ativa, diaDeHoje));
 
   const metasDias = metasAno.data?.dias ?? [];
-  const realizados = realizadoMes.data?.dias ?? [];
+  // O banco não tem o dia de hoje: ele entra como o último dia, com a venda e o custo lidos do VX.
+  const realizados = useMemo(() => {
+    const dias = realizadoMes.data?.dias ?? [];
+    return hojeLido ? [...dias.filter((dia) => dia.data !== hojeLido.dia), { data: hojeLido.dia, venda: hojeLido.venda, custo: hojeLido.custo }] : dias;
+  }, [realizadoMes.data, hojeLido]);
   const metasPendentes = carregando(metasAno);
   const realizadoPendente = carregando(realizadoMes) || (aba === "ano" && carregando(totalAno));
 
   const resumos = periodos.map((periodoMeta) => ({
     periodo: periodoMeta,
-    resumo: resumoDaAba(periodoMeta, metasDias, realizados, totalAno.data),
+    resumo: resumoDaAba(periodoMeta, metasDias, realizados, totalAno.data, hojeLido),
   }));
   const resumoAtivo = resumos.find((resumo) => resumo.periodo.id === aba)?.resumo;
 
@@ -151,7 +176,9 @@ export function Metas() {
     }),
   };
 
-  const pontosCumprimento = mes && referencia ? curvaCumprimento(mes.periodo, referencia, metasDias, realizados) : [];
+  const referenciaRitmo = diaDeHoje ? addDays(diaDeHoje, -1) : referencia;
+  const pontosCumprimento =
+    mes && referencia && referenciaRitmo ? curvaCumprimento(mes.periodo, referencia, metasDias, realizados, referenciaRitmo) : [];
 
   const linhasDepartamento: LinhaAcompanhamento[] = ativa
     ? (departamentos.data?.linhas ?? []).map((linhaMetaNivel) => calcularLinha(linhaMetaNivel, ativa))
@@ -227,6 +254,7 @@ export function Metas() {
   const deptoCarregando = carregando(departamentos);
 
   return (
+    <ProvedorHoje periodo={periodoDoMes} dataMaxima={dataMaxima} leitura={dadosDeHoje.leitura} resumo={dadosDeHoje.resumo} declaracoes={HOJE}>
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -234,16 +262,16 @@ export function Metas() {
           <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             <Icon path={mdiDatabaseClockOutline} size={0.6} aria-hidden />
             {referencia ? `Referência ${formatData(referencia)}` : "Carregando…"}
+            <AvisoDeHoje />
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          {filiaisQuery.data && opcoes.data && filtros.mes ? (
+          {filiaisQuery.data && calendario && opcoes.data && filtros.mes ? (
             <FiltrosMetasBar
               filtros={filtros}
               onChange={(novosFiltros) => setEstado(novosFiltros)}
               filiais={filiaisQuery.data.filiais}
-              dataMinima={filiaisQuery.data.dataMinima}
-              dataMaxima={filiaisQuery.data.dataMaxima}
+              calendario={calendario}
               mesesComMeta={opcoes.data.mesesComMeta}
               departamentos={opcoes.data.departamentos}
             />
@@ -307,7 +335,7 @@ export function Metas() {
                   carregando={deptoCarregando}
                 />
               ),
-              acompanhamento: <AcompanhamentoTable filtros={filtros} aba={ativa} total={total} />,
+              acompanhamento: <AcompanhamentoTable filtros={filtros} aba={ativa} total={total} hoje={diaDeHoje} />,
               "metas-periodo": (
                 <MetasPorPeriodo
                   linhas={resumos}
@@ -338,5 +366,6 @@ export function Metas() {
         </>
       )}
     </div>
+    </ProvedorHoje>
   );
 }
