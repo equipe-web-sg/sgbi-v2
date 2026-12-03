@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   alertas,
   calcularLinha,
+  combinarComHoje,
   combinarSeries,
   indicadores,
+  indicadoresDosAlertas,
   margemDoIntervalo,
   serieDiaria,
   situacao,
@@ -210,5 +212,66 @@ describe("alertas", () => {
     expect(resultado).toHaveLength(2);
     expect(resultado.find((alerta) => alerta.id === "departamento-1")?.tipo).toBe("compra-alta");
     expect(resultado.find((alerta) => alerta.id === "departamento-2")?.tipo).toBe("compra-baixa");
+  });
+});
+
+describe("combinarComHoje (dados de hoje somados, D56)", () => {
+  const periodo = { inicio: "2026-12-01", fim: "2026-12-03" };
+  const anterior = { inicio: "2026-11-28", fim: "2026-11-30" };
+  const series = {
+    vendas: {
+      atual: [
+        { data: "2026-12-01", venda: 1000, custo: 700 },
+        { data: "2026-12-02", venda: 1000, custo: 700 },
+      ],
+      anterior: [{ data: "2026-11-30", venda: 900, custo: 600 }],
+    },
+    pdv: { atual: [{ data: "2026-12-01", vendaPdv: 800, tickets: 20 }], anterior: [] },
+    despesas: { atual: [{ data: "2026-12-01", despesas: 200 }], anterior: [] },
+    cancelamentos: { atual: [{ data: "2026-12-01", cancelamentos: 40 }], anterior: [] },
+  };
+  const hoje = { dia: "2026-12-03", lidoEm: "", venda: 500, custo: 400, vendaPdv: 450, cupons: 15, itens: 60 };
+
+  it("sem hoje, os dois resumos são o mesmo (só o banco)", () => {
+    const { banco, comHoje } = combinarComHoje(periodo, anterior, series, undefined);
+    expect(comHoje).toBe(banco);
+  });
+
+  it("hoje entra como o último dia: venda, custo, venda PDV e cupons", () => {
+    const { banco, comHoje } = combinarComHoje(periodo, anterior, series, hoje);
+    expect(banco.atual.dias[2].venda).toBeNull();
+    expect(comHoje.atual.dias[2]).toMatchObject({ data: "2026-12-03", venda: 500, custo: 400, vendaPdv: 450, tickets: 15 });
+    const atual = indicadores(comHoje.atual.dias);
+    expect(atual.venda).toBe(2500);
+    expect(atual.lucro).toBe(300 + 300 + 100);
+    expect(atual.margem).toBeCloseTo(28, 5);
+    // Ticket médio: venda PDV de todos os dias com PDV ÷ cupons.
+    expect(atual.ticketMedio).toBeCloseTo((800 + 450) / (20 + 15), 5);
+  });
+
+  it("a comparação nunca tem hoje", () => {
+    const { banco, comHoje } = combinarComHoje(periodo, anterior, series, hoje);
+    expect(comHoje.anterior).toEqual(banco.anterior);
+  });
+
+  it("razões mistas: com hoje, despesas e cancelamentos sobre a venda ficam errados; o banco os mantém inteiros", () => {
+    const { banco, comHoje } = combinarComHoje(periodo, anterior, series, hoje);
+    // 200 de despesas sobre 2000 (até a última carga) = 10%; somando só a venda de hoje cairia para 8%.
+    expect(indicadores(banco.atual.dias).despesasSobreVenda).toBeCloseTo(10, 5);
+    expect(indicadores(comHoje.atual.dias).despesasSobreVenda).toBeCloseTo(8, 5);
+  });
+
+  it("alertas: só a margem usa hoje; o resto vem do banco", () => {
+    const { banco, comHoje } = combinarComHoje(periodo, anterior, series, hoje);
+    const alerta = indicadoresDosAlertas(comHoje.atual.dias, banco.atual.dias);
+    expect(alerta.margem).toBeCloseTo(indicadores(comHoje.atual.dias).margem!, 5);
+    expect(alerta.despesasSobreVenda).toBeCloseTo(10, 5);
+    expect(alerta.cancelamentosSobreVenda).toBe(indicadores(banco.atual.dias).cancelamentosSobreVenda);
+  });
+
+  it("hoje sem vendas lidas (VX sem movimento) entra como zero, não como dia sem carga", () => {
+    const { comHoje } = combinarComHoje(periodo, anterior, series, { ...hoje, venda: 0, custo: 0, vendaPdv: 0, cupons: 0 });
+    expect(comHoje.atual.dias[2].venda).toBe(0);
+    expect(totais(comHoje.atual.dias).cobertura.venda).toBe(3);
   });
 });

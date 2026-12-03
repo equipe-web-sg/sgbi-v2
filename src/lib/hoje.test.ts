@@ -2,16 +2,19 @@ import { describe, expect, it } from "vitest";
 import {
   avisoDaTela,
   balaoDeHoje,
+  comPontoDeHoje,
   estadoDoIndicador,
   hojeLocal,
   hojePrecisaDaApi,
   horaLocal,
   lerDataSistema,
+  metaComHoje,
   periodoContemHoje,
   telaSomaHoje,
   type ContextoHoje,
   type EntradaHoje,
   type LeituraHoje,
+  type ResumoHoje,
 } from "./hoje";
 
 const contexto = (leitura: LeituraHoje, parcial: Partial<ContextoHoje> = {}): ContextoHoje => ({
@@ -155,5 +158,49 @@ describe("avisoDaTela", () => {
 
   it("sem aviso quando o período não tem hoje", () => {
     expect(avisoDaTela(soma, contexto(OK, { periodo: { inicio: "2026-11-01", fim: "2026-11-30" } }))).toBeNull();
+  });
+});
+
+describe("comPontoDeHoje", () => {
+  const serie = { atual: [{ data: "2026-12-01", venda: 10 }], anterior: [{ data: "2026-11-01", venda: 8 }] };
+
+  it("põe hoje no fim do período atual e não toca na comparação", () => {
+    const resultado = comPontoDeHoje(serie, { data: "2026-12-03", venda: 5 });
+    expect(resultado?.atual).toEqual([
+      { data: "2026-12-01", venda: 10 },
+      { data: "2026-12-03", venda: 5 },
+    ]);
+    expect(resultado?.anterior).toBe(serie.anterior);
+  });
+
+  it("se o banco já tem o dia, vale o de hoje (sem contar duas vezes)", () => {
+    const resultado = comPontoDeHoje({ atual: [{ data: "2026-12-03", venda: 99 }], anterior: [] }, { data: "2026-12-03", venda: 5 });
+    expect(resultado?.atual).toEqual([{ data: "2026-12-03", venda: 5 }]);
+  });
+
+  it("sem série (ainda carregando) ou sem hoje, devolve como veio", () => {
+    expect(comPontoDeHoje(undefined, { data: "2026-12-03", venda: 5 })).toBeUndefined();
+    expect(comPontoDeHoje(serie, null)).toBe(serie);
+    expect(comPontoDeHoje(serie, undefined)).toBe(serie);
+  });
+});
+
+describe("metaComHoje", () => {
+  const meta = { mes: "2026-12", metaMes: 1000, realizadoMes: 400 };
+  const hoje: ResumoHoje = { dia: "2026-12-03", lidoEm: "", venda: 50, custo: 30, vendaPdv: 50, cupons: 2, itens: 5 };
+  const periodo = { inicio: "2026-12-01", fim: "2026-12-31" };
+
+  it("soma a venda de hoje ao realizado do mês", () => {
+    expect(metaComHoje(meta, hoje, periodo)).toEqual({ ...meta, realizadoMes: 450 });
+  });
+
+  it("hoje fora do mês da meta, ou depois do fim do período, não entra", () => {
+    expect(metaComHoje({ ...meta, mes: "2027-01" }, hoje, { inicio: "2026-12-01", fim: "2027-01-31" })).toEqual({ ...meta, mes: "2027-01" });
+    expect(metaComHoje(meta, hoje, { inicio: "2026-12-01", fim: "2026-12-02" })).toBe(meta);
+  });
+
+  it("sem meta ou sem hoje, devolve como veio", () => {
+    expect(metaComHoje(undefined, hoje, periodo)).toBeUndefined();
+    expect(metaComHoje(meta, undefined, periodo)).toBe(meta);
   });
 });

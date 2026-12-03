@@ -21,7 +21,7 @@ import { periodoPadrao } from "@/lib/config";
 import { periodoComparacao } from "@/lib/date";
 import { formatData, formatMoeda, formatMoedaCompacta, formatPercentual } from "@/lib/format";
 import { evolucaoComparativa } from "@/lib/serie";
-import { combinarSeries, indicadores } from "../compute";
+import { combinarComHoje, indicadores } from "../compute";
 import { vendasQueries } from "../queries";
 import type { DiaVendas, Filtros } from "../types";
 import { CurvaAbc } from "./curva-abc";
@@ -89,9 +89,11 @@ export function Vendas() {
     () => periodoComparacao(filtros.periodo, filtros.comparacao),
     [filtros.periodo, filtros.comparacao],
   );
+  // Com os dados de hoje somados (D56): venda e custo conforme a Origem; venda PDV, cupons e itens da rota por filial.
+  const hojeLido = dadosDeHoje.resumo;
   const resumo = useMemo(
-    () => combinarSeries(filtros.periodo, anterior, [vendas.data, cupons.data]),
-    [filtros.periodo, anterior, vendas.data, cupons.data],
+    () => combinarComHoje(filtros.periodo, anterior, { vendas: vendas.data, cupons: cupons.data }, hojeLido),
+    [hojeLido, filtros.periodo, anterior, vendas.data, cupons.data],
   );
 
   const vendasPendentes = carregando(vendas);

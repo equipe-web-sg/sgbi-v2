@@ -199,8 +199,22 @@ export type ResumoHoje = {
 /** Hoje como um ponto a mais no fim da série do período atual (a comparação nunca tem hoje). */
 export function comPontoDeHoje<Ponto extends { data: string }>(
   serie: { atual: Ponto[]; anterior: Ponto[] } | undefined,
-  ponto: Ponto | null,
+  ponto: Ponto | null | undefined,
 ): { atual: Ponto[]; anterior: Ponto[] } | undefined {
   if (!serie || !ponto) return serie;
   return { ...serie, atual: [...serie.atual.filter((existente) => existente.data !== ponto.data), ponto] };
+}
+
+/**
+ * Meta acumulada do mês (Painel) com a venda de hoje: o realizado do mês vai do dia 1 até o fim do período,
+ * então hoje só entra se estiver nesse mês e no período. A meta e os dias restantes não mudam.
+ */
+export function metaComHoje<Meta extends { mes: string; realizadoMes: number }>(
+  meta: Meta | undefined,
+  resumo: ResumoHoje | undefined,
+  periodo: Periodo,
+): Meta | undefined {
+  if (!meta || !resumo) return meta;
+  if (resumo.dia.slice(0, 7) !== meta.mes || resumo.dia > periodo.fim) return meta;
+  return { ...meta, realizadoMes: meta.realizadoMes + resumo.venda };
 }

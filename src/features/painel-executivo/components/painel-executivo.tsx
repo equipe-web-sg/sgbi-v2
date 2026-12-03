@@ -18,13 +18,15 @@ import { Spinner } from "@/components/ui/spinner";
 import {
   alertas as gerarAlertas,
   calcularLinha,
-  combinarSeries,
+  indicadoresDosAlertas,
+  combinarComHoje,
   indicadores,
   margemDoIntervalo,
   totais,
   vendaDoIntervalo,
 } from "../compute";
 import { periodoComparacao } from "@/lib/date";
+import { metaComHoje } from "@/lib/hoje";
 import { periodoPadrao } from "../config";
 import { formatData, formatMoedaCompacta, formatMoeda, formatPercentual } from "@/lib/format";
 import { painelQueries } from "../queries";
@@ -96,10 +98,20 @@ export function PainelExecutivo() {
     () => periodoComparacao(filtros.periodo, filtros.comparacao),
     [filtros.periodo, filtros.comparacao],
   );
-  const resumo = useMemo(
-    () => combinarSeries(filtros.periodo, periodoAnterior, [vendas.data, pdv.data, cancelamentos.data, despesas.data]),
-    [filtros.periodo, periodoAnterior, vendas.data, pdv.data, cancelamentos.data, despesas.data],
+  // Só o banco (até a última carga) e com os dados de hoje somados (D56). Cards que misturam hoje com compras,
+  // despesas ou cancelamentos (só chegam na carga da noite) usam o primeiro.
+  const hojeLido = dadosDeHoje.resumo;
+  const { banco: resumoBanco, comHoje: resumo } = useMemo(
+    () =>
+      combinarComHoje(
+        filtros.periodo,
+        periodoAnterior,
+        { vendas: vendas.data, pdv: pdv.data, cancelamentos: cancelamentos.data, despesas: despesas.data },
+        hojeLido,
+      ),
+    [filtros.periodo, periodoAnterior, vendas.data, pdv.data, cancelamentos.data, despesas.data, hojeLido],
   );
+  const metaDoPainel = useMemo(() => metaComHoje(meta.data, hojeLido, filtros.periodo), [meta.data, hojeLido, filtros.periodo]);
 
   const alertasCarregando =
     fontesCarregando.vendas || fontesCarregando.despesas || fontesCarregando.cancelamentos || carregando(departamentos);
@@ -107,11 +119,11 @@ export function PainelExecutivo() {
   const listaAlertas = useMemo(() => {
     if (alertasCarregando || !departamentos.data) return [];
     return gerarAlertas(
-      indicadores(resumo.atual.dias),
+      indicadoresDosAlertas(resumo.atual.dias, resumoBanco.atual.dias),
       indicadores(resumo.anterior.dias),
       departamentos.data.linhas.map(calcularLinha),
     );
-  }, [alertasCarregando, resumo, departamentos.data]);
+  }, [alertasCarregando, resumo, resumoBanco, departamentos.data]);
 
   const erro = [filiaisQuery, vendas, pdv, cancelamentos, despesas, meta, departamentos].find((consulta) => consulta.isError);
 
@@ -155,7 +167,7 @@ export function PainelExecutivo() {
   ]);
 
   const grade = useLayout("painel-executivo", LAYOUT_PADRAO, LIMITES);
-  const kpis = kpisDoPainel({ resumo, meta: meta.data, carregando: fontesCarregando });
+  const kpis = kpisDoPainel({ resumo, resumoBanco, meta: metaDoPainel, carregando: fontesCarregando });
 
   return (
     <ProvedorHoje
@@ -232,7 +244,7 @@ export function PainelExecutivo() {
               alturaGrafico="min-h-0 flex-1"
             />
           ),
-          meta: <MetaAcumulado meta={meta.data} carregando={fontesCarregando.meta} />,
+          meta: <MetaAcumulado meta={metaDoPainel} carregando={fontesCarregando.meta} />,
           departamentos: <DepartamentosTable filtros={filtros} />,
           alertas: <AlertasList alertas={listaAlertas} carregando={alertasCarregando} />,
         }}

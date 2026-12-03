@@ -2,7 +2,7 @@
 
 import { createContext, use, useMemo, type ReactNode } from "react";
 import type { Periodo } from "@/lib/filtros";
-import type { ContextoHoje, EntradaHoje, LeituraHoje } from "@/lib/hoje";
+import { hojePrecisaDaApi, type ContextoHoje, type EntradaHoje, type LeituraHoje } from "@/lib/hoje";
 import { useDiaDeHoje } from "./use-hoje";
 
 export type ValorHoje = ContextoHoje & {
@@ -43,6 +43,15 @@ export function ProvedorHoje({
     [hoje, periodo, dataMaxima, leitura, declaracoes, notaDaTela],
   );
   return <ContextoDeHoje value={valor}>{children}</ContextoDeHoje>;
+}
+
+/**
+ * Dia de hoje quando ele está somado aos números da tela (leitura feita), para os gráficos marcarem esse ponto
+ * como parcial; `null` quando não está (fora de um `ProvedorHoje`, período sem hoje, leitura em andamento ou falha).
+ */
+export function useHojeParcial(): string | null {
+  const contexto = use(ContextoDeHoje);
+  return contexto && contexto.leitura.situacao === "ok" && hojePrecisaDaApi(contexto) ? contexto.hoje : null;
 }
 
 /** Dados de hoje da tela, ou `null` fora de um `ProvedorHoje` (ex.: janela da DFC, que ainda não soma hoje). */

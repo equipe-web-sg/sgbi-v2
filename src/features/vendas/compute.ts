@@ -1,5 +1,6 @@
 import { diferencaPp, percentual, variacao } from "@/lib/calc";
 import { eachDay } from "@/lib/date";
+import { comPontoDeHoje, type ResumoHoje } from "@/lib/hoje";
 import type {
   DiaVendas,
   LinhaCuponsNivel,
@@ -45,6 +46,24 @@ export function combinarSeries(
     atual: { periodo, dias: preencher(periodo, series.map((serie) => serie?.atual)) },
     anterior: { periodo: anterior, dias: preencher(anterior, series.map((serie) => serie?.anterior)) },
   };
+}
+
+/**
+ * As séries combinadas com os dados de hoje somados (D56): venda e custo conforme a Origem; venda PDV, cupons e
+ * itens da rota por filial. A comparação nunca tem hoje. Sem `hoje`, é só o banco.
+ */
+export function combinarComHoje(
+  periodo: Periodo,
+  anterior: Periodo,
+  series: { vendas?: SerieVendasResponse; cupons?: SerieVendasResponse },
+  hoje: ResumoHoje | undefined,
+): ResumoVendas {
+  const vendas = comPontoDeHoje(series.vendas, hoje && { data: hoje.dia, venda: hoje.venda, custo: hoje.custo });
+  const cupons = comPontoDeHoje(
+    series.cupons,
+    hoje && { data: hoje.dia, vendaPdv: hoje.vendaPdv, cupons: hoje.cupons, itens: hoje.itens },
+  );
+  return combinarSeries(periodo, anterior, [vendas, cupons]);
 }
 
 export { diferencaPp, percentual, variacao };
