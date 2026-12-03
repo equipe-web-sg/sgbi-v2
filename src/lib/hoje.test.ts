@@ -118,6 +118,14 @@ describe("balaoDeHoje", () => {
     expect(balao.linhas[1]).toBe("Só o PDV.");
   });
 
+  it("inclui: com a leitura, mostra a parte de hoje (venda e cupons)", () => {
+    const resumo = { dia: "2026-12-03", lidoEm: "", venda: 12345.67, custo: 9000, vendaPdv: 12000, cupons: 240, itens: 1500 };
+    const linhas = balaoDeHoje("inclui", contexto(OK, { resumo })).linhas.join("\n");
+    expect(linhas).toContain("Parte de hoje: R$");
+    expect(linhas).toContain("12.345,67");
+    expect(linhas).toContain("240 cupons");
+  });
+
   it("indisponível: hora da tentativa e até quando vão os valores", () => {
     const balao = balaoDeHoje("indisponivel", contexto({ situacao: "falhou", tentativaEm: "10:45" }));
     expect(balao.titulo).toBe("Sem os dados de hoje");

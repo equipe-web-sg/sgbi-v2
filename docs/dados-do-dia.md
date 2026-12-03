@@ -1,6 +1,6 @@
 # Dados do dia (API do VX) nos cards do v2
 
-**Andamento (03/12/2026): etapas 1 a 3 do plano (seção 6.4) implementadas** (cor e dia do VX, filtro de datas livre e ícone de hoje). A leitura dos dados de hoje no VX e a soma nos cards (etapas 4 a 7) ainda não existem: até lá, os cards que deveriam somar hoje mostram o ícone cinza "Ainda não inclui os dados de hoje".
+**Andamento (03/12/2026): as sete etapas do plano (seção 6.4) estão implementadas.** Os dados de hoje do VX são lidos e somados ao banco no Painel, em Vendas e em Metas; o Fluxo de Caixa continua só com o banco. Falta conferir com vendas reais no dia (o VX de homologação não tem; o arquivo de teste de desenvolvimento cobre a falta, seção 8.3) e responder P65 a P71.
 
 Estudo feito em 02/12/2026 para a **REQ.01**: acrescentar as informações do dia de hoje aos cards e relatórios do v2, **somadas aos valores enviados pelo headquarter** (o banco, que tem dados até ontem). Base: o código do BI antigo (`../sgbi`, v3.3.1), o levantamento da API em [`api-externa-mapeamento.md`](api-externa-mapeamento.md) e as telas atuais do v2. É a resposta técnica ao **P9** de [`decisoes-e-pendencias.md`](decisoes-e-pendencias.md); as perguntas novas estão em P65 a P71.
 
@@ -135,7 +135,7 @@ Regras do balão:
 - Cita a lacuna quando houver dia sem carga entre o banco e hoje (3.1).
 - Frases em `textos.ts` de cada tela (como em D55), com as partes comuns (data, hora, atualização) montadas por uma função de `src/lib/hoje.ts`.
 
-**Como ver cada estado hoje.** A leitura real do VX só existe a partir da etapa 4. Enquanto isso, **em desenvolvimento** (`npm run dev`), `?hoje=inclui`, `?hoje=carregando` ou `?hoje=falha` na URL da tela simula a leitura (e usa o dia do navegador como hoje); sem o parâmetro, o estado é "Ainda não inclui" (cinza) nos cards que vão somar hoje e "Não inclui" nos que ficam no banco. Fora de desenvolvimento o parâmetro é ignorado. Os números de hoje no balão ("Hoje até 10:42: R$ ...") entram com a etapa 5.
+**Como ver cada estado.** Com o VX de homologação sem vendas, use o arquivo de teste de desenvolvimento (seção 8.3): `VX_HOJE_FIXTURE=scripts/fixtures/vx-hoje.json npm run dev`, escolha um período que inclua o dia do arquivo (ex.: "Últimos 7 dias") e o ícone aparece "Inclui hoje" com os números somados. `"falha": true` no arquivo mostra "Sem os dados de hoje" e `"atrasoMs": 5000`, "Buscando os dados de hoje…". Sem o arquivo, em homologação o VX responde sem vendas e hoje entra como zero.
 
 **Na tela inteira.** O "Dados até dd/mm" do cabeçalho ganha o mesmo ícone: "Dados até 02/12 · [ícone] hoje até 10:42". Numa tela em que nenhum card soma hoje (Fluxo de Caixa), o aviso fica só no cabeçalho, sem um ícone cinza em cada card.
 
@@ -248,9 +248,9 @@ As finalizadoras de hoje (dinheiro, Pix) existem na API, mas as entradas do Flux
 
 | Peça | Papel |
 |---|---|
-| `src/server/hoje.ts` | `diaDoVx()` (`dataSistema` do `/status`, com cache curto), `vendaDeHojePorProduto(filiais, origem)` (rent. por filial em paralelo, todas as páginas, somado por produto) e `cuponsDeHoje(filiais)` (fil., filtrado no servidor). Usa o `vx()`; aplica as regras 3.1 e devolve `null` quando hoje não entra |
+| `src/server/hoje.ts` | `diaDoVx()` (`dataSistema` do `/status`, com cache curto), `lerHoje(filiais, origem)` (rent. por filial em paralelo, todas as páginas, somado por produto, mais a rota por filial, filtrada no servidor), `resumoDeHoje` e `produtosDeHojeNoPeriodo`. Usa o `vx()`; as regras 3.1 ficam no cliente (`hojePrecisaDaApi`) e no servidor (`produtosDeHojeNoPeriodo` confere o dia e o período) |
 | `src/server/hoje.ts` (mapeamento) | Produto → departamento, grupo e subgrupo pelo banco (seção 6.2) |
-| `src/app/api/hoje/{resumo,produtos,cupons}/route.ts` | Rotas comuns às telas, com `handle()` e as mesmas validações de filtros. Devolvem também `dia` e `atualizadoEm` |
+| `src/app/api/hoje/{dia,resumo}/route.ts` | Rotas comuns às telas, com `handle()` e as mesmas validações de filtros (`resumo` devolve também `dia` e `lidoEm`). Os produtos de hoje não têm rota própria: as rotas de Vendas e de Metas recebem `hoje=<dia>` e somam no servidor |
 | `src/lib/hoje.ts` (+ `hoje.test.ts`) | Funções puras: somar hoje a totais, a séries diárias, a linhas por nível e a listas de produtos; decidir se hoje entra (`dataMaxima`, período, `dia`). Testes de regressão (D44) |
 | `queries.ts` de cada tela | `queryOptions` de hoje com `refetchInterval`, sem `placeholderData` que escureça o card a cada atualização |
 | `compute.ts` de cada tela | Recebe os dados de hoje (ou `null`) e soma pelas funções de `lib/hoje.ts`, sem mudar as consultas do banco |
@@ -283,10 +283,10 @@ Sete etapas, cada uma entregável e testável sozinha (um commit ou PR por etapa
 | 1 ✅ | **Cor de hoje e dia do VX** | Tokens `--hoje`/`--hoje-bg` nos dois temas e no `@theme inline` (`text-hoje`, `bg-hoje-bg`). `diaDoVx()` lê o `dataSistema` do `/status` (cache de 1 min; se a API não responde, tenta de novo em 15 s) e a rota `/api/hoje/dia` devolve o dia, ou `null`; sem resposta, o navegador usa a data local | `globals.css`, `src/server/hoje.ts`, `src/app/api/hoje/dia/route.ts`, `src/lib/api.ts` (`diaDoVxQuery`), `src/lib/hoje.ts` (`lerDataSistema`) |
 | 2 ✅ | **Filtro de datas livre** (D57) | Rota `/api/filiais/dias-sem-carga` (à parte de `/api/filiais`, por ser pesada). `DateRangePicker` sem `disabled`, `startMonth` e `endMonth`; `BotaoDoDia` com balão; hoje em `--hoje`; legenda; props `hoje` e `motivoDoDia`. Atalhos pelo dia de hoje. Meses atual e sem dados nos `Select` de Metas e do Fluxo de Caixa (e "Sem dados no mês" no Fluxo de Caixa). Os cards já mostravam "Sem dados no período" (nada de R$ 0,00) | `src/server/filiais.ts`, `src/lib/calendario.ts` (puro), `date-range-picker.tsx`, `select.tsx` (`muted`), `filtros-bar.tsx`, `filtros-metas.tsx`, `financeiro.tsx` |
 | 3 ✅ | **Ícone de hoje** (D56) | `IndicadorHoje` com os cinco estados e o balão. Mapa `HOJE` nos `layout.ts` (Painel, Vendas, Metas e Fluxo de Caixa) e contexto do id do card na grade e no bloco de KPIs. Cabeçalho "Dados até dd/mm · hoje…". Os cards que vão somar hoje ficam cinza ("Ainda não inclui"), porque nada soma hoje ainda. Simulação dos estados em desenvolvimento (`?hoje=`) | `src/components/hoje/`, `src/lib/hoje.ts`, `card.tsx`, `kpi-card.tsx`, `grade-personalizavel.tsx`, `bloco-kpis.tsx`, `layout.ts` das telas |
-| 4 | **Leitura de hoje no servidor** | `vendaDeHojePorProduto(filiais, origem)`: rentabilidade por filial em paralelo, todas as páginas, somada por produto. `cuponsDeHoje(filiais)`: rota por filial, filtrada no servidor. Rotas `/api/hoje/{produtos,cupons}` com `handle()`, validação dos filtros e a regra 3.1 (`hojeEntra`); resposta com `dia`, `atualizadoEm` e `dados` ou o motivo de não incluir. Cache de poucos segundos por filiais + origem. Fixture de desenvolvimento (seção 8.3) | `src/server/hoje.ts`, `src/app/api/hoje/**`, `src/lib/hoje.ts` |
-| 5 | **Totais no Painel e em Vendas** | `compute.ts` das duas telas recebe `hoje` (ou `null`) e soma pelas funções de `lib/hoje.ts`: KPIs de venda, lucro, margem, ticket, cupons, itens; evoluções com o ponto de hoje parcial (`EvolucaoChart` aceita o ponto parcial); card Venda vs Meta. Os cards em D-1 continuam iguais. `queryOptions` de hoje com `refetchInterval` (`INTERVALO_HOJE` em `src/lib/config.ts`, 5 min até o P68) | `features/painel-executivo/{compute,queries}.ts`, `features/vendas/{compute,queries}.ts`, `evolucao-chart.tsx`, componentes dos KPIs |
-| 6 | **Níveis e produtos** | Produto → departamento, grupo e subgrupo (seção 6.2, `'use cache'` de horas). Vendas por Departamento, Desempenho (cupons por nível conforme o P65), Curva ABC e listas (`abc.ts` junta os produtos de hoje antes de classificar) | `src/server/hoje.ts`, `features/vendas/{abc,compute}.ts` |
-| 7 | **Metas** | Referência em hoje quando o mês é o do VX e hoje entra (`dataReferencia` recebe o dia do VX). Realizado diário, total e por nível com hoje. **Até o P67**, ritmo, situação e projeção comparam até ontem nas duas pontas (regra das razões mistas, 3.2), e o balão explica | `features/metas/{periodos,compute,queries}.ts` |
+| 4 ✅ | **Leitura de hoje no servidor** | `lerHoje(filiais, origem)`: rentabilidade por filial em paralelo e paginada (500 por página) somada por produto, mais a rota por filial (cupons, itens e venda PDV, filtrada no servidor); cache de 20 s por filiais e origem, sem guardar falha. `/api/hoje/resumo` devolve venda, custo, venda PDV, cupons e itens. `useDadosDeHoje` só lê quando o período tem hoje e o banco ainda não tem o dia (`hojePrecisaDaApi`) e vira a leitura do ícone; atualiza a cada 5 min (`INTERVALO_HOJE_MINUTOS`). Arquivo de teste de desenvolvimento (8.3) | `src/server/hoje.ts`, `src/app/api/hoje/resumo`, `src/components/hoje/use-hoje.ts`, `src/lib/hoje.ts`, `scripts/fixtures/` |
+| 5 ✅ | **Totais no Painel e em Vendas** | Hoje entra como o último dia da série do período atual (`comPontoDeHoje`; a comparação nunca tem hoje) por `combinarComHoje` (Painel e Vendas): KPIs de venda, lucro, margem, ticket, cupons e itens; duas evoluções; Venda vs Meta (`metaComHoje`). Razões mistas ficam no banco (`resumoBanco`): Despesas, Resultado, Compra sobre Venda, Cancelamentos e, nos Alertas, tudo menos a margem. Gráficos marcam hoje como parcial | `features/painel-executivo/{compute,components}`, `features/vendas/{compute,components}`, `evolucao-chart.tsx`, `sparkline.tsx` |
+| 6 ✅ | **Níveis e produtos** | Produto → departamento, grupo e subgrupo pela última linha dele na analise gerencial (`src/server/niveis-dos-produtos.ts`, cache de horas); produto sem histórico vai para "Sem cadastro". `/api/vendas/niveis` e `/api/vendas/produtos` aceitam `hoje=<dia>`: o servidor soma hoje (`somarHojeNosNiveis`, `somarHojeNosProdutos`) antes de classificar na Curva ABC e montar as listas; a parte do banco continua em cache. Se o VX falhar, a rota segue só com o banco | `features/vendas/{hoje,server/data}.ts`, `src/server/hoje.ts` (`produtosDeHojeNoPeriodo`), rotas |
+| 7 ✅ | **Metas** | Mês com hoje: a referência é hoje e a aba Dia mostra hoje. Realizado diário, total do ano e por nível (`/api/metas/niveis?hoje=`) somam hoje; a meta vem do banco. **Ritmo nos dias fechados (proposta aprovada)**: meta esperada, situação, projeção, Em Risco e Melhor Desempenho comparam só até ontem, dos dois lados (`decorridoRitmo`, `vendaRitmo`, `resumirMeta(..., ritmo)`); período só com hoje fica "Aguardando" | `features/metas/{periodos,compute,hoje,textos}.ts`, `server/data.ts`, `components/metas.tsx` |
 
 Ao fim de cada etapa: `npx tsc --noEmit`, `npm run lint`, `npm test` e `npm run build`, e a documentação junto (CLAUDE.md, esta página, `vendas.md`/`metas.md`/`painel-executivo-poc.md`, decisões). O Fluxo de Caixa não soma nada: mostra só o aviso no cabeçalho, sem um ícone cinza em cada card.
 
@@ -294,13 +294,13 @@ Ao fim de cada etapa: `npx tsc --noEmit`, `npm run lint`, `npm test` e `npm run 
 
 Registradas em [`decisoes-e-pendencias.md`](decisoes-e-pendencias.md):
 
-- **P65.** Colunas que só têm hoje no total (cupons por nível). A indicação nos cards foi decidida: ícone de hoje com balão (D56).
+- **P65.** Colunas que só têm hoje no total (cupons por nível). Hoje, cupons e itens por nível ficam sem hoje, e só a linha de total soma (a `nota` do card explica). A indicação nos cards foi decidida: ícone de hoje com balão (D56).
 - **P66.** A venda da rota por filial inclui faturamento? Os cupons e `totalQuantidadeItens` da API batem com o `logpdv`?
-- **P67.** Dia parcial: comparação, ritmo da meta, projeção e média diária necessária.
+- **P67.** Dia parcial: comparação, ritmo da meta, projeção e média diária necessária. Implementado como proposta: o ritmo, a situação e a projeção das Metas contam só os dias fechados; a comparação com o período anterior mostra hoje parcial contra um dia inteiro (a variação tende a ficar menor até o fim do dia); a média diária necessária do Painel não mudou (hoje já entra no realizado do mês).
 - **P68.** Atualização automática: intervalo e se segue o parâmetro `ATUALIZAR_PAINEL_AUTOMATICAMENTE`.
 - **P69.** Cloud e Fivewin têm as rotas online?
 - **P70.** Cartões e finalizadoras de hoje no Fluxo de Caixa.
-- **P71.** Rentabilidade com todos os produtos: limite de página, tempo e cadastro de produtos para o mapeamento.
+- **P71.** Rentabilidade com todos os produtos: limite de página e tempo (não conferidos: homologação sem vendas; a leitura usa 500 por página) e cadastro de produtos para o mapeamento (hoje, a última linha do produto na analise gerencial, 12 mil produtos em cerca de 4 s, com cache de horas).
 
 ## 8. Testes
 
@@ -324,9 +324,13 @@ Só funções puras, ao lado do código, como o resto do projeto (a coluna **Fei
 
 ### 8.3 Em desenvolvimento, sem vendas no VX
 
-Para ver os estados do ícone e os números somados antes de haver vendas no dia do VX de homologação, uma **fixture de desenvolvimento**: com `NODE_ENV=development` e a variável `VX_HOJE_FIXTURE=<arquivo.json>`, o `src/server/hoje.ts` lê as respostas das rotas online desse arquivo em vez de chamar a API, e o dia vira o do arquivo. O arquivo fica em `scripts/fixtures/` (fora da imagem), e o código ignora a variável fora de `development`, para nunca mostrar dado inventado a um cliente. A fixture também simula "API fora do ar" e "lenta" (para o estado laranja e o pulsando).
+Arquivo de teste (feito): com `NODE_ENV=development` (`npm run dev`) e `VX_HOJE_FIXTURE=<arquivo.json>` no `.env.local`, o `src/server/hoje.ts` lê as respostas das rotas online desse arquivo em vez de chamar a API, e o dia de hoje vira o `dia` do arquivo. Fora de desenvolvimento a variável é ignorada: nenhum cliente vê dado inventado (há teste). O arquivo fica em `scripts/fixtures/` (fora da imagem).
 
-Antes da etapa 4, uma conferência da API real em homologação, só com GET: o máximo de `itensPorPagina` da rentabilidade, o formato da paginação e o tempo com todos os produtos (P71).
+- **Gerar:** `node --env-file=.env.local scripts/fixtures/gerar-vx-hoje.mjs` lê o banco (só leitura) e escreve `scripts/fixtures/vx-hoje.json`: para as filiais 1, 2 e 7, os 120 produtos que mais venderam nos últimos 30 dias, com uma fração da média diária (dados **inventados**); o dia é o seguinte à última carga. Inclui um produto sem histórico ("PRODUTO NOVO DE TESTE", cai em "Sem cadastro") e uma linha de faturamento (para testar a Origem).
+- **Simular falha e lentidão:** `"falha": true` faz todas as leituras falharem (estado "Sem os dados de hoje"); `"atrasoMs": 5000` espera antes de cada leitura (estado "Buscando os dados de hoje…").
+- **Ver os números:** escolha um período que inclua o dia do arquivo. O "Mês da última carga" termina na última carga, então não inclui hoje; use "Últimos 7 dias" ou "Mês atual".
+
+Conferência da API real em homologação (03/12/2026, só GET): as rotas online (`filiais`, `produtos/rentabilidade`, `nivel3`) respondem `dados: []` e `paginacao` com `quantidadePaginas: 0`, então o **máximo de `itensPorPagina` e o tempo com todos os produtos não puderam ser conferidos** (P71). A leitura usa 500 por página e segue `paginacao.quantidadePaginas`; é o primeiro número a ajustar quando houver um ambiente com vendas.
 
 ### 8.4 Roteiro da qualidade (validação com a equipe de qualidade da web)
 

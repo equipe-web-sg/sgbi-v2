@@ -163,6 +163,7 @@ export function Vendas() {
       periodo={filtros.periodo}
       dataMaxima={filiaisQuery.data?.dataMaxima ?? null}
       leitura={dadosDeHoje.leitura}
+      resumo={dadosDeHoje.resumo}
       declaracoes={HOJE}
     >
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">

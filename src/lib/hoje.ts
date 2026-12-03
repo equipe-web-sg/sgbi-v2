@@ -1,7 +1,7 @@
 import { INTERVALO_HOJE_MINUTOS } from "./config";
 import { parseIso, toIso } from "./date";
 import type { Periodo } from "./filtros";
-import { formatData } from "./format";
+import { formatData, formatMoeda } from "./format";
 
 // Regras dos dados de hoje (API do VX somada ao banco, D56 e docs/dados-do-dia.md): quando o dia entra,
 // qual ícone cada card mostra e o texto do balão. Funções puras, sem React.
@@ -43,6 +43,8 @@ export type ContextoHoje = {
   /** Último dia com venda no banco (a carga da noite). */
   dataMaxima: string | null;
   leitura: LeituraHoje;
+  /** Vendas de hoje lidas (com a leitura feita): o balão mostra quanto do valor do card é de hoje. */
+  resumo?: ResumoHoje;
 };
 
 /** Dia local (`AAAA-MM-DD`) de um instante, pelo relógio de quem o informa. */
@@ -130,6 +132,9 @@ export function balaoDeHoje(
         titulo: `Inclui os dados de hoje (${dia})`,
         linhas: comNota([
           `Lidos do VX às ${lidoEm} e somados aos dados do banco${dataMaxima ? ` até ${formatData(dataMaxima)}` : ""} (carga da noite).`,
+          ...(contexto.resumo
+            ? [`Parte de hoje: ${formatMoeda(contexto.resumo.venda)} de venda${contexto.resumo.cupons ? ` e ${contexto.resumo.cupons} cupons` : ""}.`]
+            : []),
           "Hoje ainda está em andamento: os valores do dia crescem até o fechamento e a comparação com o período anterior tende a ficar menor.",
           `Atualiza a cada ${INTERVALO_HOJE_MINUTOS} minutos.`,
         ]),

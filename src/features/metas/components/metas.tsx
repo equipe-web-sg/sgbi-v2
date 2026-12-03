@@ -254,7 +254,7 @@ export function Metas() {
   const deptoCarregando = carregando(departamentos);
 
   return (
-    <ProvedorHoje periodo={periodoDoMes} dataMaxima={dataMaxima} leitura={dadosDeHoje.leitura} declaracoes={HOJE}>
+    <ProvedorHoje periodo={periodoDoMes} dataMaxima={dataMaxima} leitura={dadosDeHoje.leitura} resumo={dadosDeHoje.resumo} declaracoes={HOJE}>
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

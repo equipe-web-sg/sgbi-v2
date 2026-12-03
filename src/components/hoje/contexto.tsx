@@ -2,7 +2,7 @@
 
 import { createContext, use, useMemo, type ReactNode } from "react";
 import type { Periodo } from "@/lib/filtros";
-import { hojePrecisaDaApi, type ContextoHoje, type EntradaHoje, type LeituraHoje } from "@/lib/hoje";
+import { hojePrecisaDaApi, type ContextoHoje, type EntradaHoje, type LeituraHoje, type ResumoHoje } from "@/lib/hoje";
 import { useDiaDeHoje } from "./use-hoje";
 
 export type ValorHoje = ContextoHoje & {
@@ -25,6 +25,7 @@ export function ProvedorHoje({
   periodo,
   dataMaxima,
   leitura,
+  resumo,
   declaracoes,
   notaDaTela,
   children,
@@ -33,14 +34,16 @@ export function ProvedorHoje({
   dataMaxima: string | null;
   /** Situação da leitura de hoje no VX (`useDadosDeHoje`); `LEITURA_INATIVA` na tela que não soma hoje. */
   leitura: LeituraHoje;
+  /** Vendas de hoje lidas (`useDadosDeHoje`), para o balão mostrar a parte de hoje. */
+  resumo?: ResumoHoje;
   declaracoes: Record<string, EntradaHoje>;
   notaDaTela?: string;
   children: ReactNode;
 }) {
   const { hoje } = useDiaDeHoje();
   const valor = useMemo(
-    () => ({ hoje, periodo, dataMaxima, leitura, declaracoes, notaDaTela }),
-    [hoje, periodo, dataMaxima, leitura, declaracoes, notaDaTela],
+    () => ({ hoje, periodo, dataMaxima, leitura, resumo, declaracoes, notaDaTela }),
+    [hoje, periodo, dataMaxima, leitura, resumo, declaracoes, notaDaTela],
   );
   return <ContextoDeHoje value={valor}>{children}</ContextoDeHoje>;
 }
