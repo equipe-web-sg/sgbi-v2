@@ -9,19 +9,28 @@ import type { ResumoMeta } from "./compute";
 const pontos = (valor: number) => `${formatDecimal(valor)} p.p.`;
 
 /** Situação contra o ritmo da meta: o critério e os números da linha. */
-export function explicarStatusMeta(resumo: Pick<ResumoMeta, "status" | "realizado" | "metaEsperada">): string[] {
+export function explicarStatusMeta(
+  resumo: Pick<ResumoMeta, "status" | "realizadoRitmo" | "ritmoSemHoje" | "metaEsperada">,
+): string[] {
   const { acimaDe, noRitmoDe } = METAS_CONFIG.ritmo;
-  const ritmo = resumo.metaEsperada ? (resumo.realizado / resumo.metaEsperada) * 100 : null;
-  const numeros = `Realizado de ${formatMoeda(resumo.realizado)} contra ${formatMoeda(resumo.metaEsperada)} esperados até a data (${formatPercentual(ritmo)}).`;
+  const ritmo = resumo.metaEsperada ? (resumo.realizadoRitmo / resumo.metaEsperada) * 100 : null;
+  const ate = resumo.ritmoSemHoje ? "até ontem" : "até a data";
+  const numeros = `Realizado de ${formatMoeda(resumo.realizadoRitmo)} contra ${formatMoeda(resumo.metaEsperada)} esperados ${ate} (${formatPercentual(ritmo)}).`;
+  // Hoje ainda está em andamento: só os dias fechados entram no ritmo.
+  const semHoje = resumo.ritmoSemHoje ? ["O ritmo conta só os dias fechados: hoje, em andamento, ainda não entra."] : [];
   switch (resumo.status) {
     case "acima":
-      return [`Acima: o realizado é ${formatPercentual(acimaDe)} ou mais da meta esperada até a data.`, numeros];
+      return [`Acima: o realizado é ${formatPercentual(acimaDe)} ou mais da meta esperada ${ate}.`, numeros, ...semHoje];
     case "no-ritmo":
-      return [`No ritmo: o realizado está entre ${formatPercentual(noRitmoDe)} e ${formatPercentual(acimaDe)} da meta esperada até a data.`, numeros];
+      return [`No ritmo: o realizado está entre ${formatPercentual(noRitmoDe)} e ${formatPercentual(acimaDe)} da meta esperada ${ate}.`, numeros, ...semHoje];
     case "abaixo":
-      return [`Abaixo: o realizado está abaixo de ${formatPercentual(noRitmoDe)} da meta esperada até a data.`, numeros];
+      return [`Abaixo: o realizado está abaixo de ${formatPercentual(noRitmoDe)} da meta esperada ${ate}.`, numeros, ...semHoje];
     case "aguardando":
-      return ["Aguardando: o período ainda não tem dias com venda para comparar com a meta."];
+      return [
+        resumo.ritmoSemHoje
+          ? "Aguardando: o período só tem hoje, que ainda está em andamento; o ritmo conta só os dias fechados."
+          : "Aguardando: o período ainda não tem dias com venda para comparar com a meta.",
+      ];
     case "sem-meta":
       return ["Sem meta: não há meta de venda cadastrada para este período."];
   }

@@ -1,18 +1,8 @@
-import type { ProdutoHoje } from "@/lib/hoje";
-import type { NiveisDoProduto } from "@/server/niveis-dos-produtos";
+import { nivelDoProduto, SEM_CADASTRO, TEXTO_SEM_CADASTRO, type NiveisDoProduto, type ProdutoHoje } from "@/lib/hoje";
 import type { ProdutoVenda } from "./abc";
 import type { LinhaVendaNivel, Nivel, NiveisResponse } from "./types";
 
 // Vendas de hoje (D56) somadas às consultas por nível e por produto, que vêm do banco (até a última carga).
-
-/** Código do "nível" dos produtos sem histórico no banco (vendidos pela primeira vez hoje). */
-export const SEM_CADASTRO = -1;
-const TEXTO_SEM_CADASTRO = "Sem cadastro";
-
-/** Códigos do produto em cada nível; `null` para o produto sem histórico. */
-function niveisDe(produto: ProdutoHoje, cadastro: Record<string, NiveisDoProduto>) {
-  return cadastro[String(produto.codigo)] ?? null;
-}
 
 /**
  * Soma as vendas de hoje (por produto) às linhas de departamento, grupo ou subgrupo. O produto que o banco não
@@ -27,9 +17,7 @@ export function somarHojeNosNiveis(
   const nivel: Nivel = base.nivel;
   const linhas = new Map<number, LinhaVendaNivel>(base.linhas.map((linha) => [linha.codigo, { ...linha }]));
   for (const produto of hoje) {
-    const niveis = niveisDe(produto, cadastro);
-    const codigo = niveis ? niveis[nivel] : SEM_CADASTRO;
-    const pai = nivel === "departamento" ? null : nivel === "grupo" ? (niveis?.departamento ?? SEM_CADASTRO) : (niveis?.grupo ?? SEM_CADASTRO);
+    const { codigo, pai } = nivelDoProduto(produto, cadastro, nivel);
     const linha = linhas.get(codigo) ?? {
       codigo,
       descricao: codigo === SEM_CADASTRO ? TEXTO_SEM_CADASTRO : (nomes.get(codigo) ?? `Código ${codigo}`),
@@ -69,7 +57,7 @@ export function somarHojeNosProdutos(
       existente.custo += produtoHoje.custo;
       continue;
     }
-    const departamento = niveisDe(produtoHoje, cadastro)?.departamento;
+    const departamento = cadastro[String(produtoHoje.codigo)]?.departamento;
     porCodigo.set(produtoHoje.codigo, {
       codigo: produtoHoje.codigo,
       descricao: produtoHoje.descricao,

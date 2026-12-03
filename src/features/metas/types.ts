@@ -14,6 +14,12 @@ export type PeriodoMeta = {
   periodo: Periodo;
   /** Parte do período até a referência; null = o período ainda não começou. */
   decorrido: Periodo | null;
+  /**
+   * Parte do período que conta para o ritmo da meta, a situação e a projeção: igual a `decorrido`, ou, quando
+   * a referência é hoje (D56), só os dias fechados (até ontem), porque hoje está em andamento. null = nenhum
+   * dia fechado ainda (ex.: a aba Dia).
+   */
+  decorridoRitmo: Periodo | null;
   /** Período de comparação da parte decorrida (ex.: dia → mesmo dia da semana anterior). */
   comparacao: Periodo | null;
   /** Período de comparação inteiro (para a meta do período anterior). */
@@ -53,9 +59,12 @@ export type LinhaMetaNivel = {
   meta: number | null;
   metaEsperada: number | null;
   metaLucro: number | null;
+  /** Realizado do nível até a referência (com os dados de hoje, quando somados). */
   venda: number;
   custo: number;
   vendaAnterior: number;
+  /** Realizado dos dias fechados (sem hoje): base do ritmo e da situação. */
+  vendaRitmo: number;
 };
 
 export type NiveisMetasResponse = { nivel: Nivel; linhas: LinhaMetaNivel[] };

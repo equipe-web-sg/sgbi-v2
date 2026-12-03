@@ -14,7 +14,8 @@ import { GradePersonalizavel } from "@/components/layout/grade-personalizavel";
 import { useLayout } from "@/components/layout/use-layout";
 import { Spinner } from "@/components/ui/spinner";
 import { variacao } from "@/lib/calc";
-import { lastDayOfMonth } from "@/lib/date";
+import { addDays, lastDayOfMonth } from "@/lib/date";
+import type { ResumoHoje } from "@/lib/hoje";
 import { formatData, formatMesAno } from "@/lib/format";
 import { curvaCumprimento, percentual, resumirMeta, somaMetaDiaria, somaRealizado, type ResumoMeta } from "../compute";
 import { dataReferencia, periodosDaReferencia } from "../periodos";
@@ -53,10 +54,14 @@ function resumoDaAba(
   metas: MetaDia[],
   realizados: RealizadoDia[],
   totalAno: { venda: number; custo: number } | undefined,
+  hoje: ResumoHoje | undefined,
 ): ResumoMeta {
   const meta = somaMetaDiaria(metas, periodoMeta.periodo);
-  const esperada = somaMetaDiaria(metas, periodoMeta.decorrido);
-  const real = periodoMeta.id === "ano" ? (periodoMeta.decorrido ? totalAno : null) : somaRealizado(realizados, periodoMeta.decorrido);
+  // O ritmo (meta esperada, situação e projeção) conta só os dias fechados; hoje, em andamento, só entra no realizado.
+  const esperada = somaMetaDiaria(metas, periodoMeta.decorridoRitmo);
+  const totalAnoComHoje = totalAno && hoje ? { venda: totalAno.venda + hoje.venda, custo: totalAno.custo + hoje.custo } : totalAno;
+  const real = periodoMeta.id === "ano" ? (periodoMeta.decorrido ? totalAnoComHoje : null) : somaRealizado(realizados, periodoMeta.decorrido);
+  const realRitmo = periodoMeta.id === "ano" ? (periodoMeta.decorridoRitmo ? totalAno : null) : somaRealizado(realizados, periodoMeta.decorridoRitmo);
   return resumirMeta({
     meta,
     // Período não começado: nada esperado ainda; sem meta: null.
@@ -65,6 +70,7 @@ function resumoDaAba(
     custo: real?.custo ?? 0,
     periodo: periodoMeta.periodo,
     decorrido: periodoMeta.decorrido,
+    ritmo: { venda: realRitmo?.venda ?? 0, decorrido: periodoMeta.decorridoRitmo },
   });
 }
 
@@ -95,10 +101,13 @@ export function Metas() {
   const dadosDeHoje = useDadosDeHoje({ periodo: periodoDoMes, dataMaxima, filiais: filtros.filiais, origem: filtros.origem });
   const calendario = useCalendario(filiaisQuery.data, dadosDeHoje.leitura.situacao);
 
-  const referencia = filtros.mes && dataMaxima ? dataReferencia(filtros.mes, dataMaxima) : null;
+  // Com hoje lido (D56), a referência é hoje; o ritmo continua nos dias fechados (até ontem).
+  const hojeLido = dadosDeHoje.resumo;
+  const diaDeHoje = hojeLido?.dia ?? null;
+  const referencia = filtros.mes && dataMaxima ? dataReferencia(filtros.mes, diaDeHoje ?? dataMaxima) : null;
   const periodos = useMemo(
-    () => (filtros.mes && referencia ? periodosDaReferencia(filtros.mes, referencia) : []),
-    [filtros.mes, referencia],
+    () => (filtros.mes && referencia ? periodosDaReferencia(filtros.mes, referencia, diaDeHoje) : []),
+    [filtros.mes, referencia, diaDeHoje],
   );
   const ativa = periodos.find((periodoMeta) => periodoMeta.id === aba);
   const porId = (id: AbaPeriodo) => periodos.find((periodoMeta) => periodoMeta.id === id);
@@ -120,16 +129,20 @@ export function Metas() {
   const realizadoMes = useQuery(metasQueries.realizadoDiario(filtros, janela));
   const totalAno = useQuery(metasQueries.total(filtros, ano?.decorrido ?? null));
   const totalComparacao = useQuery(metasQueries.total(filtros, ativa?.comparacao ?? null));
-  const departamentos = useQuery(metasQueries.niveis(filtros, "departamento", ativa));
+  const departamentos = useQuery(metasQueries.niveis(filtros, "departamento", ativa, diaDeHoje));
 
   const metasDias = metasAno.data?.dias ?? [];
-  const realizados = realizadoMes.data?.dias ?? [];
+  // O banco não tem o dia de hoje: ele entra como o último dia, com a venda e o custo lidos do VX.
+  const realizados = useMemo(() => {
+    const dias = realizadoMes.data?.dias ?? [];
+    return hojeLido ? [...dias.filter((dia) => dia.data !== hojeLido.dia), { data: hojeLido.dia, venda: hojeLido.venda, custo: hojeLido.custo }] : dias;
+  }, [realizadoMes.data, hojeLido]);
   const metasPendentes = carregando(metasAno);
   const realizadoPendente = carregando(realizadoMes) || (aba === "ano" && carregando(totalAno));
 
   const resumos = periodos.map((periodoMeta) => ({
     periodo: periodoMeta,
-    resumo: resumoDaAba(periodoMeta, metasDias, realizados, totalAno.data),
+    resumo: resumoDaAba(periodoMeta, metasDias, realizados, totalAno.data, hojeLido),
   }));
   const resumoAtivo = resumos.find((resumo) => resumo.periodo.id === aba)?.resumo;
 
@@ -163,7 +176,9 @@ export function Metas() {
     }),
   };
 
-  const pontosCumprimento = mes && referencia ? curvaCumprimento(mes.periodo, referencia, metasDias, realizados) : [];
+  const referenciaRitmo = diaDeHoje ? addDays(diaDeHoje, -1) : referencia;
+  const pontosCumprimento =
+    mes && referencia && referenciaRitmo ? curvaCumprimento(mes.periodo, referencia, metasDias, realizados, referenciaRitmo) : [];
 
   const linhasDepartamento: LinhaAcompanhamento[] = ativa
     ? (departamentos.data?.linhas ?? []).map((linhaMetaNivel) => calcularLinha(linhaMetaNivel, ativa))
@@ -320,7 +335,7 @@ export function Metas() {
                   carregando={deptoCarregando}
                 />
               ),
-              acompanhamento: <AcompanhamentoTable filtros={filtros} aba={ativa} total={total} />,
+              acompanhamento: <AcompanhamentoTable filtros={filtros} aba={ativa} total={total} hoje={diaDeHoje} />,
               "metas-periodo": (
                 <MetasPorPeriodo
                   linhas={resumos}

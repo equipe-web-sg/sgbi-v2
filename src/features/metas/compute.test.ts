@@ -188,3 +188,80 @@ describe("curvaCumprimento", () => {
     expect(curva[4].projecao).toBe(curva[4].realizado);
   });
 });
+
+describe("resumirMeta com hoje (D56): o ritmo conta só os dias fechados", () => {
+  const periodo = periodoDe("2026-11-01", "2026-11-30");
+  const decorrido = periodoDe("2026-11-01", "2026-11-05");
+  const ateOntem = periodoDe("2026-11-01", "2026-11-04");
+  const meta = { meta: 3000, metaLucro: 900 };
+  // Meta de 100 por dia: até ontem esperados 400.
+  const entrada = { meta, metaEsperada: 400, venda: 460, custo: 300, periodo, decorrido };
+
+  it("realizado, atingimento e diferença incluem hoje; situação e projeção usam só os dias fechados", () => {
+    // Realizado total 460, dos quais 60 de hoje (parcial): até ontem foram 400.
+    const resumo = resumirMeta({ ...entrada, ritmo: { venda: 400, decorrido: ateOntem } });
+    expect(resumo.realizado).toBe(460);
+    expect(resumo.atingimento).toBeCloseTo((460 / 3000) * 100, 5);
+    expect(resumo.diferenca).toBe(460 - 3000);
+    expect(resumo.realizadoRitmo).toBe(400);
+    expect(resumo.ritmoSemHoje).toBe(true);
+    expect(resumo.status).toBe("acima");
+    expect(resumo.projecao).toBeCloseTo((400 / 400) * 3000, 5);
+  });
+
+  it("sem esta regra, hoje pela metade contra a meta do dia inteiro apareceria 'Abaixo'", () => {
+    // Misturando: realizado 460 contra o esperado até hoje (500) daria 92% = abaixo.
+    expect(resumirMeta({ ...entrada, metaEsperada: 500 }).status).toBe("abaixo");
+    // Com o ritmo nos dias fechados, a mesma loja está no ritmo.
+    expect(resumirMeta({ ...entrada, ritmo: { venda: 400, decorrido: ateOntem } }).status).toBe("acima");
+  });
+
+  it("só hoje no período (aba Dia): situação e projeção aguardam; o realizado de hoje aparece", () => {
+    const resumo = resumirMeta({
+      meta: { meta: 100, metaLucro: 30 },
+      metaEsperada: 0,
+      venda: 60,
+      custo: 40,
+      periodo: periodoDe("2026-11-05", "2026-11-05"),
+      decorrido: periodoDe("2026-11-05", "2026-11-05"),
+      ritmo: { venda: 0, decorrido: null },
+    });
+    expect(resumo.status).toBe("aguardando");
+    expect(resumo.projecao).toBeNull();
+    expect(resumo.realizado).toBe(60);
+    expect(resumo.atingimento).toBeCloseTo(60, 5);
+    expect(resumo.ritmoSemHoje).toBe(true);
+  });
+
+  it("sem o parâmetro ritmo (sem hoje), tudo continua como antes", () => {
+    const resumo = resumirMeta({ ...entrada, venda: 400 });
+    expect(resumo.ritmoSemHoje).toBe(false);
+    expect(resumo.realizadoRitmo).toBe(400);
+    expect(resumo.status).toBe("acima");
+  });
+});
+
+describe("curvaCumprimento com hoje: realizado até hoje, projeção a partir de ontem", () => {
+  const mes = periodoDe("2026-11-01", "2026-11-10");
+  const metas = Array.from({ length: 10 }, (_, indice) => ({ data: `2026-11-${String(indice + 1).padStart(2, "0")}`, meta: 100, metaLucro: 30 }));
+  const realizados = [
+    { data: "2026-11-01", venda: 100, custo: 70 },
+    { data: "2026-11-02", venda: 100, custo: 70 },
+    { data: "2026-11-03", venda: 60, custo: 40 }, // hoje, pela metade
+  ];
+
+  it("a linha do realizado vai até hoje e a projeção parte do acumulado de ontem, no ritmo dos dias fechados", () => {
+    const pontos = curvaCumprimento(mes, "2026-11-03", metas, realizados, "2026-11-02");
+    expect(pontos[2].realizado).toBe(260);
+    expect(pontos[3].realizado).toBeNull();
+    // Ritmo até ontem: 200 realizado ÷ 200 esperado = 1; a projeção de 04/11 é 200 + 2 × 100.
+    expect(pontos[1].projecao).toBe(200);
+    expect(pontos[3].projecao).toBe(400);
+    expect(pontos[9].projecao).toBe(1000);
+  });
+
+  it("sem referência do ritmo, a referência é a de sempre", () => {
+    const sem = curvaCumprimento(mes, "2026-11-03", metas, realizados);
+    expect(sem[2].projecao).toBe(260);
+  });
+});

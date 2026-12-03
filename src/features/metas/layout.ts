@@ -70,14 +70,14 @@ const RITMO: EntradaHoje = {
 /**
  * O que cada card faz com os dados de hoje (D56, `docs/dados-do-dia.md`): `inclui` soma hoje ao banco,
  * `parcial` soma só parte (a `nota` diz o que fica de fora) e `nao` fica só com o banco até a última carga.
- * A meta vem sempre do banco; o realizado soma hoje. Ritmo, situação e projeção ficam até ontem enquanto o
- * tratamento do dia parcial não for decidido (P67). Cada card e KPI do layout padrão precisa estar aqui (há um teste).
+ * A meta vem sempre do banco; o realizado soma hoje. Ritmo, situação e projeção contam só os dias fechados (até
+ * ontem), dos dois lados, enquanto o tratamento do dia parcial não for decidido (P67). Cada card e KPI do layout padrão precisa estar aqui (há um teste).
  */
 export const HOJE: Record<string, EntradaHoje> = {
-  cumprimento: INCLUI,
-  atingimento: INCLUI,
-  acompanhamento: INCLUI,
-  "metas-periodo": INCLUI,
+  cumprimento: RITMO,
+  atingimento: RITMO,
+  acompanhamento: RITMO,
+  "metas-periodo": RITMO,
   "em-risco": RITMO,
   melhores: RITMO,
   margem: INCLUI,

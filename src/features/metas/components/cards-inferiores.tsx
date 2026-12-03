@@ -160,7 +160,7 @@ function TabelaRanking({ linhas, densidade }: { linhas: LinhaAcompanhamento[]; d
 }
 
 /** Realizado ÷ meta esperada até a referência (critério de risco e de melhor desempenho). */
-export const ritmo = (resumoMeta: ResumoMeta) => (resumoMeta.metaEsperada ? resumoMeta.realizado / resumoMeta.metaEsperada : null);
+export const ritmo = (resumoMeta: ResumoMeta) => (resumoMeta.metaEsperada ? resumoMeta.realizadoRitmo / resumoMeta.metaEsperada : null);
 
 /** Departamentos em risco ou com melhor desempenho, pelo ritmo (P37). */
 export function RankingDepartamentos({

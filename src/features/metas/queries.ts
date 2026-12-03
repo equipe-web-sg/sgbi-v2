@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { filiaisQuery, getJson, STALE_TIME } from "@/lib/api";
+import { INTERVALO_HOJE_MINUTOS } from "@/lib/config";
 import type {
   FiltrosMetas,
   MetasDiariasResponse,
@@ -78,21 +79,27 @@ export const metasQueries = {
     });
   },
 
-  /** `aba` ausente (datas ainda carregando): a consulta fica desligada. */
-  niveis: (filtros: FiltrosMetas, nivel: Nivel, aba: PeriodoMeta | undefined) => {
+  /**
+   * `aba` ausente (datas ainda carregando): a consulta fica desligada. O servidor recebe só os dias fechados
+   * (`decorridoRitmo`) para a meta esperada e o ritmo; com `hoje` (dia somado, D56) ele soma as vendas de hoje ao
+   * realizado e a consulta se atualiza sozinha.
+   */
+  niveis: (filtros: FiltrosMetas, nivel: Nivel, aba: PeriodoMeta | undefined, hoje?: string | null) => {
     const params = {
       ...base(filtros),
       origem: filtros.origem,
       nivel,
       ...periodo(aba?.periodo ?? null),
-      ...periodo(aba?.decorrido ?? null, "decorrido"),
+      ...periodo(aba?.decorridoRitmo ?? null, "decorrido"),
       ...periodo(aba?.comparacao ?? null, "comparacao"),
+      ...(hoje ? { hoje } : {}),
     };
     return queryOptions({
       queryKey: ["metas", "niveis", params],
       queryFn: () => get<NiveisMetasResponse>("/niveis", params),
       ...comum(filtros),
       enabled: filtros.filiais.length > 0 && !!aba,
+      ...(hoje ? { refetchInterval: INTERVALO_HOJE_MINUTOS * 60_000 } : {}),
     });
   },
 };

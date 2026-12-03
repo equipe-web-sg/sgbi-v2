@@ -4,10 +4,8 @@ import { eq, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { analiseGerencial } from "@/db/schema";
+import type { NiveisDoProduto } from "@/lib/hoje";
 import { CACHE_TAG_SGBI } from "./filiais";
-
-/** Departamento, grupo e subgrupo de um produto. */
-export type NiveisDoProduto = { departamento: number; grupo: number; subgrupo: number };
 
 /**
  * Nível mercadológico de cada produto (pela última linha dele na analise gerencial), para somar as vendas de

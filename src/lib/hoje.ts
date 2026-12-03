@@ -221,3 +221,24 @@ export function metaComHoje<Meta extends { mes: string; realizadoMes: number }>(
   if (resumo.dia.slice(0, 7) !== meta.mes || resumo.dia > periodo.fim) return meta;
   return { ...meta, realizadoMes: meta.realizadoMes + resumo.venda };
 }
+
+/** Departamento, grupo e subgrupo de um produto (cadastro do banco, `src/server/niveis-dos-produtos.ts`). */
+export type NiveisDoProduto = { departamento: number; grupo: number; subgrupo: number };
+
+/** Código do "nível" dos produtos sem histórico no banco (vendidos pela primeira vez hoje). */
+export const SEM_CADASTRO = -1;
+export const TEXTO_SEM_CADASTRO = "Sem cadastro";
+
+/**
+ * Código e pai de um produto de hoje no departamento, grupo ou subgrupo. O que o banco não conhece vai para
+ * "Sem cadastro" (código -1, pai -1) até a carga da noite.
+ */
+export function nivelDoProduto(
+  produto: ProdutoHoje,
+  cadastro: Record<string, NiveisDoProduto>,
+  nivel: "departamento" | "grupo" | "subgrupo",
+): { codigo: number; pai: number | null } {
+  const niveis = cadastro[String(produto.codigo)];
+  if (!niveis) return { codigo: SEM_CADASTRO, pai: nivel === "departamento" ? null : SEM_CADASTRO };
+  return { codigo: niveis[nivel], pai: nivel === "departamento" ? null : nivel === "grupo" ? niveis.departamento : niveis.grupo };
+}

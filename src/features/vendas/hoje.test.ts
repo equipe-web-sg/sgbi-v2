@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ProdutoVenda } from "./abc";
 import { montarProdutos } from "./abc";
-import { SEM_CADASTRO, somarHojeNosNiveis, somarHojeNosProdutos } from "./hoje";
+import { SEM_CADASTRO } from "@/lib/hoje";
+import { somarHojeNosNiveis, somarHojeNosProdutos } from "./hoje";
 import type { NiveisResponse } from "./types";
 
 const cadastro = {
