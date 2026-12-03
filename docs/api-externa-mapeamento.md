@@ -90,6 +90,8 @@ O painel atualiza sozinho pelo parâmetro `ATUALIZAR_PAINEL_AUTOMATICAMENTE` (ta
 | `GET /sgbi/consolidado/resumido/vendas/finalizadoras` (outubro/2026, filial 1) | 200 com dados |
 | `GET /sgbi/usuarios` | 200 com a lista de usuários |
 
+Conferência de 03/12/2026 (só GET): `GET /status` devolve `dataSistema` como `2026-11-25 14:06:07` (data e hora), então o VX de homologação estava 8 dias atrás do relógio. O v2 usa esse dia como o "hoje" (`docs/dados-do-dia.md`, seção 3.1).
+
 Achados:
 
 1. **Não dá para testar os dados de hoje em homologação** enquanto o VX de lá não tiver vendas no dia. É preciso pedir para a qualidade lançar vendas de teste, ou testar num ambiente com movimento.

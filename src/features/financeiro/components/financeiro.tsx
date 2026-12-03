@@ -5,6 +5,9 @@ import { mdiDatabaseClockOutline } from "@mdi/js";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAvisos, type Aviso } from "@/components/avisos";
+import { ProvedorHoje } from "@/components/hoje/contexto";
+import { AvisoDeHoje } from "@/components/hoje/indicador-hoje";
+import { useCalendario } from "@/components/hoje/use-hoje";
 import { FiliaisSelect } from "@/components/filtros/filiais-select";
 import { Field } from "@/components/ui/field";
 import { BarraEdicao } from "@/components/layout/barra-edicao";
@@ -13,6 +16,7 @@ import { GradePersonalizavel } from "@/components/layout/grade-personalizavel";
 import { useLayout } from "@/components/layout/use-layout";
 import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import { opcoesDeMes } from "@/lib/calendario";
 import { addDays, firstDayOfMonth, lastDayOfMonth, mesesDoPeriodo, resolverAtalhoComparacao } from "@/lib/date";
 import { formatData, formatMesAno } from "@/lib/format";
 import { evolucaoDoMes, fluxoPrevisto, porCategoria, porDia, porMes, realizadoNoPeriodo, vencidos } from "../compute";
@@ -25,7 +29,7 @@ import { EvolucaoMensalChart, IndicadoresCard } from "./cards-inferiores";
 import { EvolucaoCaixaChart } from "./evolucao-caixa-chart";
 import { FluxoPrevistoTable } from "./fluxo-previsto-table";
 import { kpisDoFinanceiro } from "./kpis-financeiro";
-import { FONTES, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
+import { FONTES, HOJE, LAYOUT_PADRAO, LIMITES, NOTA_HOJE, ROTULOS } from "../layout";
 
 type FiltrosEstado = { mes: string | null; filiais: number[] | null };
 
@@ -41,6 +45,8 @@ function mesesAntes(mes: string, quantidade: number) {
   return data.toISOString().slice(0, 7);
 }
 
+const SEM_PERIODO = { inicio: "", fim: "" };
+
 /** Nomes dos KPIs na lista de ocultos. */
 const TITULOS_KPIS: Record<string, string> = {
   saldo: "Saldo em Caixa Hoje",
@@ -53,6 +59,7 @@ const TITULOS_KPIS: Record<string, string> = {
 
 export function Financeiro() {
   const filiaisQuery = useQuery(financeiroQueries.filiais());
+  const calendario = useCalendario(filiaisQuery.data);
   const dataMaxima = filiaisQuery.data?.dataMaxima ?? null;
   const [estado, setEstado] = useState<FiltrosEstado>({ mes: null, filiais: null });
 
@@ -113,10 +120,8 @@ export function Financeiro() {
   });
   useAvisos("financeiro", avisos);
 
-  const meses =
-    filiaisQuery.data?.dataMinima && dataMaxima
-      ? mesesDoPeriodo({ inicio: filiaisQuery.data.dataMinima, fim: dataMaxima }).reverse()
-      : [];
+  // Meses de qualquer época, também o atual e os sem dados (cinza, D57).
+  const meses = calendario && filtros.mes ? opcoesDeMes(calendario, [filtros.mes]) : [];
 
   const cabecalho = (
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -128,17 +133,22 @@ export function Financeiro() {
           <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             <Icon path={mdiDatabaseClockOutline} size={0.6} aria-hidden />
             {referencia ? `Referência ${formatData(referencia)}` : "Carregando…"}
+            <AvisoDeHoje />
           </p>
         </div>
       </div>
-      {filiaisQuery.data && filtros.mes ? (
+      {filiaisQuery.data && calendario && filtros.mes ? (
         <div className="flex flex-wrap items-end gap-3">
           <Field label="Mês de referência">
             <Select
               aria-label="Mês de referência"
-              className="w-40"
+              className="w-52"
               value={filtros.mes}
-              options={[...new Set([...meses, filtros.mes])].map((mesOpcao) => ({ value: mesOpcao, label: formatMesAno(mesOpcao) }))}
+              options={meses.map(({ mes: mesOpcao, semDados, atual }) => ({
+                value: mesOpcao,
+                label: [formatMesAno(mesOpcao), atual && "mês atual", semDados && "sem dados"].filter(Boolean).join(" · "),
+                muted: semDados,
+              }))}
               onValueChange={(mesEscolhido) => setEstado((filtrosEstado) => ({ ...filtrosEstado, mes: mesEscolhido }))}
             />
           </Field>
@@ -164,15 +174,25 @@ export function Financeiro() {
     </div>
   );
 
+  // Mês depois da última carga (D57): sem dados, e não "carregando".
+  const semDadosNoMes = !!referencia && !!mes && !decorrido;
   if (!referencia || !mes || !decorrido || !decorridoAnterior) {
     return (
-      <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
-        {cabecalho}
-        <div className="flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground">
-          <Spinner className="size-5 text-primary" />
-          Carregando…
+      <ProvedorHoje periodo={mes ?? SEM_PERIODO} dataMaxima={dataMaxima} declaracoes={HOJE} notaDaTela={NOTA_HOJE}>
+        <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
+          {cabecalho}
+          {semDadosNoMes ? (
+            <div className="flex h-40 items-center justify-center text-center text-sm text-muted-foreground">
+              Sem dados em {formatMesAno(filtros.mes)}: a última carga é de {formatData(referencia)}.
+            </div>
+          ) : (
+            <div className="flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Spinner className="size-5 text-primary" />
+              Carregando…
+            </div>
+          )}
         </div>
-      </div>
+      </ProvedorHoje>
     );
   }
 
@@ -188,6 +208,7 @@ export function Financeiro() {
   const limite = FINANCEIRO_CONFIG.categoriasNoGrafico;
 
   return (
+    <ProvedorHoje periodo={mes} dataMaxima={dataMaxima} declaracoes={HOJE} notaDaTela={NOTA_HOJE}>
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
       {cabecalho}
 
@@ -266,5 +287,6 @@ export function Financeiro() {
         }}
       />
     </div>
+    </ProvedorHoje>
   );
 }

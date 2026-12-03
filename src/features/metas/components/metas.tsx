@@ -5,12 +5,16 @@ import { mdiDatabaseClockOutline } from "@mdi/js";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useAvisos, type Aviso } from "@/components/avisos";
+import { ProvedorHoje } from "@/components/hoje/contexto";
+import { AvisoDeHoje } from "@/components/hoje/indicador-hoje";
+import { useCalendario } from "@/components/hoje/use-hoje";
 import { BarraEdicao } from "@/components/layout/barra-edicao";
 import { BlocoKpis } from "@/components/layout/bloco-kpis";
 import { GradePersonalizavel } from "@/components/layout/grade-personalizavel";
 import { useLayout } from "@/components/layout/use-layout";
 import { Spinner } from "@/components/ui/spinner";
 import { variacao } from "@/lib/calc";
+import { lastDayOfMonth } from "@/lib/date";
 import { formatData, formatMesAno } from "@/lib/format";
 import { curvaCumprimento, percentual, resumirMeta, somaMetaDiaria, somaRealizado, type ResumoMeta } from "../compute";
 import { dataReferencia, periodosDaReferencia } from "../periodos";
@@ -23,7 +27,7 @@ import { MetasPorPeriodo, RankingDepartamentos, ritmo, SituacaoMargem } from "./
 import { CumprimentoChart } from "./cumprimento-chart";
 import { FiltrosMetasBar } from "./filtros-metas";
 import { kpisDasMetas, type Comparativo } from "./kpis-metas";
-import { FONTES, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
+import { FONTES, HOJE, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
 
 /** Nomes fixos dos KPIs na lista de ocultos (o título do card muda com a aba). */
 const TITULOS_KPIS: Record<string, string> = {
@@ -66,6 +70,7 @@ function resumoDaAba(
 
 export function Metas() {
   const filiaisQuery = useQuery(metasQueries.filiais());
+  const calendario = useCalendario(filiaisQuery.data);
   const dataMaxima = filiaisQuery.data?.dataMaxima ?? null;
   const [estado, setEstado] = useState<FiltrosEstado>({
     // null = mês do último dia carregado (resolvido quando as filiais chegam).
@@ -226,7 +231,11 @@ export function Metas() {
   const grade = useLayout("metas", LAYOUT_PADRAO, LIMITES);
   const deptoCarregando = carregando(departamentos);
 
+  // O "período" da tela é o mês escolhido (a referência anda dentro dele): é ele que pode conter hoje.
+  const periodoDoMes = { inicio: `${filtros.mes}-01`, fim: filtros.mes ? lastDayOfMonth(`${filtros.mes}-01`) : "" };
+
   return (
+    <ProvedorHoje periodo={periodoDoMes} dataMaxima={dataMaxima} declaracoes={HOJE}>
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -234,16 +243,16 @@ export function Metas() {
           <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             <Icon path={mdiDatabaseClockOutline} size={0.6} aria-hidden />
             {referencia ? `Referência ${formatData(referencia)}` : "Carregando…"}
+            <AvisoDeHoje />
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          {filiaisQuery.data && opcoes.data && filtros.mes ? (
+          {filiaisQuery.data && calendario && opcoes.data && filtros.mes ? (
             <FiltrosMetasBar
               filtros={filtros}
               onChange={(novosFiltros) => setEstado(novosFiltros)}
               filiais={filiaisQuery.data.filiais}
-              dataMinima={filiaisQuery.data.dataMinima}
-              dataMaxima={filiaisQuery.data.dataMaxima}
+              calendario={calendario}
               mesesComMeta={opcoes.data.mesesComMeta}
               departamentos={opcoes.data.departamentos}
             />
@@ -338,5 +347,6 @@ export function Metas() {
         </>
       )}
     </div>
+    </ProvedorHoje>
   );
 }

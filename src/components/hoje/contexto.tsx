@@ -1,0 +1,47 @@
+"use client";
+
+import { createContext, use, useMemo, type ReactNode } from "react";
+import type { Periodo } from "@/lib/filtros";
+import type { ContextoHoje, EntradaHoje } from "@/lib/hoje";
+import { useDiaDeHoje, useLeituraDeHoje } from "./use-hoje";
+
+export type ValorHoje = ContextoHoje & {
+  /** O que cada card e KPI da tela faz com hoje (`HOJE` do `layout.ts`). */
+  declaracoes: Record<string, EntradaHoje>;
+  /** Por que a tela não soma hoje, quando nenhum card soma (balão do cabeçalho). */
+  notaDaTela?: string;
+};
+
+const ContextoDeHoje = createContext<ValorHoje | null>(null);
+
+/** Chave do card (`evolucao-venda`) ou do KPI (`kpis:venda`) que está sendo desenhado, como em `FONTES`. */
+export const ContextoCardHoje = createContext<string | null>(null);
+
+/**
+ * Dados de hoje da tela (D56): o período mostrado, o último dia carregado e a leitura do VX. Os cards leem
+ * daqui o ícone "inclui hoje"; a tela envolve o conteúdo todo, cabeçalho incluído.
+ */
+export function ProvedorHoje({
+  periodo,
+  dataMaxima,
+  declaracoes,
+  notaDaTela,
+  children,
+}: {
+  periodo: Periodo;
+  dataMaxima: string | null;
+  declaracoes: Record<string, EntradaHoje>;
+  notaDaTela?: string;
+  children: ReactNode;
+}) {
+  const { hoje } = useDiaDeHoje();
+  const leitura = useLeituraDeHoje();
+  const valor = useMemo(
+    () => ({ hoje, periodo, dataMaxima, leitura, declaracoes, notaDaTela }),
+    [hoje, periodo, dataMaxima, leitura, declaracoes, notaDaTela],
+  );
+  return <ContextoDeHoje value={valor}>{children}</ContextoDeHoje>;
+}
+
+/** Dados de hoje da tela, ou `null` fora de um `ProvedorHoje` (ex.: janela da DFC, que ainda não soma hoje). */
+export const useContextoHoje = () => use(ContextoDeHoje);

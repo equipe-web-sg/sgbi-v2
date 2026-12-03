@@ -5,6 +5,10 @@ import { mdiDatabaseClockOutline } from "@mdi/js";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useAvisos, type Aviso } from "@/components/avisos";
+import { ProvedorHoje } from "@/components/hoje/contexto";
+import { periodoDaUltimaCarga } from "@/lib/calendario";
+import { AvisoDeHoje } from "@/components/hoje/indicador-hoje";
+import { useCalendario } from "@/components/hoje/use-hoje";
 import { EvolucaoChart } from "@/components/charts/evolucao-chart";
 import { FiltrosBar } from "@/components/filtros/filtros-bar";
 import { useAcesso } from "@/components/acesso/contexto";
@@ -24,10 +28,14 @@ import { CurvaAbc } from "./curva-abc";
 import { DepartamentosBarras } from "./departamentos-barras";
 import { DesempenhoTable } from "./desempenho-table";
 import { kpisDeVendas } from "./kpis-vendas";
-import { FONTES, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
+import { FONTES, HOJE, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
 import { ProdutosLista } from "./produtos-lista";
 
-type FiltrosEstado = Omit<Filtros, "filiais"> & { filiais: number[] | null };
+type FiltrosEstado = Omit<Filtros, "filiais" | "periodo"> & {
+  // null = mês da última carga (resolvido quando as filiais chegam).
+  periodo: Filtros["periodo"] | null;
+  filiais: number[] | null;
+};
 
 const carregando = (consulta: { isPending: boolean; isPlaceholderData: boolean }) => consulta.isPending || consulta.isPlaceholderData;
 
@@ -43,8 +51,9 @@ const margemDe = (dias: DiaVendas[]) => {
 
 export function Vendas() {
   const filiaisQuery = useQuery(vendasQueries.filiais());
+  const calendario = useCalendario(filiaisQuery.data);
   const [estado, setEstado] = useState<FiltrosEstado>(() => ({
-    periodo: periodoPadrao(),
+    periodo: null,
     comparacao: { tipo: "periodo-anterior" },
     // null = todas as filiais com movimento (resolvido quando a lista chega).
     filiais: null,
@@ -54,6 +63,7 @@ export function Vendas() {
   const filtros: Filtros = useMemo(
     () => ({
       ...estado,
+      periodo: estado.periodo ?? periodoDaUltimaCarga(filiaisQuery.data?.dataMaxima ?? null) ?? periodoPadrao(),
       filiais: estado.filiais ?? filiaisQuery.data?.filiais.map((filial) => filial.codigo) ?? [],
     }),
     [estado, filiaisQuery.data],
@@ -137,6 +147,11 @@ export function Vendas() {
   const produtosCarregando = carregando(produtos);
 
   return (
+    <ProvedorHoje
+      periodo={filtros.periodo}
+      dataMaxima={filiaisQuery.data?.dataMaxima ?? null}
+      declaracoes={HOJE}
+    >
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -144,16 +159,16 @@ export function Vendas() {
           <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             <Icon path={mdiDatabaseClockOutline} size={0.6} aria-hidden />
             {filiaisQuery.data?.dataMaxima ? `Dados até ${formatData(filiaisQuery.data.dataMaxima)}` : "Carregando…"}
+            <AvisoDeHoje />
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          {filiaisQuery.data ? (
+          {filiaisQuery.data && calendario ? (
             <FiltrosBar
               filtros={filtros}
               onChange={(novosFiltros) => setEstado(novosFiltros)}
               filiais={filiaisQuery.data.filiais}
-              dataMinima={filiaisQuery.data.dataMinima}
-              dataMaxima={filiaisQuery.data.dataMaxima}
+              calendario={calendario}
             />
           ) : (
             <div className="flex h-14 items-center gap-2 text-sm text-muted-foreground">
@@ -248,5 +263,6 @@ export function Vendas() {
         }}
       />
     </div>
+    </ProvedorHoje>
   );
 }

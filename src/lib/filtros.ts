@@ -35,6 +35,9 @@ export type FiliaisResponse = {
   dataMaxima: string | null;
 };
 
+/** Dias sem venda entre a primeira e a última carga (calendário, D57). */
+export type DiasSemCargaResponse = { dias: string[] };
+
 export type Granularidade = "dia" | "semana" | "mes";
 
 /** Níveis mercadológicos (departamento → grupo → subgrupo). */

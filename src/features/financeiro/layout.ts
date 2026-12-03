@@ -1,4 +1,5 @@
 import type { Fonte } from "@/lib/acesso";
+import type { EntradaHoje } from "@/lib/hoje";
 import type { Layout, Limites } from "@/lib/layout";
 
 /**
@@ -60,3 +61,27 @@ export const ROTULOS: Record<string, string> = {
  * passar a depender de outra fonte.
  */
 export const FONTES: Record<string, readonly Fonte[]> = {};
+
+/** Por que a tela não soma hoje (balão do cabeçalho). */
+export const NOTA_HOJE =
+  "O fluxo de caixa usa contas a pagar, contas a receber e as liquidações de cartão, que só chegam na carga da noite.";
+
+const NAO: EntradaHoje = { tipo: "nao" };
+
+/**
+ * O que cada card faz com os dados de hoje (D56, `docs/dados-do-dia.md`). Nenhum soma: a API do VX não tem
+ * contas a pagar, a receber nem cartões a liquidar (P44, P70). Por isso a tela só avisa no cabeçalho, sem um
+ * ícone cinza em cada card. Cada card e KPI do layout padrão precisa estar aqui (há um teste).
+ */
+export const HOJE: Record<string, EntradaHoje> = {
+  "evolucao-caixa": NAO,
+  categorias: NAO,
+  "fluxo-previsto": NAO,
+  compromissos: NAO,
+  "evolucao-mensal": NAO,
+  "indicadores-caixa": NAO,
+  "kpis:entradas": NAO,
+  "kpis:saidas": NAO,
+  "kpis:resultado": NAO,
+  "kpis:menor-saldo": NAO,
+};

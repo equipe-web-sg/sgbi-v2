@@ -3,15 +3,8 @@
 import { DateRangePicker, type AtalhoIntervalo } from "@/components/ui/date-range-picker";
 import { Field } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
-import {
-  addDays,
-  ATALHOS_COMPARACAO,
-  daysBetween,
-  firstDayOfMonth,
-  lastDayOfMonth,
-  periodoComparacao,
-  resolverAtalhoComparacao,
-} from "@/lib/date";
+import { atalhosDePeriodo, motivoDoDia, type DadosCalendario } from "@/lib/calendario";
+import { ATALHOS_COMPARACAO, daysBetween, periodoComparacao, resolverAtalhoComparacao } from "@/lib/date";
 import { formatData } from "@/lib/format";
 import type { AtalhoComparacao, Filial, Filtros, Origem, Periodo } from "@/lib/filtros";
 import { FiliaisSelect } from "./filiais-select";
@@ -22,23 +15,6 @@ const ORIGENS: { value: Origem; label: string }[] = [
   { value: "faturamento", label: "Faturamento" },
 ];
 
-/** Atalhos do Período, relativos ao último dia carregado (não a "hoje": os dados são D-1). */
-function atalhosPeriodo(dataMaxima: string | null): AtalhoIntervalo[] {
-  if (!dataMaxima) return [];
-  const mesAnterior = addDays(firstDayOfMonth(dataMaxima), -1);
-  return [
-    {
-      id: "mes-anterior",
-      label: "Último mês fechado",
-      intervalo: { inicio: firstDayOfMonth(mesAnterior), fim: lastDayOfMonth(mesAnterior) },
-    },
-    { id: "mes-atual", label: "Mês da última carga", intervalo: { inicio: firstDayOfMonth(dataMaxima), fim: dataMaxima } },
-    { id: "7-dias", label: "Últimos 7 dias", intervalo: { inicio: addDays(dataMaxima, -6), fim: dataMaxima } },
-    { id: "30-dias", label: "Últimos 30 dias", intervalo: { inicio: addDays(dataMaxima, -29), fim: dataMaxima } },
-    { id: "90-dias", label: "Últimos 90 dias", intervalo: { inicio: addDays(dataMaxima, -89), fim: dataMaxima } },
-  ];
-}
-
 const contarDias = (periodo: Periodo) => {
   const dias = daysBetween(periodo.inicio, periodo.fim) + 1;
   return `${dias} ${dias === 1 ? "dia" : "dias"}`;
@@ -48,17 +24,17 @@ export function FiltrosBar({
   filtros,
   onChange,
   filiais,
-  dataMinima,
-  dataMaxima,
+  calendario,
 }: {
   filtros: Filtros;
   onChange: (filtros: Filtros) => void;
   filiais: Filial[];
-  dataMinima: string | null;
-  dataMaxima: string | null;
+  /** Datas carregadas, dias sem carga e hoje: o calendário navega livremente e marca o que não tem dados (D57). */
+  calendario: DadosCalendario;
 }) {
   const comparacao = periodoComparacao(filtros.periodo, filtros.comparacao);
-  const atalhosDoPeriodo = atalhosPeriodo(dataMaxima);
+  const atalhosDoPeriodo: AtalhoIntervalo[] = atalhosDePeriodo(calendario.hoje, calendario.dataMaxima);
+  const motivo = (dia: string) => motivoDoDia(dia, calendario);
   const periodoEhAtalho = atalhosDoPeriodo.some(
     (atalho) => atalho.intervalo.inicio === filtros.periodo.inicio && atalho.intervalo.fim === filtros.periodo.fim,
   );
@@ -80,8 +56,8 @@ export function FiltrosBar({
           value={filtros.periodo}
           atalhos={atalhosDoPeriodo}
           somenteAtalhoNoBotao
-          dataMinima={dataMinima}
-          dataMaxima={dataMaxima}
+          hoje={calendario.hoje}
+          motivoDoDia={motivo}
           onApply={(periodo) => onChange({ ...filtros, periodo })}
         />
       </Field>
@@ -99,8 +75,8 @@ export function FiltrosBar({
           referencia={{ intervalo: filtros.periodo, legenda: "Período" }}
           legendaSelecao="Comparação"
           somenteAtalhoNoBotao
-          // A comparação pode ser anterior ao início da analise (ex.: PDV do ano anterior).
-          dataMaxima={dataMaxima}
+          hoje={calendario.hoje}
+          motivoDoDia={motivo}
           onApply={(periodo, atalho) =>
             onChange({
               ...filtros,

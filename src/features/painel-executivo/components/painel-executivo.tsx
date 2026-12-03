@@ -6,6 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useAcesso } from "@/components/acesso/contexto";
 import { useAvisos } from "@/components/avisos";
+import { AvisoDeHoje } from "@/components/hoje/indicador-hoje";
+import { ProvedorHoje } from "@/components/hoje/contexto";
+import { periodoDaUltimaCarga } from "@/lib/calendario";
+import { useCalendario } from "@/components/hoje/use-hoje";
 import { BarraEdicao } from "@/components/layout/barra-edicao";
 import { BlocoKpis } from "@/components/layout/bloco-kpis";
 import { GradePersonalizavel } from "@/components/layout/grade-personalizavel";
@@ -31,15 +35,20 @@ import { EvolucaoChart } from "@/components/charts/evolucao-chart";
 import { evolucaoComparativa } from "@/lib/serie";
 import { FiltrosBar } from "@/components/filtros/filtros-bar";
 import { kpisDoPainel } from "./kpi-grid";
-import { FONTES, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
+import { FONTES, HOJE, LAYOUT_PADRAO, LIMITES, ROTULOS } from "../layout";
 import { MetaAcumulado } from "./meta-acumulado";
 
-type FiltrosEstado = Omit<Filtros, "filiais"> & { filiais: number[] | null };
+type FiltrosEstado = Omit<Filtros, "filiais" | "periodo"> & {
+  // null = mês da última carga (resolvido quando as filiais chegam).
+  periodo: Filtros["periodo"] | null;
+  filiais: number[] | null;
+};
 
 export function PainelExecutivo() {
   const filiaisQuery = useQuery(painelQueries.filiais());
+  const calendario = useCalendario(filiaisQuery.data);
   const [estado, setEstado] = useState<FiltrosEstado>(() => ({
-    periodo: periodoPadrao(),
+    periodo: null,
     comparacao: { tipo: "periodo-anterior" },
     // null = todas as filiais com movimento (resolvido quando a lista chega).
     filiais: null,
@@ -49,6 +58,7 @@ export function PainelExecutivo() {
   const filtros: Filtros = useMemo(
     () => ({
       ...estado,
+      periodo: estado.periodo ?? periodoDaUltimaCarga(filiaisQuery.data?.dataMaxima ?? null) ?? periodoPadrao(),
       filiais: estado.filiais ?? filiaisQuery.data?.filiais.map((filial) => filial.codigo) ?? [],
     }),
     [estado, filiaisQuery.data],
@@ -140,6 +150,11 @@ export function PainelExecutivo() {
   const kpis = kpisDoPainel({ resumo, meta: meta.data, carregando: fontesCarregando });
 
   return (
+    <ProvedorHoje
+      periodo={filtros.periodo}
+      dataMaxima={filiaisQuery.data?.dataMaxima ?? null}
+      declaracoes={HOJE}
+    >
     <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-2.5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -148,16 +163,16 @@ export function PainelExecutivo() {
             {/* Subtítulo curto: título e filtros cabem na mesma linha. */}
             <Icon path={mdiDatabaseClockOutline} size={0.6} aria-hidden />
             {filiaisQuery.data?.dataMaxima ? `Dados até ${formatData(filiaisQuery.data.dataMaxima)}` : "Carregando…"}
+            <AvisoDeHoje />
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          {filiaisQuery.data ? (
+          {filiaisQuery.data && calendario ? (
             <FiltrosBar
               filtros={filtros}
               onChange={(novosFiltros) => setEstado(novosFiltros)}
               filiais={filiaisQuery.data.filiais}
-              dataMinima={filiaisQuery.data.dataMinima}
-              dataMaxima={filiaisQuery.data.dataMaxima}
+              calendario={calendario}
             />
           ) : (
             <div className="flex h-14 items-center gap-2 text-sm text-muted-foreground">
@@ -214,5 +229,6 @@ export function PainelExecutivo() {
         }}
       />
     </div>
+    </ProvedorHoje>
   );
 }

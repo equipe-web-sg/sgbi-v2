@@ -4,7 +4,13 @@ import Icon from "@mdi/react";
 import { mdiCheck, mdiChevronDown } from "@mdi/js";
 import { Select as Radix } from "radix-ui";
 
-export type SelectOption<T extends string> = { value: T; label: string; disabled?: boolean };
+export type SelectOption<T extends string> = {
+  value: T;
+  label: string;
+  disabled?: boolean;
+  /** Opção selecionável, mas em cinza (ex.: mês sem dados, D57). */
+  muted?: boolean;
+};
 
 /** Select próprio (Radix): teclado, foco e posicionamento acessíveis, visual do BI. */
 export function Select<T extends string>({
@@ -54,7 +60,7 @@ export function Select<T extends string>({
                 key={option.value}
                 value={option.value}
                 disabled={option.disabled}
-                className="relative flex h-8 cursor-pointer select-none items-center rounded-md pl-7 pr-3 text-sm outline-none data-disabled:pointer-events-none data-disabled:text-muted-foreground data-highlighted:bg-secondary data-[state=checked]:font-medium"
+                className={`relative flex h-8 cursor-pointer select-none items-center rounded-md pl-7 pr-3 text-sm outline-none data-disabled:pointer-events-none data-disabled:text-muted-foreground data-highlighted:bg-secondary data-[state=checked]:font-medium ${option.muted ? "text-muted-foreground" : ""}`}
               >
                 <Radix.ItemIndicator className="absolute left-2 inline-flex text-primary">
                   <Icon path={mdiCheck} size={0.65} />

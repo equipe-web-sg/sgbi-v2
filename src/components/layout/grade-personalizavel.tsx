@@ -24,6 +24,7 @@ import {
 } from "@/lib/layout";
 import { CardBloqueado } from "@/components/acesso/card-bloqueado";
 import { useAcesso } from "@/components/acesso/contexto";
+import { ContextoCardHoje } from "@/components/hoje/contexto";
 import type { Fonte } from "@/lib/acesso";
 import { AlcaBorda, pararArraste } from "./alca-borda";
 import { animarDesde, animarSaida, MOLA, MOLA_PREVIA } from "./movimento";
@@ -369,7 +370,12 @@ export function GradePersonalizavel({
   // O card desabilitado não monta o conteúdo, então as consultas internas dele não saem.
   const conteudo = (id: string) => {
     const bloqueio = acesso.bloqueio(id, fontes[id]);
-    return bloqueio ? <CardBloqueado titulo={rotulos[id] ?? id} bloqueio={bloqueio} /> : cards[id];
+    // `ContextoCardHoje`: o título do card sabe qual card é e mostra o ícone "inclui hoje" (D56).
+    return bloqueio ? (
+      <CardBloqueado titulo={rotulos[id] ?? id} bloqueio={bloqueio} />
+    ) : (
+      <ContextoCardHoje value={id}>{cards[id]}</ContextoCardHoje>
+    );
   };
   const ref = useRef<HTMLDivElement>(null);
   const larga = grade.larga;

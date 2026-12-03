@@ -56,6 +56,8 @@ export type StatusVx = {
   revisao?: string;
   nomeVersao?: string;
   dataVersao?: string;
+  /** Dia e hora do sistema do VX (`AAAA-MM-DD HH:MM:SS`): o "hoje" do VX, que nem sempre é o do relógio (homologação). */
+  dataSistema?: string;
   cnpjFilialBase?: string;
   codigoCliente?: string | number;
   nomeFantasia?: string;

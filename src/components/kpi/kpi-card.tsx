@@ -1,5 +1,6 @@
 "use client";
 
+import { IndicadorDoCard } from "@/components/hoje/indicador-hoje";
 import { InfoTooltip } from "@/components/ui/tooltip";
 import Icon from "@mdi/react";
 import { mdiArrowDownBold, mdiArrowUpBold, mdiMinus } from "@mdi/js";
@@ -124,6 +125,10 @@ export function KpiCard({
           <h3 className="min-w-0 truncate text-[13px] font-semibold" title={titulo}>
             {titulo}
           </h3>
+          {/* Ícone "inclui hoje" (D56): fica visível em qualquer altura. O balão não abre o detalhe. */}
+          <span onClick={(evento) => evento.stopPropagation()} className="contents">
+            <IndicadorDoCard />
+          </span>
           {/* O balão de ajuda não abre o detalhe. */}
           <span onClick={(evento) => evento.stopPropagation()} className="contents [[data-altura=minima]_&]:hidden">
             <InfoTooltip texto={ajuda} />

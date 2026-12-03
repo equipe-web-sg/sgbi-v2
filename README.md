@@ -220,6 +220,7 @@ Tipos: `feat`, `fix`, `docs`, `chore`, `refactor`.
 | [`docs/metas.md`](docs/metas.md) | Tela de Metas: fonte das metas, regras de cálculo, dados de homologação e implementação |
 | [`docs/vendas.md`](docs/vendas.md) | Tela de Vendas: fonte de cada dado, desempenho das consultas e implementação |
 | [`docs/api-externa-mapeamento.md`](docs/api-externa-mapeamento.md) | Rotas da API do VX usadas pelo BI antigo e impacto no v2 |
+| [`docs/dados-do-dia.md`](docs/dados-do-dia.md) | Estudo da REQ.01: rotas dos dados do dia e como somar hoje em cada card |
 
 ## Problemas conhecidos
 

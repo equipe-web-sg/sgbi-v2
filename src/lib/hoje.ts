@@ -1,0 +1,189 @@
+import { INTERVALO_HOJE_MINUTOS } from "./config";
+import { parseIso, toIso } from "./date";
+import type { Periodo } from "./filtros";
+import { formatData } from "./format";
+
+// Regras dos dados de hoje (API do VX somada ao banco, D56 e docs/dados-do-dia.md): quando o dia entra,
+// qual ícone cada card mostra e o texto do balão. Funções puras, sem React.
+
+/** O que um card faz com os dados de hoje (declarado em `HOJE` no `layout.ts` de cada tela). */
+export type DeclaracaoHoje = "inclui" | "parcial" | "nao";
+
+export type EntradaHoje = {
+  tipo: DeclaracaoHoje;
+  /**
+   * `parcial`: o que não inclui. `nao`: por que fica de fora. Aparece no balão do ícone; sem a data
+   * (o balão acrescenta "Os valores vão até dd/mm/aaaa").
+   */
+  nota?: string;
+};
+
+/** Situação da leitura dos dados de hoje no VX. */
+export type LeituraHoje =
+  | { situacao: "inativa" }
+  | { situacao: "carregando" }
+  | { situacao: "falhou"; tentativaEm: string }
+  | { situacao: "ok"; lidoEm: string };
+
+export type EstadoHoje =
+  /** Soma hoje (leitura feita). */
+  | "inclui"
+  /** Soma hoje, mas a leitura ainda não chegou. */
+  | "carregando"
+  /** Deveria somar hoje, mas a leitura falhou. */
+  | "indisponivel"
+  /** Card que fica só com o banco (até a última carga). */
+  | "nao-inclui"
+  /** Deveria somar hoje, mas a leitura do VX ainda não está ativa nesta versão. */
+  | "nao-ativo";
+
+export type ContextoHoje = {
+  /** Dia de hoje: o do sistema do VX, ou o do navegador quando o VX não respondeu. */
+  hoje: string;
+  /** Período que a tela está mostrando (o mês, em Metas e no Fluxo de Caixa). */
+  periodo: Periodo;
+  /** Último dia com venda no banco (a carga da noite). */
+  dataMaxima: string | null;
+  leitura: LeituraHoje;
+};
+
+/** Dia local (`AAAA-MM-DD`) de um instante, pelo relógio de quem o informa. */
+export function hojeLocal(agora: Date): string {
+  return `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+}
+
+/** `HH:MM` de um instante, pelo relógio local. */
+export function horaLocal(agora: Date): string {
+  return `${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}`;
+}
+
+/**
+ * Dia do `dataSistema` do `GET /status` do VX. Em homologação vem como `2026-11-25 14:06:07`; aceita
+ * também `DD/MM/AAAA` e `AAAAMMDD`. Texto vazio, inválido ou data que não existe: `null`.
+ */
+export function lerDataSistema(texto: string | null | undefined): string | null {
+  const valor = (texto ?? "").trim();
+  const candidatos = [
+    /^(\d{4})-(\d{2})-(\d{2})/.exec(valor)?.slice(1),
+    /^(\d{2})\/(\d{2})\/(\d{4})/.exec(valor)?.slice(1).reverse(),
+    /^(\d{4})(\d{2})(\d{2})$/.exec(valor)?.slice(1),
+  ];
+  const partes = candidatos.find(Boolean);
+  if (!partes) return null;
+  const [ano, mes, dia] = partes;
+  const iso = `${ano}-${mes}-${dia}`;
+  // `parseIso` aceita 31/02 e rola para março: só vale a data que volta igual.
+  return toIso(parseIso(iso)) === iso ? iso : null;
+}
+
+export const periodoContemHoje = (periodo: Periodo, hoje: string) => periodo.inicio <= hoje && hoje <= periodo.fim;
+
+/**
+ * Hoje só precisa da API quando o período o contém e o banco ainda não tem o dia: se a carga da noite
+ * já chegou (`dataMaxima >= hoje`), o banco vale e não há nada a somar (sem contar o dia duas vezes).
+ */
+export function hojePrecisaDaApi({ hoje, periodo, dataMaxima }: Pick<ContextoHoje, "hoje" | "periodo" | "dataMaxima">) {
+  return periodoContemHoje(periodo, hoje) && (dataMaxima == null || hoje > dataMaxima);
+}
+
+/** Ícone do card (ou `null` quando o período não tem hoje ou o banco já tem o dia). */
+export function estadoDoIndicador(declaracao: DeclaracaoHoje, contexto: ContextoHoje): EstadoHoje | null {
+  if (!hojePrecisaDaApi(contexto)) return null;
+  if (declaracao === "nao") return "nao-inclui";
+  switch (contexto.leitura.situacao) {
+    case "ok":
+      return "inclui";
+    case "carregando":
+      return "carregando";
+    case "falhou":
+      return "indisponivel";
+    case "inativa":
+      return "nao-ativo";
+  }
+}
+
+/** A tela tem algum card que soma hoje? Numa tela em que nenhum soma (Fluxo de Caixa), só o cabeçalho avisa. */
+export const telaSomaHoje = (declaracoes: Record<string, EntradaHoje>) =>
+  Object.values(declaracoes).some((entrada) => entrada.tipo !== "nao");
+
+export type Balao = { titulo: string; linhas: string[] };
+
+const ateQuando = (dataMaxima: string | null) =>
+  dataMaxima ? `Os valores vão até ${formatData(dataMaxima)}.` : "Os valores vão até a última carga do banco.";
+
+/**
+ * Texto do balão do ícone: a primeira linha em destaque (`titulo`) e as outras com os detalhes. `nota` é a
+ * da entrada do card (o que não inclui, ou por que fica de fora); `escopo` "tela" é o balão do cabeçalho.
+ */
+export function balaoDeHoje(
+  estado: EstadoHoje,
+  contexto: ContextoHoje,
+  { nota, escopo = "card" }: { nota?: string; escopo?: "card" | "tela" } = {},
+): Balao {
+  const { hoje, dataMaxima, leitura } = contexto;
+  const dia = formatData(hoje);
+  const sujeito = escopo === "tela" ? "Esta tela" : "Este card";
+  const comNota = (linhas: string[]) => (nota ? [...linhas.slice(0, 1), nota, ...linhas.slice(1)] : linhas);
+  switch (estado) {
+    case "inclui": {
+      const lidoEm = leitura.situacao === "ok" ? leitura.lidoEm : "";
+      return {
+        titulo: `Inclui os dados de hoje (${dia})`,
+        linhas: comNota([
+          `Lidos do VX às ${lidoEm} e somados aos dados do banco${dataMaxima ? ` até ${formatData(dataMaxima)}` : ""} (carga da noite).`,
+          "Hoje ainda está em andamento: os valores do dia crescem até o fechamento e a comparação com o período anterior tende a ficar menor.",
+          `Atualiza a cada ${INTERVALO_HOJE_MINUTOS} minutos.`,
+        ]),
+      };
+    }
+    case "carregando":
+      return {
+        titulo: "Buscando os dados de hoje…",
+        linhas: [`${sujeito} já mostra o banco; os dados de hoje entram assim que o VX responder. ${ateQuando(dataMaxima)}`],
+      };
+    case "indisponivel": {
+      const tentativaEm = leitura.situacao === "falhou" ? leitura.tentativaEm : "";
+      return {
+        titulo: "Sem os dados de hoje",
+        linhas: [
+          `Não foi possível ler as vendas de hoje no VX (${tentativaEm}). ${ateQuando(dataMaxima)}`,
+          `Nova tentativa em ${INTERVALO_HOJE_MINUTOS} minutos.`,
+        ],
+      };
+    }
+    case "nao-inclui":
+      return {
+        titulo: "Não inclui os dados de hoje",
+        linhas: [nota ?? `${sujeito} usa só os dados do banco.`, ateQuando(dataMaxima)],
+      };
+    case "nao-ativo":
+      return {
+        titulo: "Ainda não inclui os dados de hoje",
+        linhas: comNota(["A leitura dos dados do dia no VX ainda não está ativa nesta versão.", ateQuando(dataMaxima)]),
+      };
+  }
+}
+
+/** Estado e balão do cabeçalho da tela ("Dados até dd/mm · hoje..."), ou `null` quando não há o que avisar. */
+export function avisoDaTela(
+  declaracoes: Record<string, EntradaHoje>,
+  contexto: ContextoHoje,
+  notaDaTela?: string,
+): { estado: EstadoHoje; balao: Balao; resumo: string } | null {
+  const estado = estadoDoIndicador(telaSomaHoje(declaracoes) ? "inclui" : "nao", contexto);
+  if (!estado) return null;
+  const resumo: Record<EstadoHoje, string> = {
+    inclui: contexto.leitura.situacao === "ok" ? `hoje até ${contexto.leitura.lidoEm}` : "hoje",
+    carregando: "buscando hoje…",
+    indisponivel: "sem os dados de hoje",
+    "nao-inclui": "hoje não incluído",
+    "nao-ativo": "hoje ainda não incluído",
+  };
+  const nota =
+    estado === "inclui"
+      ? "O ícone de cada card mostra se ele inclui hoje; os cinza continuam só com o banco."
+      : estado === "nao-inclui"
+        ? notaDaTela
+        : undefined;
+  return { estado, balao: balaoDeHoje(estado, contexto, { nota, escopo: "tela" }), resumo: resumo[estado] };
+}

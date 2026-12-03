@@ -54,6 +54,10 @@
   --positive-highlight: #e3fdee;
   --negative-highlight: #ffe0e0;
 
+  /* "Hoje" (D56, D57): verde-azulado, fora do azul da marca, do laranja da comparação e das cores de melhora/piora. */
+  --hoje: hsl(172 80% 28%);
+  --hoje-bg: hsl(170 70% 94%);
+
   /* Pares pastel dos ícones de KPI: fundo + ícone */
   --summary-green-bg: hsl(146 84% 94%);
   --summary-green-icon: hsl(145 55% 40%);
@@ -118,6 +122,9 @@
   --positive-highlight: hsl(145 40% 16%);
   --negative-highlight: hsl(0 40% 18%);
 
+  --hoje: hsl(170 55% 58%);
+  --hoje-bg: hsl(170 35% 17%);
+
   --summary-green-bg: hsl(145 35% 18%);
   --summary-green-icon: hsl(145 55% 60%);
   --summary-blue-bg: hsl(219 40% 22%);
@@ -180,6 +187,8 @@
   --color-info: var(--info);
   --color-positive-highlight: var(--positive-highlight);
   --color-negative-highlight: var(--negative-highlight);
+  --color-hoje: var(--hoje);
+  --color-hoje-bg: var(--hoje-bg);
 
   --color-summary-green-bg: var(--summary-green-bg);
   --color-summary-green-icon: var(--summary-green-icon);
