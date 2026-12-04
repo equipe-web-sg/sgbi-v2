@@ -79,6 +79,8 @@ Os detalhes técnicos e de dados de cada ponto estão em [`painel-executivo-poc.
 | D53 | **Telas e cards sem dados ficam inacessíveis** (pedido do suporte, 25/11/2026): a DFC sai do menu e `/financeiro/dfc` responde 404; no Fluxo de Caixa saem o card Saldo de Caixa por Conta e os KPIs Saldo em Caixa Hoje e Dias de Cobertura (dependem do saldo bancário, P42); no Painel sai o KPI Descontos (cálculo em definição). O código segue no repositório, só fora do layout padrão e do menu (nem aparecem na lista de ocultos). Quem sobra ocupa o lugar: Evolução das Entradas e Saídas passa a 8 colunas, o bloco de KPIs do Fluxo de Caixa tem 4 colunas e Venda vs Meta ocupa 2 colunas no Painel. A `versao` dos dois layouts sobe (o layout salvo no navegador volta ao padrão uma vez). Para reativar: restaurar o item no `NAV`, a página `dfc/page.tsx` e as entradas no `layout.ts`. | 25/11/2026 |
 | D54 | **"Ver todos" em todo card com tabela, com os filtros da tabela na janela** (pedido do PO, 27/11/2026): `VerTodos` (`src/components/ui/ver-todos.tsx`) abre a tabela numa janela maior; os controles da própria tabela (nível, busca, agrupamento, exportar) são repetidos na janela e compartilham o estado do card, sem os filtros gerais da tela (período, filial). Entra em Compra sobre Venda (Painel), Acompanhamento das Metas, Metas por Período e Situação da Margem (Metas), Desempenho de Vendas e Fluxo de Caixa Previsto. Nas mini tabelas (Metas e listas de produtos), o card deixa de cortar em 3 ou 5 linhas: mostra todas e rola, então aumentar o card revela mais linhas (`linhasNoCard` saiu das configurações). | 27/11/2026 |
 | D55 | **Balão na coluna Situação e no minigráfico** (pedido do PO, 27/11/2026): o selo de situação (Compra sobre Venda no Painel; ritmo da meta e margem em Metas) mostra um balão com o critério da situação e os números da linha; as frases ficam em `textos.ts` de cada tela (`painel-executivo/textos.ts`, `metas/textos.ts`) e os limites, em `config.ts`, para ajustar quando o alinhamento mudar. O balão do minigráfico do KPI passa a ser desenhado no `body`, junto ao ponteiro, porque o card cortava o que passava da borda e o balão sumia. | 27/11/2026 |
+| D56 | **Tela de DRE** (`/dre`, OS SGPS-1659335, 04/12/2026): tela própria no menu, lendo a `view_dre` (mesma fonte do relatório do BI antigo; as somas por linha batem: jul/2026, todas as filiais, Lucro Líquido R$ 287.310,14). Não é cópia do relatório antigo: KPIs, tabela da DRE em árvore (resumo, grupos ou detalhado) com período, comparação e variação, cascata da Receita ao Lucro, evolução de 12 meses (valores ou margens) e despesas por item (maiores e que mais subiram). Valores de deduções, CMV e despesas ficam **positivos**, com (−) na frente, como no antigo. **Percentuais sempre sobre a Receita Bruta** (a base do `percentualSobreReceita` da `view_dre`); o antigo mostrava a média dos "% sobre grupo", que não é confiável. Comparação: período anterior ou mesmo período do ano anterior; o período vai de 1 a 12 meses. Abre no último mês com receita | 04/12/2026 |
+| D57 | **Exportação em PDF, Excel e CSV** (pedido da OS SGPS-1659335, libs aprovadas pelo usuário em 04/12/2026): `src/lib/exportar.ts` + `ExportarMenu` (`src/components/exportar-menu.tsx`), com `exceljs`, `jspdf` e `jspdf-autotable` (as mesmas do BI antigo) carregadas só no clique. A exportação leva exatamente o que está aberto na tela. As outras telas continuam só com CSV (migrar para o `ExportarMenu` quando pedirem) | 04/12/2026 |
 
 ---
 
@@ -364,11 +366,11 @@ A tela está sem dados (D41). Para uma DFC de verdade (método direto), a carga 
 
 > Resposta: _em aberto_
 
-**P52. Futura tela de DRE (`view_dre`)** — Coordenação
+**P52. Tela de DRE (`view_dre`)** — Coordenação
 A `view_dre` tem 25 meses (set/2024 a set/2026), é hierárquica (grupo → subgrupo → item) e fecha com os totais; é a mesma fonte do relatório de DRE do BI antigo. Serve bem para uma tela de **DRE**, não de DFC.
 - Fazer a tela de DRE (aba do módulo Financeiro)? O plano de DRE (códigos `id_geral`) é igual em todos os clientes?
 
-> Resposta: _em aberto_
+> Resposta: _feita como tela própria `/dre` (D56); falta confirmar se o plano de DRE (`id_geral`) é igual em todos os clientes (P65)_
 
 **P53. Classificação de itens da DRE** — Negócio
 Ao analisar a DRE para a DFC: "Despesas financeiras" mistura taxa de cartões (R$ 44.673 em jul/2026, custo operacional), parcelas de financiamentos (R$ 60.496), juros e IOF. Para a DRE e uma futura DFC, separar esses itens.
@@ -520,5 +522,22 @@ A POC só lê o MySQL do BI antigo.
 
 **P22. Repositório definitivo** — Coordenação
 - Se aprovado, qual organização e nome do repositório? Precisa de CI (lint, build) e de proteção da branch principal?
+
+> Resposta: _em aberto_
+
+**P65. Plano da DRE igual em todos os clientes?** — VX / Coordenação
+A tela de DRE (D56) fixa o nome das 9 linhas principais (`LINHAS_PRINCIPAIS` em `src/features/dre/config.ts`, `id_geral` de 2 dígitos) e lê os grupos e itens como o VX grava (sem acento).
+- O plano de linhas principais (01 Receita Bruta ... 09 Lucro Líquido) é o mesmo em Cloud e Fivewin? A DRE existe nessas plataformas (`FONTES_AUSENTES`, P61)?
+
+> Resposta: _em aberto_
+
+**P66. Base dos percentuais da DRE** — Negócio
+Hoje todos os percentuais (margens, % da receita) usam a **Receita Bruta**, como a `view_dre`. Pela prática contábil, margens costumam usar a Receita Líquida (diferença de ~0,4% em jul/2026).
+- Manter a Receita Bruta ou trocar a margem para Receita Líquida?
+
+> Resposta: _em aberto_
+
+**P67. Despesas financeiras misturadas** — Negócio
+Ver P53: taxa de cartões, financiamentos, juros e IOF estão no mesmo grupo de despesas financeiras na DRE do VX, e a tela mostra como vêm. Separar exige mudança no VX.
 
 > Resposta: _em aberto_

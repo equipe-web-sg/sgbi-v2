@@ -74,6 +74,7 @@ Reescrita do **SGBI** (Business Intelligence do VX) em Next.js 16. Telas prontas
 - **Painel Executivo** (`/`): indicadores de venda, margem, despesas, metas, compras e cancelamentos em uma única tela, sem rolagem. O layout é personalizável (lápis no cabeçalho: arrastar, redimensionar e ocultar cards, salvo no navegador).
 - **Metas** (`/metas`): cumprimento das metas de venda e de margem por dia, semana, quinzena, mês e ano, com projeção de fechamento e acompanhamento por departamento, grupo e subgrupo.
 - **Financeiro · Fluxo de Caixa** (`/financeiro`): entradas (cartões e contas a receber) e saídas (contas a pagar) realizadas e previstas, compromissos a vencer e prazos médios.
+- **DRE** (`/dre`): demonstração do resultado pela `view_dre`, com período, comparação, cascata, evolução e despesas por item; exporta em PDF, Excel e CSV (`docs/dre.md`).
 - **Financeiro · DFC** (`/financeiro/dfc`, **oculta**: fora do menu e com 404, D53): estrutura da DFC pelo método direto, sem valores, indicando em cada bloco o dado de caixa que falta (pendência P51).
 - **Vendas** (`/vendas`): desempenho comercial por departamento, grupo e subgrupo, cupons e ticket médio, Curva ABC e listas de produtos.
 
@@ -147,6 +148,7 @@ src/
 │   ├── page.tsx                 # Painel Executivo
 │   ├── financeiro/page.tsx      # Financeiro · Fluxo de Caixa
 │   ├── financeiro/dfc/page.tsx  # Financeiro · DFC
+│   ├── dre/page.tsx             # DRE
 │   ├── metas/page.tsx           # Metas
 │   └── vendas/page.tsx          # Vendas
 ├── components/
@@ -217,6 +219,7 @@ Tipos: `feat`, `fix`, `docs`, `chore`, `refactor`.
 | [`docs/decisoes-e-pendencias.md`](docs/decisoes-e-pendencias.md) | Decisões tomadas e pontos de alinhamento em aberto |
 | [`docs/painel-executivo-poc.md`](docs/painel-executivo-poc.md) | Análise do BI antigo, tabelas, fonte de cada dado, riscos e implementação da POC |
 | [`docs/financeiro.md`](docs/financeiro.md) | Fluxo de Caixa: fontes, blocos sem fonte, regras e implementação |
+| [`docs/dre.md`](docs/dre.md) | DRE: fonte, regras, validação com o BI antigo e implementação |
 | [`docs/metas.md`](docs/metas.md) | Tela de Metas: fonte das metas, regras de cálculo, dados de homologação e implementação |
 | [`docs/vendas.md`](docs/vendas.md) | Tela de Vendas: fonte de cada dado, desempenho das consultas e implementação |
 | [`docs/api-externa-mapeamento.md`](docs/api-externa-mapeamento.md) | Rotas da API do VX usadas pelo BI antigo e impacto no v2 |
