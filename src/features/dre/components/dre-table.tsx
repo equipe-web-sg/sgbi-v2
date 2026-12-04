@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@mdi/react";
-import { mdiChevronRight, mdiFileTableOutline } from "@mdi/js";
+import { mdiChevronRight, mdiFileTableOutline, mdiUnfoldLessHorizontal, mdiUnfoldMoreHorizontal } from "@mdi/js";
 import { useState } from "react";
 import { ExportarMenu } from "@/components/exportar-menu";
 import { Delta } from "@/components/kpi/kpi-card";
@@ -25,6 +25,9 @@ const DETALHES: { value: Detalhe; label: string }[] = [
 ];
 /** Quantos níveis ficam abertos em cada detalhe. */
 const NIVEIS_ABERTOS: Record<Detalhe, number> = { resumo: 0, grupos: 1, itens: 99 };
+
+const BOTAO =
+  "flex h-9 items-center gap-1.5 rounded-lg border bg-card px-3 text-sm font-medium shadow-xs transition-colors hover:border-primary/60 hover:text-primary focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50";
 
 const SEM_VALOR = <span className="text-muted-foreground">—</span>;
 
@@ -161,6 +164,14 @@ export function DreTable({
   const controles = (
     <>
       <Segmented label="Detalhe da DRE" value={detalhe} options={DETALHES} onChange={escolherDetalhe} />
+      <button type="button" onClick={() => escolherDetalhe("itens")} disabled={vazio} className={BOTAO}>
+        <Icon path={mdiUnfoldMoreHorizontal} size={0.75} aria-hidden />
+        Expandir todos
+      </button>
+      <button type="button" onClick={() => escolherDetalhe("resumo")} disabled={vazio} className={BOTAO}>
+        <Icon path={mdiUnfoldLessHorizontal} size={0.75} aria-hidden />
+        Recolher todos
+      </button>
       <ExportarMenu aoExportar={exportar} desabilitado={vazio || carregando} />
     </>
   );
