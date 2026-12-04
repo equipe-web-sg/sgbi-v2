@@ -85,20 +85,22 @@ function colunasDaDre({
         );
       },
     },
-    { id: "valor", titulo: rotuloAtual, subtitulo: "Valor", divisor: true, cell: (no) => <span className={destaque(no)}>{valor(no.valor)}</span> },
+    { id: "valor", titulo: rotuloAtual, subtitulo: "Valor", divisor: true, className: "min-w-32", cell: (no) => <span className={destaque(no)}>{valor(no.valor)}</span> },
     {
       id: "percentual",
       titulo: rotuloAtual,
       subtitulo: "% da receita",
       dica: "Percentual sobre a Receita Bruta do período",
+      className: "min-w-28",
       cell: (no) => formatPercentual(sobreReceita(no.valor, receita.atual)),
     },
-    { id: "valor-comparacao", titulo: rotuloComparacao, subtitulo: "Valor", divisor: true, cell: (no) => valor(no.comparacao) },
+    { id: "valor-comparacao", titulo: rotuloComparacao, subtitulo: "Valor", divisor: true, className: "min-w-32", cell: (no) => valor(no.comparacao) },
     {
       id: "percentual-comparacao",
       titulo: rotuloComparacao,
       subtitulo: "% da receita",
       dica: "Percentual sobre a Receita Bruta do período de comparação",
+      className: "min-w-28",
       cell: (no) => (no.comparacao == null ? SEM_VALOR : formatPercentual(sobreReceita(no.comparacao, receita.comparacao))),
     },
     {
@@ -106,6 +108,7 @@ function colunasDaDre({
       titulo: "Variação",
       subtitulo: "R$",
       divisor: true,
+      className: "min-w-32",
       cell: (no) => {
         const delta = diferenca(no);
         if (delta == null) return SEM_VALOR;
@@ -117,6 +120,7 @@ function colunasDaDre({
       id: "variacao-percentual",
       titulo: "Variação",
       subtitulo: "%",
+      className: "min-w-24",
       cell: (no) => <Delta value={comparar.valor(no.valor, no.comparacao)} unidade="%" maiorMelhor={maiorEhMelhor(no.natureza)} />,
     },
   ];
