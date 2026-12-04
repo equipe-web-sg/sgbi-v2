@@ -154,7 +154,7 @@ export function DataTable<T>({
     // Divisória do nível 1 na cor do card: o `border` do tema some contra o fundo do cabeçalho.
     // O título que cobre várias colunas ganha uma linha por baixo, para se ler como título do grupo e não de uma coluna só.
     const cobreVarias = (atributos.colSpan ?? 1) > 1;
-    const base = `${medidas.th} font-medium ${coluna.divisor ? "border-l" : ""} ${nivel1 && doisNiveis ? (cobreVarias ? "border-b" : "shadow-[inset_0_-2px_0_var(--card)]") : ""}`;
+    const base = `${medidas.th} bg-secondary font-medium ${coluna.divisor ? "border-l" : ""} ${nivel1 && doisNiveis ? (cobreVarias ? "border-b" : "shadow-[inset_0_-2px_0_var(--card)]") : ""}`;
     return (
       <th
         key={chaveTh}
