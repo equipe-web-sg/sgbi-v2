@@ -28,16 +28,17 @@ type Ponto = {
   margemLiquida: number | null;
 };
 
+/** Mesma leitura dos outros cards: azul = receita, âmbar = lucro bruto, verde = lucro líquido, vermelho = despesas. */
 const SERIES: Record<Medida, { chave: keyof Ponto; nome: string; cor: string }[]> = {
   valores: [
     { chave: "receitaLiquida", nome: "Receita Líquida", cor: "var(--chart-1)" },
-    { chave: "lucroBruto", nome: "Lucro Bruto", cor: "var(--chart-2)" },
-    { chave: "lucroLiquido", nome: "Lucro Líquido", cor: "var(--chart-3)" },
+    { chave: "lucroBruto", nome: "Lucro Bruto", cor: "var(--chart-5)" },
+    { chave: "lucroLiquido", nome: "Lucro Líquido", cor: "var(--success)" },
   ],
   margens: [
-    { chave: "margemBruta", nome: "Margem bruta", cor: "var(--chart-2)" },
-    { chave: "despesas", nome: "Despesas", cor: "var(--chart-4)" },
-    { chave: "margemLiquida", nome: "Margem líquida", cor: "var(--chart-3)" },
+    { chave: "margemBruta", nome: "Margem bruta", cor: "var(--chart-5)" },
+    { chave: "despesas", nome: "Despesas", cor: "var(--error)" },
+    { chave: "margemLiquida", nome: "Margem líquida", cor: "var(--success)" },
   ],
 };
 
