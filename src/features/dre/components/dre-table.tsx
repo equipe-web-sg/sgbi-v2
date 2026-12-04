@@ -157,6 +157,9 @@ export function DreTable({
   };
 
   const linhas = achatar(arvore, abertas);
+  // Com tudo aberto o botão vira "Recolher todos"; com só algumas linhas abertas, o primeiro clique abre o resto.
+  const expansiveis = abrirAte(arvore, 99);
+  const tudoAberto = expansiveis.size > 0 && [...expansiveis].every((chave) => abertas.has(chave));
   const vazio = !arvore.length;
   const exportar = (formato: FormatoExportacao) => exportarTabela(formato, tabelaDaDre(linhas, contexto));
 
@@ -164,13 +167,9 @@ export function DreTable({
   const controles = (
     <>
       <Segmented label="Detalhe da DRE" value={detalhe} options={DETALHES} onChange={escolherDetalhe} />
-      <button type="button" onClick={() => escolherDetalhe("itens")} disabled={vazio} className={BOTAO}>
-        <Icon path={mdiUnfoldMoreHorizontal} size={0.75} aria-hidden />
-        Expandir todos
-      </button>
-      <button type="button" onClick={() => escolherDetalhe("resumo")} disabled={vazio} className={BOTAO}>
-        <Icon path={mdiUnfoldLessHorizontal} size={0.75} aria-hidden />
-        Recolher todos
+      <button type="button" onClick={() => escolherDetalhe(tudoAberto ? "resumo" : "itens")} disabled={vazio} className={BOTAO}>
+        <Icon path={tudoAberto ? mdiUnfoldLessHorizontal : mdiUnfoldMoreHorizontal} size={0.75} aria-hidden />
+        {tudoAberto ? "Recolher todos" : "Expandir todos"}
       </button>
       <ExportarMenu aoExportar={exportar} desabilitado={vazio || carregando} />
     </>
