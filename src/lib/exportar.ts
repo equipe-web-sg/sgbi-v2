@@ -16,7 +16,12 @@ export type LinhaExportavel = {
   nivel?: number;
   /** Linha de total ou de resultado: em negrito. */
   destaque?: boolean;
+  /** "(+)" em verde ou "(-)" em vermelho antes da descrição, como na tela (no CSV, só o sinal). */
+  marcador?: "+" | "-";
 };
+
+/** Cores dos marcadores, as mesmas dos tokens `success` e `error` do tema claro (o arquivo é impresso em fundo branco). */
+const COR_MARCADOR = { "+": { argb: "FF2E7D32", rgb: [46, 125, 50] as [number, number, number] }, "-": { argb: "FFD32F2F", rgb: [211, 47, 47] as [number, number, number] } } as const;
 
 export type TabelaExportavel = {
   /** Nome do arquivo, sem extensão. */
@@ -43,7 +48,9 @@ function exportarCsv(tabela: TabelaExportavel) {
     `${tabela.nome}.csv`,
     tabela.colunas.map((coluna) => coluna.titulo),
     tabela.linhas.map((linha) =>
-      linha.celulas.map((valor, indice) => (indice === 0 && typeof valor === "string" ? `${recuo(linha)}${valor}` : valor)),
+      linha.celulas.map((valor, indice) =>
+        indice === 0 && typeof valor === "string" ? `${recuo(linha)}${linha.marcador ? `(${linha.marcador}) ` : ""}${valor}` : valor,
+      ),
     ),
   );
 }
@@ -78,6 +85,16 @@ async function exportarXlsx(tabela: TabelaExportavel) {
   };
   for (const linha of tabela.linhas) {
     const adicionada = planilha.addRow(linha.celulas);
+    // Marcador colorido antes da descrição (texto formatado na célula).
+    if (linha.marcador && typeof linha.celulas[0] === "string") {
+      const negrito = !!linha.destaque;
+      adicionada.getCell(1).value = {
+        richText: [
+          { text: `(${linha.marcador}) `, font: { ...fonte, bold: negrito, color: { argb: COR_MARCADOR[linha.marcador].argb } } },
+          { text: linha.celulas[0], font: { ...fonte, bold: negrito } },
+        ],
+      };
+    }
     adicionada.font = { ...fonte, bold: !!linha.destaque };
     adicionada.eachCell({ includeEmpty: true }, (celula, numero) => {
       const coluna = tabela.colunas[numero - 1];
@@ -120,7 +137,21 @@ async function exportarPdf(tabela: TabelaExportavel) {
       }
       const linha = tabela.linhas[dados.row.index];
       if (linha.destaque) dados.cell.styles.fontStyle = "bold";
-      if (dados.column.index === 0) dados.cell.styles.cellPadding = { top: 3, bottom: 3, right: 3, left: 3 + (linha.nivel ?? 0) * 10 };
+      if (dados.column.index === 0) {
+        // Com marcador, abre espaço à esquerda para desenhá-lo colorido (`didDrawCell`).
+        const largura = linha.marcador ? documento.setFontSize(8).getTextWidth("(+) ") : 0;
+        dados.cell.styles.cellPadding = { top: 3, bottom: 3, right: 3, left: 3 + (linha.nivel ?? 0) * 10 + largura };
+      }
+    },
+    didDrawCell: (dados) => {
+      if (dados.section !== "body" || dados.column.index !== 0) return;
+      const linha = tabela.linhas[dados.row.index];
+      if (!linha.marcador) return;
+      const largura = documento.setFontSize(8).getTextWidth("(+) ");
+      documento.setFont("helvetica", linha.destaque ? "bold" : "normal").setTextColor(...COR_MARCADOR[linha.marcador].rgb);
+      // Mesma linha de base do texto da célula; Helvetica não tem o sinal de menos "−", então "(-)".
+      documento.text(`(${linha.marcador})`, dados.cell.x + dados.cell.padding("left") - largura, dados.cell.y + dados.cell.height / 2, { baseline: "middle" });
+      documento.setTextColor(0);
     },
     // Rodapé com a página, em todas as páginas.
     didDrawPage: () => {

@@ -56,6 +56,8 @@ export function tabelaDaDre(linhas: readonly NoDre[], contexto: ContextoExportac
       ],
       nivel: no.nivel,
       destaque: no.nivel === 0 && no.natureza === "resultado",
+      // Como na tela: só as linhas de baixo levam (+) ou (-); as de soma ("=") não.
+      marcador: no.nivel > 0 && (no.marcador === "+" || no.marcador === "-") ? no.marcador : undefined,
     })),
   };
 }

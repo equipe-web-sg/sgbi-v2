@@ -48,6 +48,20 @@ describe("tabelaDaDre", () => {
     ]);
   });
 
+  it("leva o (+) e o (-) das linhas de baixo, e não das linhas principais", () => {
+    const linhasComMarcador = [
+      ...LINHAS,
+      linha("2026-07", "01001", "(+) Vendas Pdvs", 900),
+      linha("2026-07", "02", "(=) Deducoes da Receita", 5),
+      linha("2026-07", "02004", "(-) Devolucao de Vendas", 5),
+    ];
+    const visiveis = achatar(montarArvore(linhasComMarcador, ["2026-07"], null), abrirAte(montarArvore(linhasComMarcador, ["2026-07"], null), 1));
+    const marcadores = tabelaDaDre(visiveis, contexto).linhas.map((item) => [item.celulas[0], item.marcador]);
+    expect(marcadores).toContainEqual(["Vendas Pdvs", "+"]);
+    expect(marcadores).toContainEqual(["Devolucao de Vendas", "-"]);
+    expect(marcadores).toContainEqual(["Receita Bruta", undefined]);
+  });
+
   it("calcula o percentual da receita e a variação", () => {
     const despesas = tabelaDaDre(achatar(arvore, new Set()), contexto).linhas[1].celulas;
     expect(despesas[1]).toBe(150);
