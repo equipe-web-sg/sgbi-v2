@@ -23,6 +23,7 @@ import { NaoIntegrado } from "@/components/nao-integrado";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type Coluna } from "@/components/ui/data-table";
 import { Field } from "@/components/ui/field";
+import { MonthPicker } from "@/components/ui/month-picker";
 import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { filiaisQuery } from "@/lib/api";
@@ -320,12 +321,13 @@ export function Dfc() {
       {dados && mes ? (
         <div className="flex flex-wrap items-end gap-3">
           <Field label="Período">
-            <Select
+            <MonthPicker
               aria-label="Mês"
               className="w-36"
               value={mes}
-              options={[...meses].reverse().map((mesOpcao) => ({ value: mesOpcao, label: formatMesAno(mesOpcao) }))}
-              onValueChange={setMes}
+              minimo={meses[0]}
+              maximo={meses.at(-1)}
+              onChange={setMes}
             />
           </Field>
           <Field label="Comparar com">

@@ -3,9 +3,9 @@
 import { FiliaisSelect } from "@/components/filtros/filiais-select";
 import { Field } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
+import { MonthPicker } from "@/components/ui/month-picker";
 import { Select } from "@/components/ui/select";
 import { mesesDoPeriodo } from "@/lib/date";
-import { formatMesAno } from "@/lib/format";
 import type { Filial } from "@/lib/filtros";
 import type { FiltrosMetas, Origem } from "../types";
 
@@ -45,15 +45,13 @@ export function FiltrosMetasBar({
   return (
     <div className="flex flex-wrap items-end gap-3">
       <Field label="Mês de referência">
-        <Select
+        <MonthPicker
           aria-label="Mês de referência"
           className="w-48"
           value={filtros.mes}
-          options={meses.map((mes) => ({
-            value: mes,
-            label: `${formatMesAno(mes)}${comMeta.has(mes) ? "" : " · sem meta"}`,
-          }))}
-          onValueChange={(mes) => onChange({ ...filtros, mes })}
+          disponiveis={new Set(meses)}
+          aviso={(mes) => (comMeta.has(mes) ? null : "sem meta")}
+          onChange={(mes) => onChange({ ...filtros, mes })}
         />
       </Field>
 

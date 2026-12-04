@@ -11,6 +11,7 @@ import { BlocoKpis } from "@/components/layout/bloco-kpis";
 import { GradePersonalizavel } from "@/components/layout/grade-personalizavel";
 import { useLayout } from "@/components/layout/use-layout";
 import { Field } from "@/components/ui/field";
+import { MonthPicker } from "@/components/ui/month-picker";
 import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { formatMesAno } from "@/lib/format";
@@ -111,9 +112,8 @@ export function Dre() {
   }
   useAvisos("dre", avisos);
 
-  const opcoesDeMeses = mesesDoBanco.map((mes) => ({ value: mes, label: formatMesAno(mes) })).reverse();
+  const disponiveis = new Set(mesesDoBanco);
   const limiteDoFim = inicio ? deslocarMes(inicio, MAXIMO_DO_PERIODO - 1) : null;
-  const opcoesDoFim = opcoesDeMeses.filter((opcao) => (!inicio || opcao.value >= inicio) && (!limiteDoFim || opcao.value <= limiteDoFim));
 
   const cabecalho = (
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -129,12 +129,12 @@ export function Dre() {
       {opcoes.data && inicio && fim ? (
         <div className="flex flex-wrap items-end gap-3">
           <Field label="De">
-            <Select
+            <MonthPicker
               aria-label="Primeiro mês"
               className="w-36"
               value={inicio}
-              options={opcoesDeMeses}
-              onValueChange={(mes) =>
+              disponiveis={disponiveis}
+              onChange={(mes) =>
                 setEstado((atual) => {
                   const fimAtual = atual.fim ?? fim;
                   const limite = deslocarMes(mes, MAXIMO_DO_PERIODO - 1);
@@ -144,12 +144,14 @@ export function Dre() {
             />
           </Field>
           <Field label="Até">
-            <Select
+            <MonthPicker
               aria-label="Último mês"
               className="w-36"
               value={fim}
-              options={opcoesDoFim}
-              onValueChange={(mes) => setEstado((atual) => ({ ...atual, inicio: atual.inicio ?? inicio, fim: mes }))}
+              disponiveis={disponiveis}
+              minimo={inicio}
+              maximo={limiteDoFim ?? undefined}
+              onChange={(mes) => setEstado((atual) => ({ ...atual, inicio: atual.inicio ?? inicio, fim: mes }))}
             />
           </Field>
           <Field label="Comparar com">
