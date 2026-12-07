@@ -11,10 +11,10 @@ import { BarraEdicao } from "@/components/layout/barra-edicao";
 import { BlocoKpis } from "@/components/layout/bloco-kpis";
 import { GradePersonalizavel } from "@/components/layout/grade-personalizavel";
 import { useLayout } from "@/components/layout/use-layout";
-import { Select } from "@/components/ui/select";
+import { MonthPicker } from "@/components/ui/month-picker";
 import { Spinner } from "@/components/ui/spinner";
 import { addDays, firstDayOfMonth, lastDayOfMonth, mesesDoPeriodo, resolverAtalhoComparacao } from "@/lib/date";
-import { formatData, formatMesAno } from "@/lib/format";
+import { formatData } from "@/lib/format";
 import { evolucaoDoMes, fluxoPrevisto, porCategoria, porDia, porMes, realizadoNoPeriodo, vencidos } from "../compute";
 import { FINANCEIRO_CONFIG } from "../config";
 import { financeiroQueries } from "../queries";
@@ -134,12 +134,13 @@ export function Financeiro() {
       {filiaisQuery.data && filtros.mes ? (
         <div className="flex flex-wrap items-end gap-3">
           <Field label="Mês de referência">
-            <Select
+            <MonthPicker
               aria-label="Mês de referência"
               className="w-40"
               value={filtros.mes}
-              options={[...new Set([...meses, filtros.mes])].map((mesOpcao) => ({ value: mesOpcao, label: formatMesAno(mesOpcao) }))}
-              onValueChange={(mesEscolhido) => setEstado((filtrosEstado) => ({ ...filtrosEstado, mes: mesEscolhido }))}
+              minimo={meses.at(-1)}
+              maximo={meses[0]}
+              onChange={(mesEscolhido) => setEstado((filtrosEstado) => ({ ...filtrosEstado, mes: mesEscolhido }))}
             />
           </Field>
           <Field label="Filial">

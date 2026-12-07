@@ -31,7 +31,7 @@ const CLASSE_BALAO = "rounded-md border bg-popover px-2 py-1 text-xs text-popove
  * balão sumia. Na janela de detalhe (`ponteiro` indefinido) o Recharts o posiciona dentro do gráfico e ele vira para a
  * esquerda no fim do gráfico, porque a janela também corta o que passa da borda.
  */
-function tooltipSerie(kind: Tipo, format: (value: number) => string, ponteiro?: Ponteiro | null) {
+function tooltipSerie(kind: Tipo, format: (value: number) => string, formatData: (data: string) => string, ponteiro?: Ponteiro | null) {
   const miniatura = ponteiro !== undefined;
   return (
     <Tooltip
@@ -44,7 +44,7 @@ function tooltipSerie(kind: Tipo, format: (value: number) => string, ponteiro?: 
         if (!active || !ponto || ponto.valor == null) return null;
         const conteudo = (
           <>
-            <span className="text-muted-foreground">{formatDiaMes(ponto.data)} · </span>
+            <span className="text-muted-foreground">{formatData(ponto.data)} · </span>
             <span className="font-semibold tabular-nums">{format(ponto.valor)}</span>
           </>
         );
@@ -76,19 +76,21 @@ export function SerieDetalhada({
   color,
   format,
   formatEixo,
+  formatData = formatDiaMes,
 }: {
   data: Ponto[];
   kind: Tipo;
   color: string;
   format: (value: number) => string;
   formatEixo: (value: number) => string;
+  formatData?: (data: string) => string;
 }) {
   const eixos = (
     <>
       <CartesianGrid {...propsGrade(true)} />
-      <XAxis dataKey="data" tickFormatter={formatDiaMes} {...propsEixoX(true)} />
+      <XAxis dataKey="data" tickFormatter={formatData} {...propsEixoX(true)} />
       <YAxis tickFormatter={formatEixo} width={84} {...propsEixoY(true)} />
-      {tooltipSerie(kind, format)}
+      {tooltipSerie(kind, format, formatData)}
     </>
   );
   return (
@@ -129,6 +131,8 @@ export type SparklineProps = {
   /** Rótulos do eixo Y da janela de detalhe (padrão: `format`; valores em R$ usam a forma compacta). */
   formatEixo?: (value: number) => string;
   label: string;
+  /** Rótulo de cada ponto (padrão: dia/mês; série mensal passa o mês/ano). */
+  formatData?: (data: string) => string;
 };
 
 /** Eixo Y da janela de detalhe de um KPI (valores em R$ usam a forma compacta). */
@@ -140,7 +144,7 @@ export const eixoDoSparkline = ({ format, formatEixo }: Pick<SparklineProps, "fo
  * o card inteiro abre a janela de detalhe (valor e série com eixos), ver
  * `KpiCard`, que lê as propriedades deste elemento.
  */
-export function Sparkline({ data, kind, color, format, label }: SparklineProps) {
+export function Sparkline({ data, kind, color, format, label, formatData = formatDiaMes }: SparklineProps) {
   const [ponteiro, setPonteiro] = useState<Ponteiro | null>(null);
   if (!data.some((ponto) => ponto.valor != null)) return null;
 
@@ -149,19 +153,19 @@ export function Sparkline({ data, kind, color, format, label }: SparklineProps) 
       <div
         className="size-full"
         role="img"
-        aria-label={`${label}: evolução diária`}
+        aria-label={`${label}: evolução ${formatData === formatDiaMes ? "diária" : "mensal"}`}
         onPointerMove={(evento) => setPonteiro({ coluna: evento.clientX, linha: evento.clientY })}
         onPointerLeave={() => setPonteiro(null)}
       >
         <ResponsiveContainer width="100%" height="100%" debounce={DEBOUNCE_GRAFICO}>
           {kind === "bar" ? (
             <BarChart data={data} margin={{ top: 2, right: 0, bottom: 0, left: 0 }} barCategoryGap={1}>
-              {tooltipSerie(kind, format, ponteiro)}
+              {tooltipSerie(kind, format, formatData, ponteiro)}
               <Bar dataKey="valor" fill={color} radius={[2, 2, 0, 0]} isAnimationActive={false} />
             </BarChart>
           ) : (
             <AreaChart data={data} margin={{ top: 4, right: 2, bottom: 2, left: 2 }}>
-              {tooltipSerie(kind, format, ponteiro)}
+              {tooltipSerie(kind, format, formatData, ponteiro)}
               <Area
                 type="linear"
                 dataKey="valor"

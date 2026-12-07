@@ -23,6 +23,7 @@ export const FONTES = {
   "contas-pagar": "contas a pagar",
   "contas-receber": "contas a receber",
   cartoes: "vendas em cartão",
+  dre: "DRE gerencial",
 } as const;
 export type Fonte = keyof typeof FONTES;
 
@@ -49,6 +50,7 @@ export const TELAS = {
   vendas: { rotulo: "Vendas", fontes: ["venda"] },
   metas: { rotulo: "Metas", fontes: ["metas", "venda"] },
   financeiro: { rotulo: "Fluxo de Caixa", fontes: ["contas-pagar", "contas-receber", "cartoes"] },
+  dre: { rotulo: "DRE", fontes: ["dre"] },
   dfc: { rotulo: "DFC", fontes: [] },
 } as const satisfies Record<string, { rotulo: string; fontes: readonly Fonte[] }>;
 export type Tela = keyof typeof TELAS;

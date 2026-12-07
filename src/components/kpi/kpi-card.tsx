@@ -190,6 +190,7 @@ export function KpiCard({
                     color={serie.color}
                     format={serie.format}
                     formatEixo={eixoDoSparkline(serie)}
+                    formatData={serie.formatData}
                   />
                 </div>
               </>
