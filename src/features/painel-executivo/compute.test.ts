@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { PARAMETROS_PADRAO } from "@/lib/situacao";
 import {
   alertas,
-  calcularLinha,
+  calcularLinha as calcularComLimites,
   combinarSeries,
   indicadores,
   margemDoIntervalo,
@@ -11,6 +12,9 @@ import {
   vendaDoIntervalo,
 } from "./compute";
 import type { Dia, LinhaNivel } from "./types";
+
+const LIMITES = PARAMETROS_PADRAO.compraSobreVenda;
+const calcularLinha = (linha: LinhaNivel) => calcularComLimites(linha, LIMITES);
 
 const dia = (data: string, parcial: Partial<Dia> = {}): Dia => ({
   data,
@@ -125,7 +129,7 @@ describe("serieDiaria e medidas do intervalo", () => {
   });
 });
 
-describe("situacao (limites provisórios: bom até 2 p.p., atenção até 6 p.p.)", () => {
+describe("situacao (limites padrão: bom até 2 p.p., atenção até 6 p.p.)", () => {
   it.each([
     [null, null],
     [0, "bom"],
@@ -137,7 +141,18 @@ describe("situacao (limites provisórios: bom até 2 p.p., atenção até 6 p.p.
     [-6, "atencao"],
     [-6.01, "critico"],
   ])("variação %s p.p. → %s", (pp, esperado) => {
-    expect(situacao(pp)).toBe(esperado);
+    expect(situacao(pp, LIMITES)).toBe(esperado);
+  });
+});
+
+describe("situacao com limites definidos pelo usuário", () => {
+  it.each([
+    [5, "bom"],
+    [5.01, "atencao"],
+    [10, "atencao"],
+    [10.01, "critico"],
+  ])("variação %s p.p. com bom até 5 e atenção até 10 → %s", (pp, esperado) => {
+    expect(situacao(pp, { bom: 5, atencao: 10 })).toBe(esperado);
   });
 });
 

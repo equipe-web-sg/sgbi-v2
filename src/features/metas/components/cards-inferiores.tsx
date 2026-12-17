@@ -6,6 +6,7 @@ import { DataTable, type Coluna } from "@/components/ui/data-table";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { VerTodos } from "@/components/ui/ver-todos";
 import { formatMoeda, formatPercentual, formatPontos } from "@/lib/format";
+import type { ParametrosSituacao } from "@/lib/situacao";
 import type { ResumoMeta } from "../compute";
 import { explicarStatusMeta } from "../textos";
 import type { AbaPeriodo, PeriodoMeta } from "../types";
@@ -46,7 +47,7 @@ function Vazio({ children }: { children: ReactNode }) {
 
 type LinhaPeriodo = { periodo: PeriodoMeta; resumo: ResumoMeta };
 
-function colunasPeriodos(onSelecionar: (aba: AbaPeriodo) => void): Coluna<LinhaPeriodo>[] {
+function colunasPeriodos(onSelecionar: (aba: AbaPeriodo) => void, parametros: ParametrosSituacao): Coluna<LinhaPeriodo>[] {
   return [
     {
       id: "periodo",
@@ -84,7 +85,7 @@ function colunasPeriodos(onSelecionar: (aba: AbaPeriodo) => void): Coluna<LinhaP
       titulo: <span className="sr-only @[26rem]:not-sr-only">Situação</span>,
       rotulo: "Situação",
       align: "left",
-      cell: ({ resumo }) => <StatusMetaBadge status={resumo.status} compacto explicacao={explicarStatusMeta(resumo)} />,
+      cell: ({ resumo }) => <StatusMetaBadge status={resumo.status} compacto explicacao={explicarStatusMeta(resumo, parametros)} />,
       ordenar: ({ resumo }) => ORDEM_STATUS[resumo.status],
     },
   ];
@@ -94,9 +95,11 @@ function colunasPeriodos(onSelecionar: (aba: AbaPeriodo) => void): Coluna<LinhaP
 export function MetasPorPeriodo({
   linhas,
   ativa,
+  parametros,
   onSelecionar,
   carregando,
 }: {
+  parametros: ParametrosSituacao;
   linhas: LinhaPeriodo[];
   ativa: AbaPeriodo;
   onSelecionar: (aba: AbaPeriodo) => void;
@@ -105,7 +108,7 @@ export function MetasPorPeriodo({
   const titulo = "Metas por Período (total)";
   const tabela = (densidade?: "mini") => (
     <DataTable
-      colunas={colunasPeriodos(onSelecionar)}
+      colunas={colunasPeriodos(onSelecionar, parametros)}
       linhas={linhas}
       chave={(linhaPeriodo) => linhaPeriodo.periodo.id}
       aoClicar={(linhaPeriodo) => onSelecionar(linhaPeriodo.periodo.id)}
@@ -206,7 +209,7 @@ const COLUNAS_MARGEM: Coluna<LinhaAcompanhamento>[] = [
     cell: (linhaAcompanhamento) => (
       <span
         className={`font-semibold ${
-          linhaAcompanhamento.resumo.statusMargem === "ok" ? "text-success" : linhaAcompanhamento.resumo.statusMargem === "atencao" ? "text-warning" : "text-error"
+          linhaAcompanhamento.resumo.statusMargem === "bom" ? "text-success" : linhaAcompanhamento.resumo.statusMargem === "atencao" ? "text-warning" : "text-error"
         }`}
       >
         {formatPontos(linhaAcompanhamento.resumo.diferencaMargem).replace(" p.p.", "")}

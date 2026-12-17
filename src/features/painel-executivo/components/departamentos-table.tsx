@@ -11,8 +11,10 @@ import { Segmented } from "@/components/ui/segmented";
 import { LinhasTooltip, Tooltip } from "@/components/ui/tooltip";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { VerTodos } from "@/components/ui/ver-todos";
-import { calcularLinha, type LinhaCalculada, type Situacao } from "../compute";
+import { calcularLinha, type LinhaCalculada } from "../compute";
+import { situacaoQuery } from "@/lib/api";
 import { formatMoeda, formatPercentual, formatPontos } from "@/lib/format";
+import { ROTULO_SITUACAO, SITUACOES, type Limites, type Situacao } from "@/lib/situacao";
 import { painelQueries } from "../queries";
 import { explicarSituacao } from "../textos";
 import type { Filtros, Nivel } from "../types";
@@ -24,22 +26,22 @@ const NIVEIS: { value: Nivel; label: string }[] = [
   { value: "subgrupo", label: "Subgrupo" },
 ];
 
-const SITUACOES: Record<Situacao, { label: string; icon: string; className: string }> = {
-  bom: { label: "Bom", icon: mdiCheckCircle, className: "bg-positive-highlight text-success" },
-  atencao: { label: "Atenção", icon: mdiAlertCircle, className: "bg-summary-orange-bg text-warning" },
-  critico: { label: "Crítico", icon: mdiCloseCircle, className: "bg-negative-highlight text-error" },
+const ESTILOS: Record<Situacao, { icon: string; className: string }> = {
+  bom: { icon: mdiCheckCircle, className: "bg-positive-highlight text-success" },
+  atencao: { icon: mdiAlertCircle, className: "bg-summary-orange-bg text-warning" },
+  critico: { icon: mdiCloseCircle, className: "bg-negative-highlight text-error" },
 };
 
-const PONTOS_SITUACAO = (Object.keys(SITUACOES) as Situacao[]).map((situacao) => ({
-  label: SITUACOES[situacao].label,
+const PONTOS_SITUACAO = SITUACOES.map((situacao) => ({
+  label: ROTULO_SITUACAO[situacao],
   classe: { bom: "bg-success", atencao: "bg-warning", critico: "bg-error" }[situacao],
 }));
 
 const CLASSE_SELO = "inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 align-middle text-xs font-medium outline-none focus-visible:outline-2 focus-visible:outline-ring";
 
 /** Selo da situação; o balão explica o critério e os números da linha (textos em `../textos.ts`). */
-function SituacaoBadge({ linha }: { linha: LinhaCalculada }) {
-  const explicacao = <LinhasTooltip linhas={explicarSituacao(linha)} />;
+function SituacaoBadge({ linha, limites }: { linha: LinhaCalculada; limites: Limites }) {
+  const explicacao = <LinhasTooltip linhas={explicarSituacao(linha, limites)} />;
   if (!linha.situacao) {
     return (
       <Tooltip conteudo={explicacao}>
@@ -49,12 +51,12 @@ function SituacaoBadge({ linha }: { linha: LinhaCalculada }) {
       </Tooltip>
     );
   }
-  const estilo = SITUACOES[linha.situacao];
+  const estilo = ESTILOS[linha.situacao];
   return (
     <Tooltip conteudo={explicacao}>
       <span tabIndex={0} className={`${CLASSE_SELO} cursor-help ${estilo.className}`}>
         <Icon path={estilo.icon} size={0.6} aria-hidden />
-        {estilo.label}
+        {ROTULO_SITUACAO[linha.situacao]}
       </span>
     </Tooltip>
   );
@@ -67,7 +69,7 @@ function PontosCompra({ value }: { value: number | null }) {
   return <span className={`tabular-nums ${cor}`}>{formatPontos(value).replace(" p.p.", "")}</span>;
 }
 
-function totalizar(linhas: LinhaCalculada[]): LinhaCalculada {
+function totalizar(linhas: LinhaCalculada[], limites: Limites): LinhaCalculada {
   const soma = linhas.reduce(
     (acumulado, linha) => ({
       compra: acumulado.compra + linha.compra,
@@ -77,12 +79,12 @@ function totalizar(linhas: LinhaCalculada[]): LinhaCalculada {
     }),
     { compra: 0, venda: 0, compraAnterior: 0, vendaAnterior: 0 },
   );
-  return calcularLinha({ codigo: 0, descricao: "Total", ...soma });
+  return calcularLinha({ codigo: 0, descricao: "Total", ...soma }, limites);
 }
 
 const ORDEM_SITUACAO = { bom: 0, atencao: 1, critico: 2 } as const;
 
-function colunasDepartamentos(rotuloNivel: string): Coluna<LinhaCalculada>[] {
+function colunasDepartamentos(rotuloNivel: string, limites: Limites): Coluna<LinhaCalculada>[] {
   return [
     { id: "nome", titulo: rotuloNivel, subtitulo: "Nome", align: "left", className: "font-medium", cell: (linhaCalculada) => linhaCalculada.descricao, ordenar: (linhaCalculada) => linhaCalculada.descricao },
     { id: "compra", titulo: "Compras", subtitulo: "Valor", divisor: true, cell: (linhaCalculada) => formatMoeda(linhaCalculada.compra), ordenar: (linhaCalculada) => linhaCalculada.compra },
@@ -116,7 +118,7 @@ function colunasDepartamentos(rotuloNivel: string): Coluna<LinhaCalculada>[] {
       rotulo: "Situação",
       align: "center",
       divisor: true,
-      cell: (linhaCalculada) => <SituacaoBadge linha={linhaCalculada} />,
+      cell: (linhaCalculada) => <SituacaoBadge linha={linhaCalculada} limites={limites} />,
       ordenar: (linhaCalculada) => (linhaCalculada.situacao ? ORDEM_SITUACAO[linhaCalculada.situacao] : null),
     },
   ];
@@ -126,18 +128,22 @@ export function DepartamentosTable({ filtros }: { filtros: Filtros }) {
   const [nivel, setNivel] = useState<Nivel>("departamento");
   const [busca, setBusca] = useState("");
   const buscaAdiada = useDeferredValue(busca);
-  const { data, isPending, isError, error, isPlaceholderData } = useQuery(
-    painelQueries.departamentos(filtros, nivel),
-  );
+  const consulta = useQuery(painelQueries.departamentos(filtros, nivel));
+  const parametros = useQuery(situacaoQuery());
+  const { data, isPlaceholderData } = consulta;
+  const falha = [consulta, parametros].find((resultado) => resultado.isError && !resultado.data);
+  const isError = !!falha;
+  const isPending = !isError && (consulta.isPending || parametros.isPending);
+  const limites = parametros.data?.compraSobreVenda;
 
   // Primeiro carregamento ou troca de nível/filtro (dados anteriores cobertos).
   const carregando = isPending || isPlaceholderData;
-  const linhas = useMemo(() => (data?.linhas ?? []).map(calcularLinha), [data]);
+  const linhas = useMemo(() => (limites ? (data?.linhas ?? []).map((linha) => calcularLinha(linha, limites)) : []), [data, limites]);
   const filtradas = useMemo(() => {
     const termo = buscaAdiada.trim().toLocaleLowerCase("pt-BR");
     return termo ? linhas.filter((linhaCalculada) => linhaCalculada.descricao.toLocaleLowerCase("pt-BR").includes(termo)) : linhas;
   }, [linhas, buscaAdiada]);
-  const total = useMemo(() => totalizar(linhas), [linhas]);
+  const total = useMemo(() => limites && totalizar(linhas, limites), [linhas, limites]);
   const rotuloNivel = NIVEIS.find((opcao) => opcao.value === nivel)!.label;
 
   // Os controles da tabela são os mesmos no card e na janela "Ver todos" (o estado é do card).
@@ -161,9 +167,9 @@ export function DepartamentosTable({ filtros }: { filtros: Filtros }) {
       </label>
     </>
   );
-  const tabela = (
+  const tabela = limites && (
     <DataTable
-      colunas={colunasDepartamentos(rotuloNivel)}
+      colunas={colunasDepartamentos(rotuloNivel, limites)}
       linhas={filtradas}
       chave={(linhaCalculada) => String(linhaCalculada.codigo)}
       total={total}
@@ -190,8 +196,8 @@ export function DepartamentosTable({ filtros }: { filtros: Filtros }) {
       <div className="relative flex min-h-0 flex-1 flex-col px-3 pb-3 pt-2" aria-busy={carregando}>
         {isPending ? (
           <div className="min-h-0 flex-1 rounded-xl border" />
-        ) : isError ? (
-          <p className="py-10 text-center text-sm text-error">{error.message}</p>
+        ) : falha ? (
+          <p className="py-10 text-center text-sm text-error">{falha.error?.message}</p>
         ) : (
           <div className="min-h-0 flex-1 overflow-auto rounded-xl border">{tabela}</div>
         )}

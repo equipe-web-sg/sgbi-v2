@@ -1,4 +1,5 @@
 import type { Nivel, Origem, Periodo } from "@/lib/filtros";
+import type { Situacao } from "@/lib/situacao";
 
 export type { Nivel, Origem, Periodo } from "@/lib/filtros";
 
@@ -67,7 +68,7 @@ export type OpcoesMetasResponse = {
 };
 
 /** Situação contra o ritmo da meta (realizado × meta esperada até a referência). */
-export type StatusMeta = "acima" | "no-ritmo" | "abaixo" | "aguardando" | "sem-meta";
+export type StatusMeta = Situacao | "aguardando" | "sem-meta";
 
 /** Situação da margem atual contra a meta de margem. */
-export type StatusMargem = "ok" | "atencao" | "critico" | "sem-meta";
+export type StatusMargem = Situacao | "sem-meta";

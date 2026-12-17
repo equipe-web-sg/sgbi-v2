@@ -79,6 +79,7 @@ Os detalhes técnicos e de dados de cada ponto estão em [`painel-executivo-poc.
 | D53 | **Telas e cards sem dados ficam inacessíveis** (pedido do suporte, 25/11/2026): a DFC sai do menu e `/financeiro/dfc` responde 404; no Fluxo de Caixa saem o card Saldo de Caixa por Conta e os KPIs Saldo em Caixa Hoje e Dias de Cobertura (dependem do saldo bancário, P42); no Painel sai o KPI Descontos (cálculo em definição). O código segue no repositório, só fora do layout padrão e do menu (nem aparecem na lista de ocultos). Quem sobra ocupa o lugar: Evolução das Entradas e Saídas passa a 8 colunas, o bloco de KPIs do Fluxo de Caixa tem 4 colunas e Venda vs Meta ocupa 2 colunas no Painel. A `versao` dos dois layouts sobe (o layout salvo no navegador volta ao padrão uma vez). Para reativar: restaurar o item no `NAV`, a página `dfc/page.tsx` e as entradas no `layout.ts`. | 25/11/2026 |
 | D54 | **"Ver todos" em todo card com tabela, com os filtros da tabela na janela** (pedido do PO, 27/11/2026): `VerTodos` (`src/components/ui/ver-todos.tsx`) abre a tabela numa janela maior; os controles da própria tabela (nível, busca, agrupamento, exportar) são repetidos na janela e compartilham o estado do card, sem os filtros gerais da tela (período, filial). Entra em Compra sobre Venda (Painel), Acompanhamento das Metas, Metas por Período e Situação da Margem (Metas), Desempenho de Vendas e Fluxo de Caixa Previsto. Nas mini tabelas (Metas e listas de produtos), o card deixa de cortar em 3 ou 5 linhas: mostra todas e rola, então aumentar o card revela mais linhas (`linhasNoCard` saiu das configurações). | 27/11/2026 |
 | D55 | **Balão na coluna Situação e no minigráfico** (pedido do PO, 27/11/2026): o selo de situação (Compra sobre Venda no Painel; ritmo da meta e margem em Metas) mostra um balão com o critério da situação e os números da linha; as frases ficam em `textos.ts` de cada tela (`painel-executivo/textos.ts`, `metas/textos.ts`) e os limites, em `config.ts`, para ajustar quando o alinhamento mudar. O balão do minigráfico do KPI passa a ser desenhado no `body`, junto ao ponteiro, porque o card cortava o que passava da borda e o balão sumia. | 27/11/2026 |
+| D56 | **Situação parametrizável em Configurações** (OS com REQ.01 e REQ.02, 16/12/2026): tela nova `/configuracoes` (item na barra lateral) onde o usuário define os limites de **Bom, Atenção e Crítico**, sempre esses três níveis, para os três indicadores com situação: Compra sobre Venda (Painel, variação em p.p.), Atingimento da Meta (Metas, % do esperado até a referência) e Margem Bruta (Metas, p.p. abaixo da meta). Cada indicador tem dois cortes; os padrões são os valores provisórios anteriores (2 e 6 p.p.; 100% e 95%; 0,5 e 2 p.p.), então nada muda até alguém salvar. Em Metas, os nomes passam a ser os mesmos: Acima → Bom, No ritmo → Atenção, Abaixo → Crítico e Ok → Bom ("Aguardando" e "Sem meta" continuam, por serem ausência de situação). Seguem os limites: selos, balões, cores do Atingimento por Departamento, Departamentos em Risco (Crítico), Melhor Desempenho (Bom ou Atenção) e o alerta de departamento crítico do Painel. A parametrização é **por instalação (vale para todos os usuários)** e fica na tabela `sgbi_v2_configuracoes`, criada no primeiro salvamento. Não usa a `parameters` (a tela de parâmetros do BI antigo lista toda linha dela) nem uma migration numerada (exigiria alterar o BI antigo, D48): o produto antigo não é afetado. Código em `src/lib/situacao.ts` (regras), `src/server/configuracoes.ts` (banco) e `src/features/configuracoes/` (tela). A tela é um formulário e não usa a grade personalizável | 16/12/2026 |
 
 ---
 
@@ -89,8 +90,8 @@ Legenda de responsável sugerido: **Negócio** (área de negócio / produto), **
 ### Regras de negócio do Painel Executivo
 
 **P1. Limites da Situação (Bom / Atenção / Crítico)** — Negócio
-A coluna Situação não existe no BI antigo. Hoje ela usa a variação da compra sobre venda contra o período de comparação: até 2 p.p. = Bom; até 6 p.p. = Atenção; acima disso = Crítico.
-- Quais limites usar?
+A coluna Situação não existe no BI antigo. Hoje ela usa a variação da compra sobre venda contra o período de comparação; desde o D56 os limites são definidos em Configurações (padrão: até 2 p.p. = Bom; até 6 p.p. = Atenção; acima disso = Crítico).
+- Quais valores usar como padrão?
 - A variação conta nos dois sentidos? Hoje uma **queda** de 7 p.p. (compra menor em relação à venda) também aparece como Crítico.
 - Os limites são iguais para todos os departamentos ou cada um tem o seu?
 
@@ -230,7 +231,7 @@ Hoje exporta CSV (abre no Excel). O BI antigo tem exportação em PDF em alguns 
 ### Tela de Metas
 
 **P32. Limites da situação (ritmo e margem)** — Negócio
-Provisório (`src/features/metas/config.ts`): realizado ÷ meta esperada até a referência ≥ 100% = Acima; ≥ 95% = No ritmo; abaixo disso = Abaixo. Margem: até 0,5 p.p. abaixo da meta = Ok; até 2 p.p. = Atenção; mais que isso = Crítico. Os valores do print não seguem uma regra única (ex.: margem 21,8% contra meta 22,0% = Ok, mas 23,5% contra 24,0% = Atenção).
+Desde o D56 os limites são definidos em Configurações. Padrão provisório: realizado ÷ meta esperada até a referência ≥ 100% = Bom; ≥ 95% = Atenção; abaixo disso = Crítico. Margem: até 0,5 p.p. abaixo da meta = Bom; até 2 p.p. = Atenção; mais que isso = Crítico. Os valores do print não seguem uma regra única (ex.: margem 21,8% contra meta 22,0% = Ok, mas 23,5% contra 24,0% = Atenção).
 - Quais limites usar? Os mesmos para todos os departamentos?
 
 > Resposta: _em aberto_
@@ -263,7 +264,7 @@ Hoje: realizado ÷ meta esperada até a referência × meta do período (mantém
 > Resposta: _em aberto_
 
 **P37. Departamentos em risco e com melhor desempenho** — Negócio
-Hoje: em risco = situação Abaixo, do pior ritmo para o melhor; melhor desempenho = Acima ou No ritmo, do melhor para o pior; o card mostra quantas linhas couberem na altura dele (rola) e "Ver todos" abre a lista inteira (D54).
+Hoje: em risco = situação Crítico, do pior ritmo para o melhor; melhor desempenho = Bom ou Atenção, do melhor para o pior; o card mostra quantas linhas couberem na altura dele (rola) e "Ver todos" abre a lista inteira (D54).
 - O critério deve ser o ritmo, o atingimento do período ou a diferença em R$? Quantos mostrar?
 
 > Resposta: _em aberto_
@@ -408,6 +409,15 @@ Levada para todas as telas em 06/11/2026 (pedido do usuário). Fica em aberto s�
 - Algum card não deveria poder ser ocultado (ex.: tabelas principais)? Os limites de tamanho de cada tela estão bons?
 
 > Resposta: _parcial (aplicado em todas as telas, 06/11/2026)_
+
+### Configurações
+
+**P65. Quem pode alterar a parametrização da Situação** — Coordenação / Negócio
+A tela Configurações (D56) vale para a instalação inteira e, como ainda não há permissões (P59), qualquer usuário logado pode alterá-la. O banco guarda só quem salvou por último e quando.
+- Restringir a edição (ex.: só `admin`)? Precisa de histórico das alterações?
+- A parametrização é uma só por cliente, ou deve variar por usuário, filial ou departamento?
+
+> Resposta: _em aberto_
 
 ### Acesso, segurança e integração
 

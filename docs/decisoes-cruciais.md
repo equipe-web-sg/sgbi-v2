@@ -96,12 +96,12 @@ Regra que vale para tudo (decisão do usuário, 04/11/2026): **sem fonte confiá
 ## 3. Legendas e situações (como "Situação" em Compra sobre Venda)
 
 ### 3.1 Situação do Compra sobre Venda não existe no BI antigo (D1, P1)
-- **Hoje:** vem da **variação absoluta** em p.p. da compra sobre a venda contra o período de comparação: até 2 p.p. = Bom; até 6 p.p. = Atenção; acima disso = Crítico (`src/features/painel-executivo/config.ts`).
+- **Hoje:** vem da **variação absoluta** em p.p. da compra sobre a venda contra o período de comparação: até 2 p.p. = Bom; até 6 p.p. = Atenção; acima disso = Crítico (padrão; desde 16/12/2026 os limites são definidos pelo usuário em Configurações, D56).
 - **Por que importa:** como o valor é absoluto, uma **queda** de 7 p.p. (compra menor em relação à venda) também aparece como Crítico. Os limites são iguais para todos os departamentos.
 - **Precisa de resposta:** quais limites? Contar nos dois sentidos ou só a alta? Limites por departamento?
 
 ### 3.2 Situação de Metas: ritmo e margem (D27, P32)
-- **Hoje:** Atingimento: realizado ÷ meta esperada até a referência; a partir de 100% = Acima, de 95% = No ritmo, abaixo = Abaixo. Margem: até 0,5 p.p. abaixo da meta = Ok, até 2 p.p. = Atenção, mais que isso = Crítico (`src/features/metas/config.ts`). Os valores do print não seguem uma regra única (margem 21,8% contra meta 22,0% = Ok, mas 23,5% contra 24,0% = Atenção).
+- **Hoje:** Atingimento: realizado ÷ meta esperada até a referência; a partir de 100% = Bom, de 95% = Atenção, abaixo = Crítico. Margem: até 0,5 p.p. abaixo da meta = Bom, até 2 p.p. = Atenção, mais que isso = Crítico (padrões; desde 16/12/2026 os limites são definidos pelo usuário em Configurações, D56). Os valores do print não seguem uma regra única (margem 21,8% contra meta 22,0% = Ok, mas 23,5% contra 24,0% = Atenção).
 - **Precisa de resposta:** quais limites, e iguais para todos os departamentos? Qual critério para "em risco" e "melhor desempenho" (P37)?
 
 ### 3.3 Status do fluxo previsto e dos compromissos (P46)
@@ -113,11 +113,11 @@ Regra que vale para tudo (decisão do usuário, 04/11/2026): **sem fonte confiá
 - **Precisa de resposta:** padronizar os estados vazios com um vocabulário só e um visual só (hoje um selo cinza com texto, "—" ou bloco de aviso).
 
 ### 3.5 Cores e nomes diferentes para o mesmo conceito
-- **Hoje:** as situações usam Bom / Atenção / Crítico (Painel), Ok / Atenção / Crítico (margem e fluxo) e Acima / No ritmo / Abaixo (atingimento). "Abaixo" é vermelho no selo da tabela, mas laranja nas barras de "Atingimento por Departamento". Na Curva ABC, A, B e C usam verde, laranja e vermelho, a mesma paleta de bom e ruim, embora a classe não seja um juízo de valor.
+- **Hoje:** Painel e Metas usam Bom / Atenção / Crítico, com as mesmas cores (D56); o Fluxo de Caixa ainda usa Ok / Atenção / Crítico. Na Curva ABC, A, B e C usam verde, laranja e vermelho, a mesma paleta de bom e ruim, embora a classe não seja um juízo de valor.
 - **Precisa de resposta:** definir uma paleta e um vocabulário únicos para situação (e outra paleta, neutra, para classes e categorias). Posso aplicar assim que for decidido.
 
 ### 3.6 Como a legenda aparece nas tabelas (convenção nova, 05/11/2026)
-- **Hoje:** em tabela com cabeçalho de dois níveis, uma coluna de situação tem "Situação" no nível 1 e, no nível 2, **três bolinhas** com as cores das situações possíveis (Bom, Atenção e Crítico no Painel; Ok, Atenção e Crítico na margem de Metas); o nome de cada uma aparece na dica da bolinha. A coluna "Atingimento → Situação" de Metas tem cinco estados (Acima, No ritmo, Abaixo, Aguardando, Sem meta) e mostra o texto no nível 2, sem bolinhas. "Sem meta" não aparece entre as bolinhas da margem.
+- **Hoje:** em tabela com cabeçalho de dois níveis, uma coluna de situação tem "Situação" no nível 1 e, no nível 2, **três bolinhas** com as cores das situações possíveis (Bom, Atenção e Crítico, no Painel e na margem de Metas); o nome de cada uma aparece na dica da bolinha. A coluna "Atingimento → Situação" de Metas tem cinco estados (Bom, Atenção, Crítico, Aguardando, Sem meta) e mostra o texto no nível 2, sem bolinhas. "Sem meta" não aparece entre as bolinhas da margem.
 - **Precisa de resposta:** a legenda deve listar também os estados vazios? Preferem texto no lugar das bolinhas em tabelas com poucos estados?
 
 ---

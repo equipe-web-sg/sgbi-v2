@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import { corDoTom, Delta, KpiCard, SemDados } from "@/components/kpi/kpi-card";
 import { Sparkline } from "@/components/kpi/sparkline";
 import { formatMoeda, formatPercentual } from "@/lib/format";
+import type { ParametrosSituacao } from "@/lib/situacao";
 import { diferencaPp, type ResumoMeta } from "../compute";
 import type { AbaPeriodo } from "../types";
 import { explicarStatusMeta } from "../textos";
@@ -61,6 +62,7 @@ function DeltaMoeda({ value }: { value: number | null }) {
 export function kpisDasMetas({
   aba,
   resumo,
+  parametros,
   comparativo,
   rotuloComparacao,
   series,
@@ -68,6 +70,7 @@ export function kpisDasMetas({
 }: {
   aba: AbaPeriodo;
   resumo: ResumoMeta;
+  parametros: ParametrosSituacao;
   comparativo: Comparativo | null;
   rotuloComparacao: string;
   /** Séries diárias da parte decorrida (vazias no Dia e no Ano). */
@@ -241,13 +244,13 @@ export function kpisDasMetas({
       node: (
         <KpiCard
           titulo={`Status ${periodo}`}
-          ajuda="Venda realizada contra a meta esperada até a data de referência (ritmo). Os limites ficam em src/features/metas/config.ts."
+          ajuda="Venda realizada contra a meta esperada até a data de referência (ritmo). Os limites de Bom, Atenção e Crítico são definidos em Configurações."
           icone={mdiTargetAccount}
           tom="orange"
           carregando={carregando.meta || carregando.realizado}
           valor={
             <span className="inline-flex pt-0.5">
-              <StatusMetaBadge status={resumoAtivo.status} destaque explicacao={explicarStatusMeta(resumoAtivo)} />
+              <StatusMetaBadge status={resumoAtivo.status} destaque explicacao={explicarStatusMeta(resumoAtivo, parametros)} />
             </span>
           }
           linhas={

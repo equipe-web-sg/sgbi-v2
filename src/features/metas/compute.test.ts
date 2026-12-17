@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PARAMETROS_PADRAO as parametros } from "@/lib/situacao";
 import { curvaCumprimento, projecao, resumirMeta, somaRealizado, statusMargem, statusMeta } from "./compute";
 
 const periodoDe = (inicio: string, fim: string) => ({ inicio, fim });
@@ -27,28 +28,50 @@ describe("somaRealizado", () => {
   });
 });
 
-describe("statusMeta (acima ≥ 100% do ritmo, no ritmo ≥ 95%)", () => {
+describe("statusMeta (limites padrão: bom ≥ 100% do ritmo, atenção ≥ 95%)", () => {
   const decorrido = periodoDe("2026-11-01", "2026-11-10");
 
   it.each([
-    [100, "acima"],
-    [120, "acima"],
-    [99.99, "no-ritmo"],
-    [95, "no-ritmo"],
-    [94.99, "abaixo"],
-    [0, "abaixo"],
+    [100, "bom"],
+    [120, "bom"],
+    [99.99, "atencao"],
+    [95, "atencao"],
+    [94.99, "critico"],
+    [0, "critico"],
   ])("realizado %s sobre meta esperada 100 → %s", (realizado, esperado) => {
-    expect(statusMeta(realizado, 100, decorrido)).toBe(esperado);
+    expect(statusMeta(realizado, 100, decorrido, parametros.atingimentoMeta)).toBe(esperado);
   });
 
   it("período que ainda não começou fica aguardando, antes de qualquer outra regra", () => {
-    expect(statusMeta(50, 100, null)).toBe("aguardando");
-    expect(statusMeta(50, null, null)).toBe("aguardando");
+    expect(statusMeta(50, 100, null, parametros.atingimentoMeta)).toBe("aguardando");
+    expect(statusMeta(50, null, null, parametros.atingimentoMeta)).toBe("aguardando");
   });
 
   it("sem meta esperada (null ou 0) é sem-meta", () => {
-    expect(statusMeta(50, null, decorrido)).toBe("sem-meta");
-    expect(statusMeta(50, 0, decorrido)).toBe("sem-meta");
+    expect(statusMeta(50, null, decorrido, parametros.atingimentoMeta)).toBe("sem-meta");
+    expect(statusMeta(50, 0, decorrido, parametros.atingimentoMeta)).toBe("sem-meta");
+  });
+});
+
+describe("situações com limites definidos pelo usuário", () => {
+  const decorrido = periodoDe("2026-11-01", "2026-11-10");
+
+  it.each([
+    [90, "bom"],
+    [89.99, "atencao"],
+    [80, "atencao"],
+    [79.99, "critico"],
+  ])("ritmo %s%% com bom a partir de 90 e atenção a partir de 80 → %s", (realizado, esperado) => {
+    expect(statusMeta(realizado, 100, decorrido, { bom: 90, atencao: 80 })).toBe(esperado);
+  });
+
+  it.each([
+    [27, "bom"],
+    [26.9, "atencao"],
+    [25, "atencao"],
+    [24.9, "critico"],
+  ])("margem %s contra meta 30 com bom até 3 p.p. abaixo e atenção até 5 → %s", (margem, esperado) => {
+    expect(statusMargem(margem, 30, { bom: 3, atencao: 5 })).toBe(esperado);
   });
 });
 
@@ -75,21 +98,21 @@ describe("projecao", () => {
   });
 });
 
-describe("statusMargem (ok até 0,5 p.p. abaixo da meta, atenção até 2 p.p.)", () => {
+describe("statusMargem (limites padrão: bom até 0,5 p.p. abaixo da meta, atenção até 2 p.p.)", () => {
   it.each([
-    [30, 30, "ok"],
-    [35, 30, "ok"],
-    [29.5, 30, "ok"],
+    [30, 30, "bom"],
+    [35, 30, "bom"],
+    [29.5, 30, "bom"],
     [29.49, 30, "atencao"],
     [28, 30, "atencao"],
     [27.99, 30, "critico"],
   ])("margem %s contra meta %s → %s", (margem, meta, esperado) => {
-    expect(statusMargem(margem, meta)).toBe(esperado);
+    expect(statusMargem(margem, meta, parametros.margem)).toBe(esperado);
   });
 
   it("sem margem ou sem meta de margem é sem-meta", () => {
-    expect(statusMargem(null, 30)).toBe("sem-meta");
-    expect(statusMargem(30, null)).toBe("sem-meta");
+    expect(statusMargem(null, 30, parametros.margem)).toBe("sem-meta");
+    expect(statusMargem(30, null, parametros.margem)).toBe("sem-meta");
   });
 });
 
@@ -105,12 +128,13 @@ describe("resumirMeta", () => {
       custo: 300,
       periodo,
       decorrido,
+      parametros,
     });
     expect(resultado.atingimento).toBe(40);
     expect(resultado.diferenca).toBe(-600);
     expect(resultado.projecao).toBeCloseTo(1000);
     expect(resultado.projecaoSobreMeta).toBeCloseTo(100);
-    expect(resultado.status).toBe("acima");
+    expect(resultado.status).toBe("bom");
     expect(resultado.margem).toBe(25);
     expect(resultado.metaMargem).toBe(30);
     expect(resultado.diferencaMargem).toBe(-5);
@@ -118,7 +142,7 @@ describe("resumirMeta", () => {
   });
 
   it("sem meta cadastrada: atingimento, diferença e margem da meta ficam null", () => {
-    const resultado = resumirMeta({ meta: null, metaEsperada: null, venda: 100, custo: 50, periodo, decorrido });
+    const resultado = resumirMeta({ meta: null, metaEsperada: null, venda: 100, custo: 50, periodo, decorrido, parametros });
     expect(resultado.meta).toBeNull();
     expect(resultado.atingimento).toBeNull();
     expect(resultado.diferenca).toBeNull();
@@ -129,7 +153,7 @@ describe("resumirMeta", () => {
   });
 
   it("meta com valor zero é tratada como sem meta", () => {
-    const resultado = resumirMeta({ meta: { meta: 0, metaLucro: 0 }, metaEsperada: 0, venda: 10, custo: 5, periodo, decorrido });
+    const resultado = resumirMeta({ meta: { meta: 0, metaLucro: 0 }, metaEsperada: 0, venda: 10, custo: 5, periodo, decorrido, parametros });
     expect(resultado.meta).toBeNull();
     expect(resultado.atingimento).toBeNull();
   });
@@ -142,6 +166,7 @@ describe("resumirMeta", () => {
       custo: 0,
       periodo,
       decorrido: null,
+      parametros,
     });
     expect(resultado.status).toBe("aguardando");
     expect(resultado.projecao).toBeNull();

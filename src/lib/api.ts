@@ -2,11 +2,21 @@ import { queryOptions } from "@tanstack/react-query";
 import type { Acesso } from "./acesso";
 import { periodoComparacao } from "./date";
 import type { FiliaisResponse, Filtros } from "./filtros";
+import type { ParametrosSituacao } from "./situacao";
 
 /** GET em uma rota da API; erros viram `Error` com a mensagem do servidor. */
 export async function getJson<T>(path: string, params?: Record<string, string>): Promise<T> {
   const query = params ? `?${new URLSearchParams(params)}` : "";
-  const response = await fetch(`${path}${query}`);
+  return lerResposta<T>(await fetch(`${path}${query}`));
+}
+
+export async function putJson<T>(path: string, corpo: unknown): Promise<T> {
+  return lerResposta<T>(
+    await fetch(path, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) }),
+  );
+}
+
+async function lerResposta<T>(response: Response): Promise<T> {
   const body = await response.json().catch(() => null);
   // Sessão vencida (D45): volta ao login e, depois de entrar, para esta tela.
   if (response.status === 401 && typeof window !== "undefined") {
@@ -53,3 +63,15 @@ export const sessaoQuery = () =>
     queryFn: () => getJson<Sessao>("/api/sessao"),
     staleTime: Infinity,
   });
+
+const ROTA_SITUACAO = "/api/configuracoes/situacao";
+const VALIDADE_DE_CONFIGURACAO_COMPARTILHADA_MS = 60_000;
+
+export const situacaoQuery = () =>
+  queryOptions({
+    queryKey: ["configuracoes", "situacao"],
+    queryFn: () => getJson<ParametrosSituacao>(ROTA_SITUACAO),
+    staleTime: VALIDADE_DE_CONFIGURACAO_COMPARTILHADA_MS,
+  });
+
+export const salvarSituacao = (parametros: ParametrosSituacao) => putJson<ParametrosSituacao>(ROTA_SITUACAO, parametros);

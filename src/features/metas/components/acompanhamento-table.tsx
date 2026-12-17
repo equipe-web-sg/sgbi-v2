@@ -14,6 +14,7 @@ import { VerTodos } from "@/components/ui/ver-todos";
 import { variacao } from "@/lib/calc";
 import { baixarCsv } from "@/lib/csv";
 import { formatMoeda, formatPercentual } from "@/lib/format";
+import type { ParametrosSituacao } from "@/lib/situacao";
 import { resumirMeta, type ResumoMeta } from "../compute";
 import { metasQueries } from "../queries";
 import { explicarStatusMargem, explicarStatusMeta } from "../textos";
@@ -38,7 +39,7 @@ export type LinhaAcompanhamento = {
 };
 
 /** Linha da tabela a partir da meta e do realizado do nível. */
-export function calcularLinha(linhaMetaNivel: LinhaMetaNivel, aba: PeriodoMeta): LinhaAcompanhamento {
+export function calcularLinha(linhaMetaNivel: LinhaMetaNivel, aba: PeriodoMeta, parametros: ParametrosSituacao): LinhaAcompanhamento {
   return {
     codigo: linhaMetaNivel.codigo,
     descricao: linhaMetaNivel.descricao,
@@ -50,6 +51,7 @@ export function calcularLinha(linhaMetaNivel: LinhaMetaNivel, aba: PeriodoMeta):
       custo: linhaMetaNivel.custo,
       periodo: aba.periodo,
       decorrido: aba.decorrido,
+      parametros,
     }),
     variacaoVenda: aba.decorrido ? variacao(linhaMetaNivel.venda, linhaMetaNivel.vendaAnterior) : null,
   };
@@ -66,7 +68,7 @@ function Sinal({ value, children }: { value: number | null; children: React.Reac
 
 const pctDiferenca = (resumoMeta: ResumoMeta) => (resumoMeta.meta && resumoMeta.diferenca != null ? (resumoMeta.diferenca / resumoMeta.meta) * 100 : null);
 
-function colunasAcompanhamento(rotuloNivel: string, metaDoPeriodo: string): Coluna<LinhaAcompanhamento>[] {
+function colunasAcompanhamento(rotuloNivel: string, metaDoPeriodo: string, parametros: ParametrosSituacao): Coluna<LinhaAcompanhamento>[] {
   return [
     { id: "nome", titulo: rotuloNivel, subtitulo: "Nome", align: "left", cell: (linhaAcompanhamento) => linhaAcompanhamento.descricao, ordenar: (linhaAcompanhamento) => linhaAcompanhamento.descricao },
     {
@@ -98,7 +100,7 @@ function colunasAcompanhamento(rotuloNivel: string, metaDoPeriodo: string): Colu
       titulo: "Atingimento",
       subtitulo: "Situação",
       align: "left",
-      cell: (linhaAcompanhamento) => <StatusMetaBadge status={linhaAcompanhamento.resumo.status} explicacao={explicarStatusMeta(linhaAcompanhamento.resumo)} />,
+      cell: (linhaAcompanhamento) => <StatusMetaBadge status={linhaAcompanhamento.resumo.status} explicacao={explicarStatusMeta(linhaAcompanhamento.resumo, parametros)} />,
       ordenar: (linhaAcompanhamento) => ORDEM_STATUS[linhaAcompanhamento.resumo.status],
     },
     {
@@ -138,7 +140,7 @@ function colunasAcompanhamento(rotuloNivel: string, metaDoPeriodo: string): Colu
       rotulo: "Situação da margem",
       align: "left",
       divisor: true,
-      cell: (linhaAcompanhamento) => <StatusMargemBadge status={linhaAcompanhamento.resumo.statusMargem} explicacao={explicarStatusMargem(linhaAcompanhamento.resumo)} />,
+      cell: (linhaAcompanhamento) => <StatusMargemBadge status={linhaAcompanhamento.resumo.statusMargem} explicacao={explicarStatusMargem(linhaAcompanhamento.resumo, parametros)} />,
       ordenar: (linhaAcompanhamento) => ORDEM_MARGEM[linhaAcompanhamento.resumo.statusMargem],
     },
   ];
@@ -152,7 +154,9 @@ export function AcompanhamentoTable({
   filtros,
   aba,
   total,
+  parametros,
 }: {
+  parametros: ParametrosSituacao;
   filtros: FiltrosMetas;
   aba: PeriodoMeta;
   /** Total da loja (ou do departamento filtrado), da mesma fonte dos KPIs. */
@@ -175,7 +179,7 @@ export function AcompanhamentoTable({
   const consultas = [useQuery(opcoes(0)), useQuery(opcoes(1)), useQuery(opcoes(2))];
   const base = consultas[0];
 
-  const linhasPorNivel = niveis.map((_, indice) => (consultas[indice].data?.linhas ?? []).map((linhaMetaNivel) => calcularLinha(linhaMetaNivel, aba)));
+  const linhasPorNivel = niveis.map((_, indice) => (consultas[indice].data?.linhas ?? []).map((linhaMetaNivel) => calcularLinha(linhaMetaNivel, aba, parametros)));
   const termo = buscaAdiada.trim().toLocaleLowerCase("pt-BR");
   const raiz = linhasPorNivel[0].filter((linhaAcompanhamento) => !termo || linhaAcompanhamento.descricao.toLocaleLowerCase("pt-BR").includes(termo));
 
@@ -263,7 +267,7 @@ export function AcompanhamentoTable({
   );
   const tabela = (
     <DataTable
-      colunas={colunasAcompanhamento(rotuloNivel, DO_PERIODO[aba.id])}
+      colunas={colunasAcompanhamento(rotuloNivel, DO_PERIODO[aba.id], parametros)}
       linhas={raiz}
       chave={(linhaAcompanhamento, profundidade) => `${niveis[profundidade]}:${linhaAcompanhamento.codigo}`}
       total={total}

@@ -1,20 +1,23 @@
 import type { ReactNode } from "react";
 import { LinhasTooltip, Tooltip } from "@/components/ui/tooltip";
+import { ROTULO_SITUACAO, SITUACOES, type Situacao } from "@/lib/situacao";
 import type { StatusMargem, StatusMeta } from "../types";
 
 // Classes completas (o Tailwind não gera classes montadas dinamicamente).
+const SITUACAO: Record<Situacao, { label: string; ponto: string; fundo: string; texto: string }> = {
+  bom: { label: ROTULO_SITUACAO.bom, ponto: "bg-success", fundo: "bg-positive-highlight", texto: "text-success" },
+  atencao: { label: ROTULO_SITUACAO.atencao, ponto: "bg-warning", fundo: "bg-summary-orange-bg", texto: "text-warning" },
+  critico: { label: ROTULO_SITUACAO.critico, ponto: "bg-error", fundo: "bg-negative-highlight", texto: "text-error" },
+};
+
 const META: Record<StatusMeta, { label: string; ponto: string; fundo: string; texto: string }> = {
-  acima: { label: "Acima", ponto: "bg-success", fundo: "bg-positive-highlight", texto: "text-success" },
-  "no-ritmo": { label: "No ritmo", ponto: "bg-info", fundo: "bg-summary-blue-bg", texto: "text-info" },
-  abaixo: { label: "Abaixo", ponto: "bg-error", fundo: "bg-negative-highlight", texto: "text-error" },
+  ...SITUACAO,
   aguardando: { label: "Aguardando", ponto: "bg-muted-foreground", fundo: "bg-secondary", texto: "text-muted-foreground" },
   "sem-meta": { label: "Sem meta", ponto: "bg-muted-foreground", fundo: "bg-secondary", texto: "text-muted-foreground" },
 };
 
 const MARGEM: Record<StatusMargem, { label: string; ponto: string; fundo: string; texto: string }> = {
-  ok: { label: "Ok", ponto: "bg-success", fundo: "bg-positive-highlight", texto: "text-success" },
-  atencao: { label: "Atenção", ponto: "bg-warning", fundo: "bg-summary-orange-bg", texto: "text-warning" },
-  critico: { label: "Crítico", ponto: "bg-error", fundo: "bg-negative-highlight", texto: "text-error" },
+  ...SITUACAO,
   "sem-meta": { label: "Sem meta", ponto: "bg-muted-foreground", fundo: "bg-secondary", texto: "text-muted-foreground" },
 };
 
@@ -82,11 +85,11 @@ export function StatusMargemBadge({ status, explicacao }: { status: StatusMargem
 }
 
 /** Situações possíveis da margem, para a legenda de pontos no cabeçalho da tabela. */
-export const PONTOS_MARGEM = (["ok", "atencao", "critico"] as const).map((chave) => ({
+export const PONTOS_MARGEM = SITUACOES.map((chave) => ({
   label: MARGEM[chave].label,
   classe: MARGEM[chave].ponto,
 }));
 
 /** Posição de cada situação para ordenar as tabelas (da melhor para a pior). */
-export const ORDEM_STATUS = { acima: 0, "no-ritmo": 1, abaixo: 2, aguardando: 3, "sem-meta": 4 } as const satisfies Record<StatusMeta, number>;
-export const ORDEM_MARGEM = { ok: 0, atencao: 1, critico: 2, "sem-meta": 3 } as const satisfies Record<StatusMargem, number>;
+export const ORDEM_STATUS = { bom: 0, atencao: 1, critico: 2, aguardando: 3, "sem-meta": 4 } as const satisfies Record<StatusMeta, number>;
+export const ORDEM_MARGEM = { bom: 0, atencao: 1, critico: 2, "sem-meta": 3 } as const satisfies Record<StatusMargem, number>;

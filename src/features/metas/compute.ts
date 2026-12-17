@@ -1,6 +1,6 @@
 import { diferencaPp, percentual } from "@/lib/calc";
 import { daysBetween, eachDay } from "@/lib/date";
-import { METAS_CONFIG } from "./config";
+import { classificar, type Limites, type ParametrosSituacao } from "@/lib/situacao";
 import { somaMetaDiaria } from "./metas";
 import type { MetaDia, Periodo, RealizadoDia, StatusMargem, StatusMeta } from "./types";
 
@@ -23,14 +23,15 @@ export function somaRealizado(diasRealizados: RealizadoDia[], periodo: Periodo |
   return encontrou ? { venda, custo } : null;
 }
 
-/** Situação contra o ritmo: realizado × meta esperada até a referência (config.ts). */
-export function statusMeta(realizado: number, metaEsperada: number | null, decorrido: Periodo | null): StatusMeta {
+export function statusMeta(
+  realizado: number,
+  metaEsperada: number | null,
+  decorrido: Periodo | null,
+  limites: Limites,
+): StatusMeta {
   if (!decorrido) return "aguardando";
   if (!metaEsperada) return "sem-meta";
-  const ritmo = (realizado / metaEsperada) * 100;
-  if (ritmo >= METAS_CONFIG.ritmo.acimaDe) return "acima";
-  if (ritmo >= METAS_CONFIG.ritmo.noRitmoDe) return "no-ritmo";
-  return "abaixo";
+  return classificar((realizado / metaEsperada) * 100, limites, "minimo");
 }
 
 /**
@@ -50,13 +51,9 @@ export function projecao(
   return (realizado / dias(decorrido)) * dias(periodo);
 }
 
-/** Situação da margem atual contra a meta de margem, em p.p. (config.ts). */
-export function statusMargem(margem: number | null, metaMargem: number | null): StatusMargem {
+export function statusMargem(margem: number | null, metaMargem: number | null, limites: Limites): StatusMargem {
   if (margem == null || metaMargem == null) return "sem-meta";
-  const diferenca = margem - metaMargem;
-  if (diferenca >= -METAS_CONFIG.margem.okAte) return "ok";
-  if (diferenca >= -METAS_CONFIG.margem.atencaoAte) return "atencao";
-  return "critico";
+  return classificar(metaMargem - margem, limites, "maximo");
 }
 
 export type ResumoMeta = {
@@ -85,6 +82,7 @@ export function resumirMeta(entrada: {
   custo: number;
   periodo: Periodo;
   decorrido: Periodo | null;
+  parametros: ParametrosSituacao;
 }): ResumoMeta {
   const meta = entrada.meta?.meta || null;
   const { venda, custo, metaEsperada, periodo, decorrido } = entrada;
@@ -99,11 +97,11 @@ export function resumirMeta(entrada: {
     diferenca: meta != null ? venda - meta : null,
     projecao: proj,
     projecaoSobreMeta: meta && proj != null ? percentual(proj, meta) : null,
-    status: statusMeta(venda, metaEsperada, decorrido),
+    status: statusMeta(venda, metaEsperada, decorrido, entrada.parametros.atingimentoMeta),
     margem,
     metaMargem,
     diferencaMargem: diferencaPp(margem, metaMargem),
-    statusMargem: statusMargem(margem, metaMargem),
+    statusMargem: statusMargem(margem, metaMargem, entrada.parametros.margem),
   };
 }
 
