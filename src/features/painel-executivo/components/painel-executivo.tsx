@@ -20,6 +20,7 @@ import {
   totais,
   vendaDoIntervalo,
 } from "../compute";
+import { situacaoQuery } from "@/lib/api";
 import { periodoComparacao } from "@/lib/date";
 import { periodoPadrao } from "../config";
 import { formatData, formatMoedaCompacta, formatMoeda, formatPercentual } from "@/lib/format";
@@ -63,6 +64,7 @@ export function PainelExecutivo() {
   const despesas = useQuery(se(painelQueries.serie(filtros, "despesas"), ["despesas"]));
   const meta = useQuery(se(painelQueries.meta(filtros), ["metas", "venda"]));
   const departamentos = useQuery(se(painelQueries.departamentos(filtros, "departamento"), ["venda", "compra"]));
+  const parametros = useQuery(situacaoQuery());
 
   // Carregando = primeira carga ou troca de filtro (dados anteriores ficam cobertos).
   const carregando = (consulta: { isPending: boolean; isPlaceholderData: boolean }) => consulta.isPending || consulta.isPlaceholderData;
@@ -84,18 +86,19 @@ export function PainelExecutivo() {
   );
 
   const alertasCarregando =
-    fontesCarregando.vendas || fontesCarregando.despesas || fontesCarregando.cancelamentos || carregando(departamentos);
+    fontesCarregando.vendas || fontesCarregando.despesas || fontesCarregando.cancelamentos || carregando(departamentos) || parametros.isPending;
 
   const listaAlertas = useMemo(() => {
-    if (alertasCarregando || !departamentos.data) return [];
+    if (alertasCarregando || !departamentos.data || !parametros.data) return [];
+    const limites = parametros.data.compraSobreVenda;
     return gerarAlertas(
       indicadores(resumo.atual.dias),
       indicadores(resumo.anterior.dias),
-      departamentos.data.linhas.map(calcularLinha),
+      departamentos.data.linhas.map((linha) => calcularLinha(linha, limites)),
     );
-  }, [alertasCarregando, resumo, departamentos.data]);
+  }, [alertasCarregando, resumo, departamentos.data, parametros.data]);
 
-  const erro = [filiaisQuery, vendas, pdv, cancelamentos, despesas, meta, departamentos].find((consulta) => consulta.isError);
+  const erro = [filiaisQuery, vendas, pdv, cancelamentos, despesas, meta, departamentos, parametros].find((consulta) => consulta.isError);
 
   // Dias sem carga distorcem a comparação: avisa em vez de esconder.
   const lacunas = useMemo(() => {

@@ -50,6 +50,7 @@ export const TELAS = {
   metas: { rotulo: "Metas", fontes: ["metas", "venda"] },
   financeiro: { rotulo: "Fluxo de Caixa", fontes: ["contas-pagar", "contas-receber", "cartoes"] },
   dfc: { rotulo: "DFC", fontes: [] },
+  configuracoes: { rotulo: "Configurações", fontes: [] },
 } as const satisfies Record<string, { rotulo: string; fontes: readonly Fonte[] }>;
 export type Tela = keyof typeof TELAS;
 

@@ -10,9 +10,9 @@ import type { StatusMeta } from "../types";
 export type LinhaAtingimento = { codigo: number; descricao: string; resumo: ResumoMeta };
 
 const COR: Record<StatusMeta, string> = {
-  acima: "var(--success)",
-  "no-ritmo": "var(--info)",
-  abaixo: "var(--warning)",
+  bom: "var(--success)",
+  atencao: "var(--warning)",
+  critico: "var(--error)",
   aguardando: "var(--muted-foreground)",
   "sem-meta": "var(--muted-foreground)",
 };
@@ -70,8 +70,7 @@ function ListaAtingimento({
 
 /**
  * Atingimento (realizado ÷ meta do período) por departamento. A linha vertical
- * marca o esperado até a referência (100% em períodos encerrados); a cor diz se
- * o departamento está acima, no ritmo ou abaixo do esperado.
+ * marca o esperado até a referência (100% em períodos encerrados).
  */
 export function AtingimentoDepartamentos({
   titulo,

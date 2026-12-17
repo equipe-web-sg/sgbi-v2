@@ -107,7 +107,7 @@ Origem: `tailwind.config.js` e `src/app/style.css` do projeto antigo. A base é 
 > Lista consolidada de decisões e perguntas em aberto: [`decisoes-e-pendencias.md`](decisoes-e-pendencias.md).
 
 1. **Situação e Alertas**: ainda sem regra de negócio. Vão ficar em um arquivo de configuração, fácil de alterar. Valores provisórios:
-   - Situação da compra sobre venda, pela variação em p.p. contra o período anterior: até 2 p.p. = Bom; acima de 2 até 6 p.p. = Atenção; acima de 6 p.p. = Crítico.
+   - Situação da compra sobre venda, pela variação em p.p. contra o período anterior. Desde 16/12/2026 os limites são definidos pelo usuário em Configurações (D56); o padrão é: até 2 p.p. = Bom; acima de 2 até 6 p.p. = Atenção; acima de 6 p.p. = Crítico.
    - Alertas: departamento Crítico; margem bruta caindo 0,5 p.p. ou mais; despesas sobre a venda subindo 0,5 p.p. ou mais; cancelamentos subindo 10% ou mais; descontos subindo 5% ou mais.
 2. **PDV e faturamento**: filtro **Origem** com três opções (PDV + Faturamento, só PDV, só Faturamento). KPIs de base PDV (Ticket Médio, Cancelamentos, Descontos) ignoram o filtro e indicam "PDV" na tela. Equivalente ao botão "Por PDV / Total" do BI antigo (`components/SwitchInvoice`).
 3. **Venda bruta** (card Descontos) = venda + descontos.
@@ -136,7 +136,7 @@ Estrutura em `src/features/painel-executivo/`:
 | `src/app/api/painel-executivo/{series/[fonte],meta,departamentos}` e `src/app/api/filiais` (comum) | Route Handlers consumidos pelo React Query |
 | `queries.ts` | `queryOptions` do React Query (chaves, `staleTime`, `keepPreviousData`) |
 | `compute.ts` | Cálculos puros: KPIs, agregação dia/semana/mês, situação e alertas |
-| `config.ts` | **Limites da Situação e dos Alertas** e período inicial |
+| `config.ts` | Limites dos Alertas e período inicial (os da Situação ficam em Configurações, `src/lib/situacao.ts`) |
 | `src/lib/date.ts` / `src/lib/format.ts` (comuns) | Datas ISO em UTC e formatação pt-BR |
 | `components/` | Filtros, cards de KPI, gráficos, meta acumulada, tabela e alertas |
 

@@ -20,10 +20,10 @@ O realizado vem da analise gerencial (venda e custo, conforme a Origem), como na
 - **Abas**: Dia (a referência), Semana (segunda a domingo), 1ª Quinzena (1 a 15), 2ª Quinzena (16 ao fim), Mês e Ano. Uma aba que ainda não começou fica "Aguardando".
 - **Meta do período**: soma da meta diária no período inteiro. Para departamento, grupo e subgrupo (só há meta mensal), a meta mensal é dividida igualmente pelos dias do mês, como no BI antigo (D28, P33).
 - **Meta esperada (ritmo)**: soma da meta diária do início do período até a referência.
-- **Atingimento** = realizado ÷ meta do período. **Diferença** = realizado − meta. **Situação** pelo ritmo (realizado ÷ meta esperada): Acima, No ritmo ou Abaixo (limites em `config.ts`, P32).
+- **Atingimento** = realizado ÷ meta do período. **Diferença** = realizado − meta. **Situação** pelo ritmo (realizado ÷ meta esperada): Bom, Atenção ou Crítico, com os limites definidos em Configurações (D56, P32).
 - **Projeção** = realizado ÷ meta esperada × meta do período; sem meta, média diária × dias do período (P35).
 - **Comparação ("vs")**: Dia e Semana contra a semana anterior; Quinzenas e Mês contra o mês anterior; Ano contra o ano anterior (P34).
-- **Margem**: meta de margem = `previsao_lucro` ÷ `previsao_venda`; margem atual = (venda − custo) ÷ venda; situação Ok, Atenção ou Crítico pela diferença em p.p. (P32).
+- **Margem**: meta de margem = `previsao_lucro` ÷ `previsao_venda`; margem atual = (venda − custo) ÷ venda; situação Bom, Atenção ou Crítico pelos p.p. abaixo da meta, com os limites de Configurações (D56, P32).
 
 ## 3. Dados de homologação
 
@@ -43,7 +43,6 @@ Estrutura em `src/features/metas/`:
 | `metas.ts` | Soma da meta diária e divisão da meta mensal de nível pelos dias (funções puras, usadas no servidor) |
 | `periodos.ts` | Data de referência e as seis abas (período inteiro, parte decorrida e comparação) |
 | `compute.ts` | Resumo de meta (atingimento, diferença, situação, projeção, margem) e curva de cumprimento |
-| `config.ts` | Limites de ritmo e margem, linhas dos cards |
 | `src/app/api/metas/{opcoes,metas-diarias,realizado-diario,total,niveis}` | Route Handlers |
 | `components/` | Filtros, abas, KPIs, gráfico de cumprimento, atingimento por departamento, tabela e cards de baixo |
 

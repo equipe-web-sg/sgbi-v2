@@ -10,8 +10,10 @@ import { BlocoKpis } from "@/components/layout/bloco-kpis";
 import { GradePersonalizavel } from "@/components/layout/grade-personalizavel";
 import { useLayout } from "@/components/layout/use-layout";
 import { Spinner } from "@/components/ui/spinner";
+import { situacaoQuery } from "@/lib/api";
 import { variacao } from "@/lib/calc";
 import { formatData, formatMesAno } from "@/lib/format";
+import type { ParametrosSituacao } from "@/lib/situacao";
 import { curvaCumprimento, percentual, resumirMeta, somaMetaDiaria, somaRealizado, type ResumoMeta } from "../compute";
 import { dataReferencia, periodosDaReferencia } from "../periodos";
 import { metasQueries } from "../queries";
@@ -49,6 +51,7 @@ function resumoDaAba(
   metas: MetaDia[],
   realizados: RealizadoDia[],
   totalAno: { venda: number; custo: number } | undefined,
+  parametros: ParametrosSituacao,
 ): ResumoMeta {
   const meta = somaMetaDiaria(metas, periodoMeta.periodo);
   const esperada = somaMetaDiaria(metas, periodoMeta.decorrido);
@@ -61,6 +64,7 @@ function resumoDaAba(
     custo: real?.custo ?? 0,
     periodo: periodoMeta.periodo,
     decorrido: periodoMeta.decorrido,
+    parametros,
   });
 }
 
@@ -82,6 +86,8 @@ export function Metas() {
     filiais: estado.filiais ?? filiaisQuery.data?.filiais.map((filial) => filial.codigo) ?? [],
   };
   const opcoes = useQuery(metasQueries.opcoes(filtros.filiais));
+  const situacao = useQuery(situacaoQuery());
+  const parametros = situacao.data;
 
   const referencia = filtros.mes && dataMaxima ? dataReferencia(filtros.mes, dataMaxima) : null;
   const periodos = useMemo(
@@ -115,10 +121,12 @@ export function Metas() {
   const metasPendentes = carregando(metasAno);
   const realizadoPendente = carregando(realizadoMes) || (aba === "ano" && carregando(totalAno));
 
-  const resumos = periodos.map((periodoMeta) => ({
-    periodo: periodoMeta,
-    resumo: resumoDaAba(periodoMeta, metasDias, realizados, totalAno.data),
-  }));
+  const resumos = parametros
+    ? periodos.map((periodoMeta) => ({
+        periodo: periodoMeta,
+        resumo: resumoDaAba(periodoMeta, metasDias, realizados, totalAno.data, parametros),
+      }))
+    : [];
   const resumoAtivo = resumos.find((resumo) => resumo.periodo.id === aba)?.resumo;
 
   // Comparação: meta do período anterior inteiro e realizado até o mesmo ponto.
@@ -153,15 +161,15 @@ export function Metas() {
 
   const pontosCumprimento = mes && referencia ? curvaCumprimento(mes.periodo, referencia, metasDias, realizados) : [];
 
-  const linhasDepartamento: LinhaAcompanhamento[] = ativa
-    ? (departamentos.data?.linhas ?? []).map((linhaMetaNivel) => calcularLinha(linhaMetaNivel, ativa))
+  const linhasDepartamento: LinhaAcompanhamento[] = ativa && parametros
+    ? (departamentos.data?.linhas ?? []).map((linhaMetaNivel) => calcularLinha(linhaMetaNivel, ativa, parametros))
     : [];
   const comRitmo = linhasDepartamento.filter((linhaAcompanhamento) => ritmo(linhaAcompanhamento.resumo) != null);
   const emRisco = comRitmo
-    .filter((linhaAcompanhamento) => linhaAcompanhamento.resumo.status === "abaixo")
+    .filter((linhaAcompanhamento) => linhaAcompanhamento.resumo.status === "critico")
     .sort((primeiro, segundo) => ritmo(primeiro.resumo)! - ritmo(segundo.resumo)!);
   const melhores = comRitmo
-    .filter((linhaAcompanhamento) => linhaAcompanhamento.resumo.status === "acima" || linhaAcompanhamento.resumo.status === "no-ritmo")
+    .filter((linhaAcompanhamento) => linhaAcompanhamento.resumo.status === "bom" || linhaAcompanhamento.resumo.status === "atencao")
     .sort((primeiro, segundo) => ritmo(segundo.resumo)! - ritmo(primeiro.resumo)!);
 
   const total: LinhaAcompanhamento | null = resumoAtivo
@@ -179,6 +187,7 @@ export function Metas() {
   const erro = [
     filiaisQuery,
     opcoes,
+    situacao,
     metasAno,
     metasComparacao,
     realizadoMes,
@@ -216,7 +225,7 @@ export function Metas() {
       nivel: "atencao",
       titulo: `Sem venda carregada em ${formatMesAno(filtros.mes)}`,
       detalhes: [
-        `A venda carregada começa em ${formatData(dataMinima)}: o realizado aparece zerado e a situação "Abaixo" não reflete a loja.`,
+        `A venda carregada começa em ${formatData(dataMinima)}: o realizado aparece zerado e a situação "Crítico" não reflete a loja.`,
       ],
     });
   }
@@ -261,7 +270,9 @@ export function Metas() {
         </div>
       </div>
 
-      {!referencia || !ativa || !resumoAtivo || !mes || !total ? (
+      {situacao.isError && !parametros ? (
+        <p className="py-16 text-center text-sm text-error">{situacao.error.message}</p>
+      ) : !referencia || !ativa || !resumoAtivo || !mes || !total || !parametros ? (
         <div className="flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground">
           <Spinner className="size-5 text-primary" />
           Carregando…
@@ -283,6 +294,7 @@ export function Metas() {
                   itens={kpisDasMetas({
                     aba: aba,
                     resumo: resumoAtivo,
+                    parametros,
                     comparativo: comparativo,
                     rotuloComparacao: ativa.rotuloComparacao,
                     series: series,
@@ -307,11 +319,12 @@ export function Metas() {
                   carregando={deptoCarregando}
                 />
               ),
-              acompanhamento: <AcompanhamentoTable filtros={filtros} aba={ativa} total={total} />,
+              acompanhamento: <AcompanhamentoTable filtros={filtros} aba={ativa} total={total} parametros={parametros} />,
               "metas-periodo": (
                 <MetasPorPeriodo
                   linhas={resumos}
                   ativa={aba}
+                  parametros={parametros}
                   onSelecionar={setAba}
                   carregando={metasPendentes || carregando(realizadoMes)}
                 />
@@ -319,7 +332,7 @@ export function Metas() {
               "em-risco": (
                 <RankingDepartamentos
                   titulo={`Departamentos em Risco · ${ativa.label}`}
-                  descricao="Departamentos abaixo do ritmo da meta (realizado ÷ meta esperada até a referência), do pior para o melhor."
+                  descricao="Departamentos em situação Crítico no ritmo da meta (realizado ÷ meta esperada até a referência), do pior para o melhor."
                   linhas={emRisco}
                   carregando={deptoCarregando}
                 />
@@ -327,7 +340,7 @@ export function Metas() {
               melhores: (
                 <RankingDepartamentos
                   titulo={`Melhor Desempenho · ${ativa.label}`}
-                  descricao="Departamentos acima ou no ritmo da meta, do melhor para o pior."
+                  descricao="Departamentos em situação Bom ou Atenção no ritmo da meta, do melhor para o pior."
                   linhas={melhores}
                   carregando={deptoCarregando}
                 />

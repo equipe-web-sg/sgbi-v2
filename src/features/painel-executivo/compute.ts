@@ -2,6 +2,7 @@ import { diferencaPp, percentual, variacao } from "@/lib/calc";
 import { PAINEL_CONFIG } from "./config";
 import { eachDay } from "@/lib/date";
 import { formatDecimal, formatMoeda } from "@/lib/format";
+import { classificar, type Limites, type Situacao } from "@/lib/situacao";
 import type { Dia, LinhaNivel, Periodo, PontoSerie, ResumoResponse, SerieResponse } from "./types";
 
 type Campo = Exclude<keyof Dia, "data">;
@@ -138,16 +139,9 @@ export function margemDoIntervalo(dias: Dia[]): number | null {
   return totalGeral.cobertura.venda ? percentual(totalGeral.venda - totalGeral.custo, totalGeral.venda) : null;
 }
 
-export type Situacao = "bom" | "atencao" | "critico";
-
-/** Pela variação absoluta, em p.p., da compra sobre venda (config.ts). */
-export function situacao(variacaoPp: number | null): Situacao | null {
+export function situacao(variacaoPp: number | null, limites: Limites): Situacao | null {
   if (variacaoPp == null) return null;
-  const { bomAtePp, atencaoAtePp } = PAINEL_CONFIG.situacao;
-  const abs = Math.abs(variacaoPp);
-  if (abs <= bomAtePp) return "bom";
-  if (abs <= atencaoAtePp) return "atencao";
-  return "critico";
+  return classificar(Math.abs(variacaoPp), limites, "maximo");
 }
 
 export type LinhaCalculada = LinhaNivel & {
@@ -159,7 +153,7 @@ export type LinhaCalculada = LinhaNivel & {
   situacao: Situacao | null;
 };
 
-export function calcularLinha(linha: LinhaNivel): LinhaCalculada {
+export function calcularLinha(linha: LinhaNivel, limites: Limites): LinhaCalculada {
   const compraSobreVenda = percentual(linha.compra, linha.venda);
   const compraSobreVendaAnterior = percentual(linha.compraAnterior, linha.vendaAnterior);
   const variacaoPp = diferencaPp(compraSobreVenda, compraSobreVendaAnterior);
@@ -170,7 +164,7 @@ export function calcularLinha(linha: LinhaNivel): LinhaCalculada {
     compraSobreVenda,
     compraSobreVendaAnterior,
     variacaoPp,
-    situacao: situacao(variacaoPp),
+    situacao: situacao(variacaoPp, limites),
   };
 }
 
